@@ -1,0 +1,10 @@
+.next
+node_modules
+drizzle
+playwright-report
+test-results
+coverage
+package-lock.json
+next-env.d.ts
+# Managed by `next dev`.
+AGENTS.md

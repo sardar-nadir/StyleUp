@@ -1,0 +1,77 @@
+{
+  "name": "styleup-backend",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev -p 3001",
+    "build": "next build",
+    "start": "next start -p 3001",
+    "lint": "eslint",
+    "lint:fix": "eslint --fix",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "typecheck": "next typegen && tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:unit": "vitest run --project unit",
+    "test:db": "vitest run --project db",
+    "test:integration": "vitest run --project integration",
+    "test:e2e": "playwright test",
+    "db:generate": "drizzle-kit generate",
+    "db:migrate": "drizzle-kit migrate",
+    "db:check": "drizzle-kit check",
+    "db:studio": "drizzle-kit studio",
+    "check": "npm run lint && npm run format:check && npm run typecheck && npm test",
+    "docs:erd": "tsx scripts/generate-erd.ts",
+    "db:seed": "tsx scripts/db-seed.ts",
+    "db:seed:dev": "tsx scripts/db-seed.ts --dev",
+    "media:cleanup": "node --conditions=react-server --import tsx scripts/cleanup-media.ts",
+    "bookings:expire": "node --conditions=react-server --import tsx scripts/expire-bookings.ts",
+    "rate-limits:cleanup": "node --conditions=react-server --import tsx scripts/cleanup-rate-limits.ts"
+  },
+  "dependencies": {
+    "@aws-sdk/client-s3": "^3.1189.0",
+    "@aws-sdk/s3-request-presigner": "^3.1189.0",
+    "@better-auth/core": "1.7.30",
+    "@neon/config": "^1.14.20",
+    "@neon/env": "^2.1.23",
+    "@vercel/functions": "^4.0.0",
+    "better-auth": "^1.7.30",
+    "drizzle-orm": "^0.45.4",
+    "next": "16.5.1",
+    "pg": "^8.23.1",
+    "pino": "^10.4.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "server-only": "^0.0.1",
+    "sharp": "0.35.6",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@next/env": "^16.5.1",
+    "@playwright/test": "^1.66.0",
+    "@tailwindcss/turbopack": "4.3.3",
+    "@types/node": "^24.19.5",
+    "@types/pg": "^8.23.1",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "drizzle-kit": "^0.31.11",
+    "eslint": "^10",
+    "eslint-config-next": "16.5.1",
+    "eslint-config-prettier": "^10.2.0",
+    "libpg-query": "^18.3.0",
+    "prettier": "^3.10.2",
+    "tailwindcss": "4.3.3",
+    "tsx": "^4.23.16",
+    "typescript": "^5",
+    "vitest": "^5.1.2"
+  },
+  "engines": {
+    "node": ">=22.12.0 <27"
+  },
+  "overrides": {
+    "@esbuild-kit/core-utils": {
+      "esbuild": "0.25.12"
+    }
+  }
+}

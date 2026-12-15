@@ -1,0 +1,51 @@
+import "server-only";
+
+import { getDb } from "@/infrastructure/db/client";
+import type { DbExecutor } from "@/infrastructure/db/types";
+import { InternalError, NotFoundError } from "@/shared/errors";
+
+import { publicProfileUrl } from "@/server/urls";
+
+import { generateGlowId } from "./glow-id.generator";
+import type { GlowIdDto } from "./glow-id.dto";
+import {
+  findActiveOwner,
+  findGlowIdByUserId,
+  insertGlowIdIfFree,
+} from "./glow-id.repository";
+
+const MAX_ATTEMPTS = 8;
+
+/**
+ * Returns the user's GlowID, creating it if needed. Idempotent and safe under
+ * concurrency: the unique indexes decide, never a check-then-insert.
+ *   - same user racing: the loser's insert does nothing and the next read finds the winner's row;
+ *   - value collision: the insert does nothing, the user still has none, and we retry with a new value.
+ * Immutability afterwards is enforced by the `glow_ids_protect` trigger.
+ */
+export async function ensureGlowId(
+  db: DbExecutor,
+  userId: string,
+): Promise<string> {
+  for (let attempt = 0; attempt < MAX_ATTEMPTS; attempt += 1) {
+    const existing = await findGlowIdByUserId(db, userId);
+    if (existing) return existing;
+    const candidate = generateGlowId();
+    if (await insertGlowIdIfFree(db, userId, candidate)) return candidate;
+  }
+  throw new InternalError({
+    internalMessage: `could not allocate a GlowID after ${MAX_ATTEMPTS} attempts`,
+  });
+}
+
+export async function getMyGlowId(userId: string): Promise<GlowIdDto | null> {
+  const glowId = await findGlowIdByUserId(getDb(), userId);
+  return glowId ? { glowId, shareUrl: publicProfileUrl(glowId) } : null;
+}
+
+/** Resolves a public identifier to an active account, or 404. Does not say why. */
+export async function resolveActiveGlowId(glowId: string) {
+  const owner = await findActiveOwner(getDb(), glowId);
+  if (!owner) throw new NotFoundError();
+  return owner;
+}

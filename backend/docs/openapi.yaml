@@ -1,0 +1,3676 @@
+openapi: 3.1.0
+info:
+  title: StyleUp API
+  version: 0.7.0
+  description: |
+    Contract for identity, Beauty Worlds, waitlists, professional onboarding, services, scheduling, media, Looks, appointments, discovery and administrator accounts
+    under `/api/v1`, plus a summary of the Better Auth
+    endpoints under `/api/auth` (their exact shapes are owned by Better Auth 1.7.30;
+    only what StyleUp relies on or constrains is listed).
+
+    Browsers call product and authentication paths on the **frontend origin**.
+    The frontend attests forwarded requests; clients should never set gateway headers.
+    Authentication is the HttpOnly session cookie. Writes must carry the browser's
+    `Origin` (CSRF check). There is no CORS.
+
+    Hand-maintained. The plan is to generate it from the Zod schemas
+    (`z.toJSONSchema()`) so it cannot drift. Verify against `tests/db` when in doubt.
+servers:
+  - url: http://localhost:3010
+    description: "Frontend origin (proxy). Never the backend port."
+security:
+  - sessionCookie: []
+tags:
+  - name: Users
+  - name: GlowID
+  - name: Clients
+  - name: Professionals
+  - name: Worlds
+  - name: Waitlist
+  - name: Media
+  - name: Looks
+  - name: Bookings
+  - name: Discovery
+  - name: Admin
+  - name: Auth (Better Auth)
+paths:
+  /api/v1:
+    get:
+      summary: Get the API version
+      security: []
+      responses:
+        "200":
+          description: Version information
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    type: object
+                    required: [version]
+                    properties:
+                      version: { type: string, const: v1 }
+  /api/health:
+    servers:
+      - url: http://localhost:3001
+        description: Backend liveness check.
+    get:
+      summary: Check backend liveness
+      security: []
+      responses:
+        "200":
+          description: Process can serve requests
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    type: object
+                    required: [status]
+                    properties:
+                      status: { type: string, const: ok }
+  /api/v1/discovery/professionals:
+    get:
+      tags: [Discovery]
+      summary: Discover published professionals
+      description: Stable cursor pagination. Keep filters unchanged between pages. Nearby and postal code search only consider publicly shared addresses. Use a currency for any price bound or price sort.
+      security: []
+      parameters:
+        - {
+            name: q,
+            in: query,
+            schema: { type: string, minLength: 3, maxLength: 100 },
+            description: "Literal substring of display name, business name or service name.",
+          }
+        - {
+            name: world,
+            in: query,
+            schema: { type: string, minLength: 2, maxLength: 31 },
+          }
+        - {
+            name: service,
+            in: query,
+            schema: { type: string, minLength: 3, maxLength: 120 },
+          }
+        - { name: serviceId, in: query, schema: { type: string, format: uuid } }
+        - { name: city, in: query, schema: { type: string, maxLength: 100 } }
+        - { name: region, in: query, schema: { type: string, maxLength: 100 } }
+        - {
+            name: postalCode,
+            in: query,
+            schema: { type: string, maxLength: 20 },
+          }
+        - {
+            name: countryCode,
+            in: query,
+            schema: { type: string, pattern: "^[A-Za-z]{2}$" },
+          }
+        - {
+            name: latitude,
+            in: query,
+            schema: { type: number, minimum: -90, maximum: 90 },
+          }
+        - {
+            name: longitude,
+            in: query,
+            schema: { type: number, minimum: -180, maximum: 180 },
+          }
+        - {
+            name: radiusKm,
+            in: query,
+            schema: { type: number, minimum: 1, maximum: 100, default: 25 },
+            description: Requires paired coordinates.,
+          }
+        - {
+            name: minPriceMinor,
+            in: query,
+            schema: { type: integer, minimum: 0, maximum: 100000000 },
+          }
+        - {
+            name: maxPriceMinor,
+            in: query,
+            schema: { type: integer, minimum: 0, maximum: 100000000 },
+          }
+        - {
+            name: currency,
+            in: query,
+            schema: { type: string, pattern: "^[A-Za-z]{3}$" },
+          }
+        - { name: bookingReady, in: query, schema: { type: boolean } }
+        - {
+            name: sort,
+            in: query,
+            schema:
+              { type: string, enum: [relevance, distance, price, "-price"] },
+            description: Defaults to distance for nearby searches and relevance otherwise.,
+          }
+        - { $ref: "#/components/parameters/SearchLimit" }
+        - { $ref: "#/components/parameters/SearchCursor" }
+      responses:
+        "200":
+          description: Page of public discovery results
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data, meta]
+                properties:
+                  data:
+                    {
+                      type: array,
+                      items:
+                        { $ref: "#/components/schemas/DiscoveryProfessional" },
+                    }
+                  meta: { $ref: "#/components/schemas/Phase03PageMeta" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "422": { $ref: "#/components/responses/Validation" }
+        "429": { $ref: "#/components/responses/RateLimited" }
+  /api/v1/admin/users:
+    get:
+      tags: [Admin]
+      summary: List registered users
+      description: Verified administrators only. Ordered by registration time and ID descending.
+      parameters:
+        - {
+            name: q,
+            in: query,
+            schema: { type: string, minLength: 2, maxLength: 120 },
+            description: Literal substring of name or email.,
+          }
+        - {
+            name: role,
+            in: query,
+            schema: { type: string, enum: [CLIENT, PROFESSIONAL, ADMIN] },
+          }
+        - {
+            name: status,
+            in: query,
+            schema: { type: string, enum: [active, disabled] },
+          }
+        - {
+            name: from,
+            in: query,
+            schema: { type: string, format: date-time },
+            description: Inclusive registration date.,
+          }
+        - {
+            name: to,
+            in: query,
+            schema: { type: string, format: date-time },
+            description: Exclusive registration date.,
+          }
+        - { $ref: "#/components/parameters/SearchLimit" }
+        - { $ref: "#/components/parameters/SearchCursor" }
+      responses:
+        "200":
+          description: Page of registered users
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data, meta]
+                properties:
+                  data:
+                    {
+                      type: array,
+                      items: { $ref: "#/components/schemas/AdminUser" },
+                    }
+                  meta: { $ref: "#/components/schemas/Phase03PageMeta" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/ForbiddenOrUnverified" }
+        "422": { $ref: "#/components/responses/Validation" }
+        "429": { $ref: "#/components/responses/RateLimited" }
+  /api/v1/admin/users/{userId}:
+    parameters:
+      - { $ref: "#/components/parameters/AdminUserId" }
+    get:
+      tags: [Admin]
+      summary: Read a registered user
+      description: Verified administrators only.
+      responses:
+        "200":
+          description: Registered user details
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: { $ref: "#/components/schemas/AdminUser" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/ForbiddenOrUnverified" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "422": { $ref: "#/components/responses/Validation" }
+        "429": { $ref: "#/components/responses/RateLimited" }
+  /api/v1/admin/users/{userId}/disable:
+    parameters:
+      - { $ref: "#/components/parameters/AdminUserId" }
+    post:
+      tags: [Admin]
+      summary: Disable an account and revoke its sessions
+      description: Verified administrators only. Idempotent. Administrator targets are refused. Bookings, media and identity are retained.
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              properties:
+                reason: { type: [string, "null"], maxLength: 500 }
+      responses:
+        "200":
+          description: Account disabled
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    type: object
+                    required: [alreadyDisabled, sessionsRevoked]
+                    properties:
+                      alreadyDisabled: { type: boolean }
+                      sessionsRevoked: { type: integer, minimum: 0 }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/ForbiddenOrUnverified" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { description: Administrator target refused. }
+        "422": { $ref: "#/components/responses/Validation" }
+        "429": { $ref: "#/components/responses/RateLimited" }
+  /api/v1/professionals/{identifier}/availability:
+    parameters:
+      - { $ref: "#/components/parameters/Identifier" }
+    get:
+      tags: [Bookings]
+      summary: List available appointment slots
+      security: []
+      description: Advisory slots within the booking horizon. From is inclusive and to is exclusive.
+      parameters:
+        - { name: from, in: query, schema: { type: string, format: date-time } }
+        - { name: to, in: query, schema: { type: string, format: date-time } }
+        - {
+            name: limit,
+            in: query,
+            schema: { type: integer, minimum: 1, maximum: 50, default: 20 },
+          }
+        - {
+            name: locationId,
+            in: query,
+            schema: { type: string, format: uuid },
+          }
+        - { name: serviceId, in: query, schema: { type: string, format: uuid } }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    {
+                      type: array,
+                      items: { $ref: "#/components/schemas/AppointmentSlot" },
+                    }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "422": { $ref: "#/components/responses/Validation" }
+        "429": { $ref: "#/components/responses/RateLimited" }
+  /api/v1/professionals/{identifier}/services/{serviceId}/availability:
+    parameters:
+      - { $ref: "#/components/parameters/Identifier" }
+      - {
+          name: serviceId,
+          in: path,
+          required: true,
+          schema: { type: string, format: uuid },
+        }
+    get:
+      tags: [Bookings]
+      summary: List available appointment slots
+      security: []
+      description: Advisory slots within the booking horizon. From is inclusive and to is exclusive.
+      parameters:
+        - { name: from, in: query, schema: { type: string, format: date-time } }
+        - { name: to, in: query, schema: { type: string, format: date-time } }
+        - {
+            name: limit,
+            in: query,
+            schema: { type: integer, minimum: 1, maximum: 50, default: 20 },
+          }
+        - {
+            name: locationId,
+            in: query,
+            schema: { type: string, format: uuid },
+          }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    {
+                      type: array,
+                      items: { $ref: "#/components/schemas/AppointmentSlot" },
+                    }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "422": { $ref: "#/components/responses/Validation" }
+        "429": { $ref: "#/components/responses/RateLimited" }
+  /api/v1/professionals/{identifier}/services/{serviceId}/booking:
+    parameters:
+      - { $ref: "#/components/parameters/Identifier" }
+      - {
+          name: serviceId,
+          in: path,
+          required: true,
+          schema: { type: string, format: uuid },
+        }
+    get:
+      tags: [Bookings]
+      summary: Resolve a public booking entry
+      security: []
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: { $ref: "#/components/schemas/BookingEntry" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "422": { $ref: "#/components/responses/Validation" }
+        "429": { $ref: "#/components/responses/RateLimited" }
+  /api/v1/looks/{lookId}/booking/{serviceId}:
+    parameters:
+      - {
+          name: lookId,
+          in: path,
+          required: true,
+          schema: { type: string, pattern: "^[A-Za-z0-9_-]{8,32}$" },
+        }
+      - {
+          name: serviceId,
+          in: path,
+          required: true,
+          schema: { type: string, format: uuid },
+        }
+    get:
+      tags: [Bookings]
+      summary: Resolve a public booking entry
+      security: []
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: { $ref: "#/components/schemas/BookingEntry" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "422": { $ref: "#/components/responses/Validation" }
+        "429": { $ref: "#/components/responses/RateLimited" }
+  /api/v1/bookings:
+    get:
+      tags: [Bookings]
+      summary: List appointments for the signed-in participant
+      parameters:
+        - {
+            name: view,
+            in: query,
+            schema: { type: string, enum: [all, upcoming, past], default: all },
+          }
+        - {
+            name: status,
+            in: query,
+            schema: { $ref: "#/components/schemas/BookingStatus" },
+          }
+        - { name: from, in: query, schema: { type: string, format: date-time } }
+        - { name: to, in: query, schema: { type: string, format: date-time } }
+        - {
+            name: limit,
+            in: query,
+            schema: { type: integer, minimum: 1, maximum: 50, default: 20 },
+          }
+        - { name: cursor, in: query, schema: { type: string, maxLength: 512 } }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data, meta]
+                properties:
+                  data:
+                    {
+                      type: array,
+                      items: { $ref: "#/components/schemas/BookingSummary" },
+                    }
+                  meta: { $ref: "#/components/schemas/Phase03PageMeta" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/ForbiddenOrUnverified" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "422": { $ref: "#/components/responses/Validation" }
+        "429": { $ref: "#/components/responses/RateLimited" }
+    post:
+      tags: [Bookings]
+      summary: Reserve an available appointment as a verified Client
+      description: A successful retry of the same request returns the current appointment. The server derives the end time and price.
+      parameters:
+        - {
+            name: Idempotency-Key,
+            in: header,
+            required: true,
+            schema: { type: string, pattern: "^[A-Za-z0-9_-]{8,128}$" },
+          }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/BookingCreate" }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: { $ref: "#/components/schemas/BookingDetail" }
+        "201":
+          description: Reservation created
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: { $ref: "#/components/schemas/BookingDetail" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/ForbiddenOrUnverified" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "422": { $ref: "#/components/responses/Validation" }
+        "429": { $ref: "#/components/responses/RateLimited" }
+        "409": { $ref: "#/components/responses/BookingConflict" }
+  /api/v1/bookings/{bookingId}:
+    parameters:
+      - {
+          name: bookingId,
+          in: path,
+          required: true,
+          schema: { type: string, format: uuid },
+        }
+    get:
+      tags: [Bookings]
+      summary: Read a participant appointment
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: { $ref: "#/components/schemas/BookingDetail" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/ForbiddenOrUnverified" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "422": { $ref: "#/components/responses/Validation" }
+        "429": { $ref: "#/components/responses/RateLimited" }
+  /api/v1/bookings/{bookingId}/confirm:
+    parameters:
+      - {
+          name: bookingId,
+          in: path,
+          required: true,
+          schema: { type: string, format: uuid },
+        }
+    post:
+      tags: [Bookings]
+      summary: Confirm the appointment
+      description: Professional only. Pending before the hold deadline and start.
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: { $ref: "#/components/schemas/BookingDetail" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/ForbiddenOrUnverified" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "422": { $ref: "#/components/responses/Validation" }
+        "429": { $ref: "#/components/responses/RateLimited" }
+        "409": { $ref: "#/components/responses/BookingConflict" }
+  /api/v1/bookings/{bookingId}/cancel:
+    parameters:
+      - {
+          name: bookingId,
+          in: path,
+          required: true,
+          schema: { type: string, format: uuid },
+        }
+    post:
+      tags: [Bookings]
+      summary: Cancel the appointment
+      description: Either participant. Pending or confirmed before start.
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/BookingCancel" }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: { $ref: "#/components/schemas/BookingDetail" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/ForbiddenOrUnverified" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "422": { $ref: "#/components/responses/Validation" }
+        "429": { $ref: "#/components/responses/RateLimited" }
+        "409": { $ref: "#/components/responses/BookingConflict" }
+  /api/v1/bookings/{bookingId}/complete:
+    parameters:
+      - {
+          name: bookingId,
+          in: path,
+          required: true,
+          schema: { type: string, format: uuid },
+        }
+    post:
+      tags: [Bookings]
+      summary: Complete the appointment
+      description: Professional only. Confirmed at or after the end.
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: { $ref: "#/components/schemas/BookingDetail" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/ForbiddenOrUnverified" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "422": { $ref: "#/components/responses/Validation" }
+        "429": { $ref: "#/components/responses/RateLimited" }
+        "409": { $ref: "#/components/responses/BookingConflict" }
+  /api/v1/bookings/{bookingId}/no-show:
+    parameters:
+      - {
+          name: bookingId,
+          in: path,
+          required: true,
+          schema: { type: string, format: uuid },
+        }
+    post:
+      tags: [Bookings]
+      summary: Mark the appointment as a no-show
+      description: Professional only. Confirmed at or after the end.
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: { $ref: "#/components/schemas/BookingDetail" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/ForbiddenOrUnverified" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "422": { $ref: "#/components/responses/Validation" }
+        "429": { $ref: "#/components/responses/RateLimited" }
+        "409": { $ref: "#/components/responses/BookingConflict" }
+  /api/v1/bookings/{bookingId}/references/{mediaId}:
+    parameters:
+      - {
+          name: bookingId,
+          in: path,
+          required: true,
+          schema: { type: string, format: uuid },
+        }
+      - { $ref: "#/components/parameters/MediaId" }
+    get:
+      tags: [Bookings]
+      summary: Sign a download for a verified appointment reference
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: { $ref: "#/components/schemas/MediaRetrieval" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/ForbiddenOrUnverified" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "422": { $ref: "#/components/responses/Validation" }
+        "429": { $ref: "#/components/responses/RateLimited" }
+        "503": { $ref: "#/components/responses/MediaUnavailable" }
+  /api/v1/clients/me/history:
+    get:
+      tags: [Bookings]
+      summary: List the verified Client’s completed appointments
+      parameters:
+        - { name: from, in: query, schema: { type: string, format: date-time } }
+        - { name: to, in: query, schema: { type: string, format: date-time } }
+        - {
+            name: limit,
+            in: query,
+            schema: { type: integer, minimum: 1, maximum: 50, default: 20 },
+          }
+        - { name: cursor, in: query, schema: { type: string, maxLength: 512 } }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data, meta]
+                properties:
+                  data:
+                    {
+                      type: array,
+                      items: { $ref: "#/components/schemas/BookingSummary" },
+                    }
+                  meta: { $ref: "#/components/schemas/Phase03PageMeta" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/ForbiddenOrUnverified" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "422": { $ref: "#/components/responses/Validation" }
+        "429": { $ref: "#/components/responses/RateLimited" }
+  /api/v1/looks:
+    get:
+      tags: [Looks]
+      summary: List public Looks
+      description: "Chronological public Looks. This is the same collection as GlowFeed."
+      security: []
+      parameters:
+        - {
+            name: limit,
+            in: query,
+            schema: { type: integer, minimum: 1, maximum: 50, default: 20 },
+          }
+        - { name: cursor, in: query, schema: { type: string, maxLength: 512 } }
+        - { name: world, in: query, schema: { type: string } }
+        - {
+            name: professional,
+            in: query,
+            schema: { type: string, description: Professional slug or GlowID. },
+          }
+      responses:
+        "200":
+          description: Look page
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data, meta]
+                properties:
+                  data:
+                    {
+                      type: array,
+                      items: { $ref: "#/components/schemas/PublicLook" },
+                    }
+                  meta: { $ref: "#/components/schemas/Phase03PageMeta" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "422": { $ref: "#/components/responses/Validation" }
+        "429": { $ref: "#/components/responses/RateLimited" }
+    post:
+      tags: [Looks]
+      summary: Create an owned Look draft
+      description: "Requires a verified Professional and membership in a content-enabled World."
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/LookCreate" }
+      responses:
+        "201":
+          description: Look details
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: { $ref: "#/components/schemas/OwnedLook" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/ForbiddenOrUnverified" }
+        "409":
+          { description: World capability, membership or lifecycle conflict }
+        "422": { $ref: "#/components/responses/Validation" }
+        "429": { $ref: "#/components/responses/RateLimited" }
+  /api/v1/looks/{lookId}:
+    parameters:
+      - name: lookId
+        in: path
+        required: true
+        description: Case-sensitive public ID for guest reads. Verified owners may read by either ID. Writes use the owner UUID.
+        schema: { type: string }
+    get:
+      tags: [Looks]
+      summary: Read a Look by its share ID
+      description: "Published public and unlisted Looks can be read by guests when visibility rules hold."
+      security:
+        - {}
+        - sessionCookie: []
+      responses:
+        "200":
+          description: Look details
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: { $ref: "#/components/schemas/LookDetail" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "422": { $ref: "#/components/responses/Validation" }
+        "429": { $ref: "#/components/responses/RateLimited" }
+    patch:
+      tags: [Looks]
+      summary: Update, publish or unpublish an owned Look
+      description: "Requires a verified Professional. Supplied media and service lists replace their previous associations."
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/LookUpdate" }
+      responses:
+        "200":
+          description: Look details
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: { $ref: "#/components/schemas/OwnedLook" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/ForbiddenOrUnverified" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409":
+          { description: World capability, membership or lifecycle conflict }
+        "422": { $ref: "#/components/responses/Validation" }
+        "429": { $ref: "#/components/responses/RateLimited" }
+    delete:
+      tags: [Looks]
+      summary: Archive an owned Look
+      description: "Idempotent. Retains the Look and historical booking links."
+      responses:
+        "200":
+          description: Look details
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: { $ref: "#/components/schemas/OwnedLook" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/ForbiddenOrUnverified" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "422": { $ref: "#/components/responses/Validation" }
+        "429": { $ref: "#/components/responses/RateLimited" }
+  /api/v1/professionals/me/looks:
+    get:
+      tags: [Looks]
+      summary: List owned Looks
+      description: "Requires a verified Professional. Draft, published and archived states are ordered by Look UUID."
+      parameters:
+        - {
+            name: limit,
+            in: query,
+            schema: { type: integer, minimum: 1, maximum: 50, default: 20 },
+          }
+        - { name: cursor, in: query, schema: { type: string, maxLength: 512 } }
+      responses:
+        "200":
+          description: Look page
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data, meta]
+                properties:
+                  data:
+                    {
+                      type: array,
+                      items: { $ref: "#/components/schemas/OwnedLook" },
+                    }
+                  meta: { $ref: "#/components/schemas/Phase03PageMeta" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/ForbiddenOrUnverified" }
+        "422": { $ref: "#/components/responses/Validation" }
+        "429": { $ref: "#/components/responses/RateLimited" }
+  /api/v1/professionals/{identifier}/portfolio:
+    parameters:
+      - { $ref: "#/components/parameters/Identifier" }
+    get:
+      tags: [Looks]
+      summary: List a public Professional portfolio
+      description: "Chronological public Looks with currently eligible images."
+      security: []
+      parameters:
+        - {
+            name: limit,
+            in: query,
+            schema: { type: integer, minimum: 1, maximum: 50, default: 20 },
+          }
+        - { name: cursor, in: query, schema: { type: string, maxLength: 512 } }
+      responses:
+        "200":
+          description: Look page
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data, meta]
+                properties:
+                  data:
+                    {
+                      type: array,
+                      items: { $ref: "#/components/schemas/PublicLook" },
+                    }
+                  meta: { $ref: "#/components/schemas/Phase03PageMeta" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "422": { $ref: "#/components/responses/Validation" }
+        "429": { $ref: "#/components/responses/RateLimited" }
+  /api/v1/feed:
+    get:
+      tags: [Looks]
+      summary: List GlowFeed
+      description: "Uses publication time and ID as the descending cursor position."
+      security: []
+      parameters:
+        - {
+            name: limit,
+            in: query,
+            schema: { type: integer, minimum: 1, maximum: 50, default: 20 },
+          }
+        - { name: cursor, in: query, schema: { type: string, maxLength: 512 } }
+        - { name: world, in: query, schema: { type: string } }
+        - {
+            name: professional,
+            in: query,
+            schema: { type: string, description: Professional slug or GlowID. },
+          }
+      responses:
+        "200":
+          description: Look page
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data, meta]
+                properties:
+                  data:
+                    {
+                      type: array,
+                      items: { $ref: "#/components/schemas/PublicLook" },
+                    }
+                  meta: { $ref: "#/components/schemas/Phase03PageMeta" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "422": { $ref: "#/components/responses/Validation" }
+        "429": { $ref: "#/components/responses/RateLimited" }
+  /api/v1/media/uploads:
+    post:
+      tags: [Media]
+      summary: Reserve storage and authorize a direct image upload
+      description: Verified Professionals may upload portfolio images. Verified Clients may upload private appointment references.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MediaUploadRequest"
+      responses:
+        "201":
+          description: Reserved. Upload the exact file with the returned signed PUT and headers.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    $ref: "#/components/schemas/MediaUploadAuthorization"
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/ForbiddenOrUnverified" }
+        "409": { description: Owner storage quota exceeded }
+        "422": { $ref: "#/components/responses/Validation" }
+        "429": { $ref: "#/components/responses/RateLimited" }
+        "503": { $ref: "#/components/responses/MediaUnavailable" }
+  /api/v1/media/{mediaId}/complete:
+    parameters:
+      - $ref: "#/components/parameters/MediaId"
+    post:
+      tags: [Media]
+      summary: Verify and optimize an owned upload
+      description: Verified owner only. An invalid image is returned as a rejected asset. A completed asset can be queried again safely.
+      responses:
+        "200": { $ref: "#/components/responses/OwnedMedia" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/ForbiddenOrUnverified" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409":
+          {
+            description: Upload has not arrived or completion window has expired,
+          }
+        "422": { $ref: "#/components/responses/Validation" }
+        "429": { $ref: "#/components/responses/RateLimited" }
+        "503": { $ref: "#/components/responses/MediaUnavailable" }
+  /api/v1/media/{mediaId}:
+    parameters:
+      - $ref: "#/components/parameters/MediaId"
+    get:
+      tags: [Media]
+      summary: Read an asset and obtain its short-lived download URL
+      description: Owners can see lifecycle states. Guests can only read verified public portfolio images from active, published professionals.
+      security:
+        - {}
+        - sessionCookie: []
+      responses:
+        "200":
+          description: Asset metadata and signed download, if verified
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    $ref: "#/components/schemas/MediaRetrieval"
+        "404": { $ref: "#/components/responses/NotFound" }
+        "422": { $ref: "#/components/responses/Validation" }
+        "429": { $ref: "#/components/responses/RateLimited" }
+        "503": { $ref: "#/components/responses/MediaUnavailable" }
+    delete:
+      tags: [Media]
+      summary: Delete an owned media asset
+      description: Verified owner only. Hides the asset immediately and retains the row. Staging cleanup and failed object deletions are retried. Appointment references block deletion.
+      responses:
+        "200": { $ref: "#/components/responses/OwnedMedia" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/ForbiddenOrUnverified" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409":
+          { description: The image is retained by an appointment reference. }
+        "422": { $ref: "#/components/responses/Validation" }
+        "429": { $ref: "#/components/responses/RateLimited" }
+        "503": { $ref: "#/components/responses/MediaUnavailable" }
+  /api/v1/users/me:
+    get:
+      tags: [Users]
+      summary: "The signed-in user's account"
+      description: "Requires `account.read`. Works for unverified users."
+      responses:
+        "200":
+          {
+            description: OK,
+            content:
+              {
+                application/json:
+                  {
+                    schema:
+                      {
+                        type: object,
+                        required: [data],
+                        properties:
+                          { data: { $ref: "#/components/schemas/UserMe" } },
+                      },
+                  },
+              },
+          }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "429": { $ref: "#/components/responses/RateLimited" }
+    patch:
+      tags: [Users]
+      summary: "Change the display name"
+      description: "Requires `account.update` and a verified email. Email, role, status and verification are not editable here."
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [name]
+              properties:
+                name:
+                  {
+                    type: string,
+                    minLength: 1,
+                    maxLength: 100,
+                    description: Single line,
+                    no control characters.,
+                  }
+      responses:
+        "200":
+          {
+            description: Updated account,
+            content:
+              {
+                application/json:
+                  {
+                    schema:
+                      {
+                        type: object,
+                        properties:
+                          { data: { $ref: "#/components/schemas/UserMe" } },
+                      },
+                  },
+              },
+          }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/ForbiddenOrUnverified" }
+        "422": { $ref: "#/components/responses/Validation" }
+        "429": { $ref: "#/components/responses/RateLimited" }
+  /api/v1/users/me/onboarding:
+    post:
+      tags: [Users]
+      summary: "Choose an account type (social sign-ins only, once)"
+      description: |
+        For an account that signed in with Google and has no identity yet. Creates the
+        GlowID and the profile for the chosen type. Not a role-change endpoint: it
+        returns 409 if the account already has an identity or a password credential,
+        and 403 for ADMIN accounts.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [accountType]
+              properties:
+                accountType: { type: string, enum: [CLIENT, PROFESSIONAL] }
+      responses:
+        "200":
+          {
+            description: Updated account,
+            content:
+              {
+                application/json:
+                  {
+                    schema:
+                      {
+                        type: object,
+                        properties:
+                          { data: { $ref: "#/components/schemas/UserMe" } },
+                      },
+                  },
+              },
+          }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/ForbiddenOrUnverified" }
+        "409":
+          {
+            description: Already onboarded (`ALREADY_ONBOARDED`),
+            content:
+              {
+                application/json:
+                  { schema: { $ref: "#/components/schemas/Error" } },
+              },
+          }
+        "422": { $ref: "#/components/responses/Validation" }
+  /api/v1/glow-id/me:
+    get:
+      tags: [GlowID]
+      summary: "The signed-in user's GlowID and share link"
+      description: "Requires `glowid.read` (Client or Professional) and a complete identity."
+      responses:
+        "200":
+          {
+            description: OK,
+            content:
+              {
+                application/json:
+                  {
+                    schema:
+                      {
+                        type: object,
+                        properties:
+                          { data: { $ref: "#/components/schemas/GlowId" } },
+                      },
+                  },
+              },
+          }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/ForbiddenOrUnverified" }
+  /api/v1/glow-id/{identifier}:
+    get:
+      tags: [GlowID]
+      summary: "Public profile behind a GlowID"
+      security: []
+      description: |
+        No sign-in. Case-insensitive. Returns 404 for an unknown, private, unpublished
+        or disabled account, with an identical body (apart from `requestId`).
+      parameters:
+        - { $ref: "#/components/parameters/Identifier" }
+      responses:
+        "200":
+          description: "Public allowlist only"
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    oneOf:
+                      - { $ref: "#/components/schemas/PublicClient" }
+                      - { $ref: "#/components/schemas/PublicProfessional" }
+                    discriminator: { propertyName: type }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "422": { $ref: "#/components/responses/Validation" }
+        "429": { $ref: "#/components/responses/RateLimited" }
+  /api/v1/clients/me:
+    get:
+      tags: [Clients]
+      summary: "The signed-in client's profile"
+      description: "Requires `client_profile.manage`. 403 `ONBOARDING_REQUIRED` for a social account without a type."
+      responses:
+        "200":
+          {
+            description: OK,
+            content:
+              {
+                application/json:
+                  {
+                    schema:
+                      {
+                        type: object,
+                        properties:
+                          {
+                            data:
+                              { $ref: "#/components/schemas/ClientProfile" },
+                          },
+                      },
+                  },
+              },
+          }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/ForbiddenOrUnverified" }
+    patch:
+      tags: [Clients]
+      summary: "Update the client's profile"
+      description: "Requires a verified email. Private by default (`isPublic: false`)."
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              minProperties: 1
+              properties:
+                displayName: { type: string, minLength: 1, maxLength: 80 }
+                bio: { type: [string, "null"], maxLength: 500 }
+                city: { type: [string, "null"], maxLength: 80 }
+                isPublic: { type: boolean }
+      responses:
+        "200":
+          {
+            description: Updated,
+            content:
+              {
+                application/json:
+                  {
+                    schema:
+                      {
+                        type: object,
+                        properties:
+                          {
+                            data:
+                              { $ref: "#/components/schemas/ClientProfile" },
+                          },
+                      },
+                  },
+              },
+          }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/ForbiddenOrUnverified" }
+        "422": { $ref: "#/components/responses/Validation" }
+  /api/v1/professionals/me:
+    get:
+      tags: [Professionals]
+      summary: "The signed-in professional's profile and onboarding checklist"
+      description: "Requires `professional_profile.manage`. The checklist is derived from real rows on every call."
+      responses:
+        "200":
+          {
+            description: OK,
+            content:
+              {
+                application/json:
+                  {
+                    schema:
+                      {
+                        type: object,
+                        properties:
+                          {
+                            data:
+                              {
+                                $ref: "#/components/schemas/ProfessionalProfile",
+                              },
+                          },
+                      },
+                  },
+              },
+          }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/ForbiddenOrUnverified" }
+    patch:
+      tags: [Professionals]
+      summary: "Update the professional's profile; publish with `isPublic`"
+      description: |
+        Requires a verified email. `isPublic: true` (and any update while public)
+        needs `profile_basics` (display name and non-empty bio) and `email_verified`,
+        otherwise 422 `PROFILE_INCOMPLETE`. `slug` cannot be changed.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              minProperties: 1
+              properties:
+                displayName: { type: string, minLength: 1, maxLength: 80 }
+                bio: { type: [string, "null"], maxLength: 1000 }
+                businessName: { type: [string, "null"], maxLength: 120 }
+                websiteUrl:
+                  {
+                    type: [string, "null"],
+                    maxLength: 300,
+                    description: "https:// only, no credentials",
+                  }
+                timezone:
+                  {
+                    type: string,
+                    description: IANA name,
+                    example: Europe/London,
+                  }
+                isPublic: { type: boolean }
+      responses:
+        "200":
+          {
+            description: Updated,
+            content:
+              {
+                application/json:
+                  {
+                    schema:
+                      {
+                        type: object,
+                        properties:
+                          {
+                            data:
+                              {
+                                $ref: "#/components/schemas/ProfessionalProfile",
+                              },
+                          },
+                      },
+                  },
+              },
+          }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/ForbiddenOrUnverified" }
+        "422":
+          {
+            description: Validation failed or `PROFILE_INCOMPLETE`,
+            content:
+              {
+                application/json:
+                  { schema: { $ref: "#/components/schemas/Error" } },
+              },
+          }
+  /api/v1/professionals/me/onboarding:
+    get:
+      tags: [Professionals]
+      summary: Get the caller's derived onboarding and booking readiness
+      description: Optional IDs scope booking readiness to matching resources. The checklist remains profile-wide.
+      parameters:
+        - { name: worldId, in: query, schema: { type: string, format: uuid } }
+        - { name: serviceId, in: query, schema: { type: string, format: uuid } }
+        - {
+            name: locationId,
+            in: query,
+            schema: { type: string, format: uuid },
+          }
+      responses:
+        "200":
+          description: Checklist and booking requirements
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    $ref: "#/components/schemas/MyProfessionalOnboarding"
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/ForbiddenOrUnverified" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "422": { $ref: "#/components/responses/Validation" }
+        "429": { $ref: "#/components/responses/RateLimited" }
+  /api/v1/professionals/me/worlds:
+    get:
+      tags: [Professionals]
+      summary: List the caller's World memberships
+      responses:
+        "200":
+          description: Memberships in World order
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    type: array
+                    items: { $ref: "#/components/schemas/ProfessionalWorld" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/ForbiddenOrUnverified" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "429": { $ref: "#/components/responses/RateLimited" }
+    post:
+      tags: [Professionals]
+      summary: Join a World by slug
+      description: Requires verified email. At least one of booking or content must be enabled in the World. Repeated joins return the existing membership.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/JoinProfessionalWorld" }
+      responses:
+        "201":
+          description: Joined
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    $ref: "#/components/schemas/ProfessionalWorld"
+        "200":
+          description: Already joined
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    $ref: "#/components/schemas/ProfessionalWorld"
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/ForbiddenOrUnverified" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "429": { $ref: "#/components/responses/RateLimited" }
+        "409":
+          { description: Requested change conflicts with the current state }
+        "422": { $ref: "#/components/responses/Validation" }
+  /api/v1/professionals/me/worlds/{worldId}:
+    parameters:
+      - name: worldId
+        in: path
+        required: true
+        schema: { type: string, format: uuid }
+    delete:
+      tags: [Professionals]
+      summary: Leave a World by its membership World ID
+      description: Requires verified email. Returns 409 if services or Looks reference the membership.
+      responses:
+        "204": { description: Left the World }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/ForbiddenOrUnverified" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "429": { $ref: "#/components/responses/RateLimited" }
+        "409":
+          { description: Requested change conflicts with the current state }
+        "422": { $ref: "#/components/responses/Validation" }
+  /api/v1/professionals/me/locations:
+    get:
+      tags: [Professionals]
+      summary: List the caller's locations, including inactive locations
+      responses:
+        "200":
+          description: Active locations first, then primary and creation order
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    type: array
+                    items: { $ref: "#/components/schemas/ProfessionalLocation" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/ForbiddenOrUnverified" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "429": { $ref: "#/components/responses/RateLimited" }
+    post:
+      tags: [Professionals]
+      summary: Create a location
+      description: Requires verified email. The first active location becomes primary. At most ten locations are retained per professional, including inactive locations.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/CreateProfessionalLocation" }
+      responses:
+        "201":
+          description: Location created
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    $ref: "#/components/schemas/ProfessionalLocation"
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/ForbiddenOrUnverified" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "429": { $ref: "#/components/responses/RateLimited" }
+        "409":
+          { description: Requested change conflicts with the current state }
+        "422": { $ref: "#/components/responses/Validation" }
+  /api/v1/professionals/me/locations/{locationId}:
+    parameters:
+      - name: locationId
+        in: path
+        required: true
+        schema: { type: string, format: uuid }
+    get:
+      tags: [Professionals]
+      summary: Read one of the caller's locations
+      responses:
+        "200":
+          description: Location details
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    $ref: "#/components/schemas/ProfessionalLocation"
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/ForbiddenOrUnverified" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "429": { $ref: "#/components/responses/RateLimited" }
+        "422": { $ref: "#/components/responses/Validation" }
+    patch:
+      tags: [Professionals]
+      summary: Update, deactivate or reactivate one of the caller's locations
+      description: Requires verified email. Set isPrimary to true to move the primary flag. An inactive location cannot be primary.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/UpdateProfessionalLocation" }
+      responses:
+        "200":
+          description: Updated location
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    $ref: "#/components/schemas/ProfessionalLocation"
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/ForbiddenOrUnverified" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "429": { $ref: "#/components/responses/RateLimited" }
+        "409":
+          { description: Requested change conflicts with the current state }
+        "422": { $ref: "#/components/responses/Validation" }
+    delete:
+      tags: [Professionals]
+      summary: Deactivate one of the caller's locations
+      description: Requires verified email. Idempotent. Existing booking and schedule references are retained. Another active location becomes primary when needed.
+      responses:
+        "200":
+          description: Inactive location
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    $ref: "#/components/schemas/ProfessionalLocation"
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/ForbiddenOrUnverified" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "429": { $ref: "#/components/responses/RateLimited" }
+        "409":
+          { description: Requested change conflicts with the current state }
+        "422": { $ref: "#/components/responses/Validation" }
+  /api/v1/professionals/me/services:
+    get:
+      tags: [Professionals]
+      summary: List the caller's services
+      description: "Includes active and inactive services. Ordered by service ID."
+      parameters:
+        - {
+            name: limit,
+            in: query,
+            schema: { type: integer, minimum: 1, maximum: 50, default: 20 },
+          }
+        - { name: cursor, in: query, schema: { type: string, maxLength: 512 } }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data, meta]
+                properties:
+                  data:
+                    {
+                      type: array,
+                      items:
+                        {
+                          $ref: "#/components/schemas/OwnerProfessionalService",
+                        },
+                    }
+                  meta: { $ref: "#/components/schemas/Phase03PageMeta" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/ForbiddenOrUnverified" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "422": { $ref: "#/components/responses/Validation" }
+        "429": { $ref: "#/components/responses/RateLimited" }
+    post:
+      tags: [Professionals]
+      summary: Create a service
+      description: "Verified Professional only. The caller must belong to the booking-enabled World."
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/CreateProfessionalService" }
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    { $ref: "#/components/schemas/OwnerProfessionalService" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/ForbiddenOrUnverified" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { description: Resource conflict }
+        "422": { $ref: "#/components/responses/Validation" }
+        "429": { $ref: "#/components/responses/RateLimited" }
+  /api/v1/professionals/me/services/{serviceId}:
+    parameters:
+      - {
+          name: serviceId,
+          in: path,
+          required: true,
+          schema: { type: string, format: uuid },
+        }
+    get:
+      tags: [Professionals]
+      summary: Get an owned service
+      description: "Includes inactive services."
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    { $ref: "#/components/schemas/OwnerProfessionalService" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/ForbiddenOrUnverified" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "429": { $ref: "#/components/responses/RateLimited" }
+        "422": { $ref: "#/components/responses/Validation" }
+    patch:
+      tags: [Professionals]
+      summary: Edit or change the status of a service
+      description: "Verified Professional only. World and owner are immutable. An active result requires a booking-enabled World."
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/UpdateProfessionalService" }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    { $ref: "#/components/schemas/OwnerProfessionalService" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/ForbiddenOrUnverified" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { description: Resource conflict }
+        "422": { $ref: "#/components/responses/Validation" }
+        "429": { $ref: "#/components/responses/RateLimited" }
+    delete:
+      tags: [Professionals]
+      summary: Deactivate an owned service
+      description: "Verified Professional only. Idempotent. Keeps booking snapshots and Look links."
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    { $ref: "#/components/schemas/OwnerProfessionalService" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/ForbiddenOrUnverified" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { description: Resource conflict }
+        "422": { $ref: "#/components/responses/Validation" }
+        "429": { $ref: "#/components/responses/RateLimited" }
+  /api/v1/professionals/{identifier}/services:
+    parameters:
+      - {
+          name: identifier,
+          in: path,
+          required: true,
+          schema: { type: string, minLength: 3, maxLength: 40 },
+        }
+    get:
+      tags: [Professionals]
+      summary: List eligible public services
+      description: "Published active Professional profiles only. Active services in booking-enabled Worlds. Ordered by service ID."
+      security: []
+      parameters:
+        - {
+            name: limit,
+            in: query,
+            schema: { type: integer, minimum: 1, maximum: 50, default: 20 },
+          }
+        - { name: cursor, in: query, schema: { type: string, maxLength: 512 } }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data, meta]
+                properties:
+                  data:
+                    {
+                      type: array,
+                      items:
+                        {
+                          $ref: "#/components/schemas/PublicProfessionalServiceWithOwner",
+                        },
+                    }
+                  meta: { $ref: "#/components/schemas/Phase03PageMeta" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "422": { $ref: "#/components/responses/Validation" }
+        "429": { $ref: "#/components/responses/RateLimited" }
+  /api/v1/professionals/{identifier}/services/{serviceId}:
+    parameters:
+      - {
+          name: identifier,
+          in: path,
+          required: true,
+          schema: { type: string, minLength: 3, maxLength: 40 },
+        }
+      - {
+          name: serviceId,
+          in: path,
+          required: true,
+          schema: { type: string, format: uuid },
+        }
+    get:
+      tags: [Professionals]
+      summary: Get an eligible public service
+      description: "Returns 404 when the Professional or service is hidden or does not match."
+      security: []
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    {
+                      $ref: "#/components/schemas/PublicProfessionalServiceWithOwner",
+                    }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "422": { $ref: "#/components/responses/Validation" }
+        "429": { $ref: "#/components/responses/RateLimited" }
+  /api/v1/professionals/me/working-hours:
+    get:
+      tags: [Professionals]
+      summary: Get the complete recurring schedule
+      description: "Returns the profile's IANA time zone and local wall-clock intervals for all scopes."
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    { $ref: "#/components/schemas/ProfessionalWorkingHours" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/ForbiddenOrUnverified" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "429": { $ref: "#/components/responses/RateLimited" }
+    put:
+      tags: [Professionals]
+      summary: Replace the complete recurring schedule
+      description: "Verified Professional only. Atomically replaces all scopes. Omitted weekdays are closed. Split overnight hours at 24:00 and 00:00."
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              { $ref: "#/components/schemas/ReplaceProfessionalWorkingHours" }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    { $ref: "#/components/schemas/ProfessionalWorkingHours" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/ForbiddenOrUnverified" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { description: Resource conflict }
+        "422": { $ref: "#/components/responses/Validation" }
+        "429": { $ref: "#/components/responses/RateLimited" }
+  /api/v1/professionals/me/availability-exceptions:
+    get:
+      tags: [Professionals]
+      summary: List owned availability exceptions
+      description: "Filters by inclusive local dates and optional applicable location. Ordered by date and ID."
+      parameters:
+        - {
+            name: limit,
+            in: query,
+            schema: { type: integer, minimum: 1, maximum: 50, default: 20 },
+          }
+        - { name: cursor, in: query, schema: { type: string, maxLength: 512 } }
+        - { name: from, in: query, schema: { type: string, format: date } }
+        - { name: to, in: query, schema: { type: string, format: date } }
+        - {
+            name: locationId,
+            in: query,
+            schema: { type: string, format: uuid },
+          }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data, meta]
+                properties:
+                  data:
+                    {
+                      type: array,
+                      items:
+                        {
+                          $ref: "#/components/schemas/ProfessionalAvailabilityException",
+                        },
+                    }
+                  meta: { $ref: "#/components/schemas/Phase03PageMeta" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/ForbiddenOrUnverified" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "422": { $ref: "#/components/responses/Validation" }
+        "429": { $ref: "#/components/responses/RateLimited" }
+    post:
+      tags: [Professionals]
+      summary: Create an availability exception
+      description: "Verified Professional only. Timed exceptions require paired timestamps with an explicit offset. Same-scope contradictory exceptions return 409."
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/CreateProfessionalException" }
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    {
+                      $ref: "#/components/schemas/ProfessionalAvailabilityException",
+                    }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/ForbiddenOrUnverified" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { description: Resource conflict }
+        "422": { $ref: "#/components/responses/Validation" }
+        "429": { $ref: "#/components/responses/RateLimited" }
+  /api/v1/professionals/me/availability-exceptions/{exceptionId}:
+    parameters:
+      - {
+          name: exceptionId,
+          in: path,
+          required: true,
+          schema: { type: string, format: uuid },
+        }
+    patch:
+      tags: [Professionals]
+      summary: Update an owned availability exception
+      description: "Verified Professional only. Supply new paired timestamps when changing the local date of a timed exception."
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/UpdateProfessionalException" }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    {
+                      $ref: "#/components/schemas/ProfessionalAvailabilityException",
+                    }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/ForbiddenOrUnverified" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { description: Resource conflict }
+        "422": { $ref: "#/components/responses/Validation" }
+        "429": { $ref: "#/components/responses/RateLimited" }
+    delete:
+      tags: [Professionals]
+      summary: Delete an owned availability rule
+      description: "Verified Professional only. Removes the rule. Booking rows are preserved."
+      responses:
+        "204":
+          description: Deleted
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/ForbiddenOrUnverified" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { description: Resource conflict }
+        "422": { $ref: "#/components/responses/Validation" }
+        "429": { $ref: "#/components/responses/RateLimited" }
+  /api/v1/professionals/{identifier}:
+    get:
+      tags: [Professionals]
+      summary: "Public professional profile by GlowID or slug"
+      security: []
+      parameters:
+        - { $ref: "#/components/parameters/Identifier" }
+      responses:
+        "200":
+          {
+            description: Public allowlist only,
+            content:
+              {
+                application/json:
+                  {
+                    schema:
+                      {
+                        type: object,
+                        properties:
+                          {
+                            data:
+                              {
+                                $ref: "#/components/schemas/PublicProfessional",
+                              },
+                          },
+                      },
+                  },
+              },
+          }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "422": { $ref: "#/components/responses/Validation" }
+        "429": { $ref: "#/components/responses/RateLimited" }
+
+  /api/v1/worlds:
+    get:
+      tags: [Worlds]
+      summary: All Beauty Worlds with their current capabilities
+      security: []
+      responses:
+        "200":
+          description: The six worlds, ordered
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items: { $ref: "#/components/schemas/World" }
+        "429": { $ref: "#/components/responses/RateLimited" }
+  /api/v1/worlds/{slug}:
+    get:
+      tags: [Worlds]
+      summary: One Beauty World
+      security: []
+      parameters:
+        - {
+            name: slug,
+            in: path,
+            required: true,
+            description: Case-insensitive,
+            schema: { type: string, pattern: "^[a-z][a-z0-9-]{1,30}$" },
+          }
+      responses:
+        "200":
+          {
+            description: OK,
+            content:
+              {
+                application/json:
+                  {
+                    schema:
+                      {
+                        type: object,
+                        properties:
+                          { data: { $ref: "#/components/schemas/World" } },
+                      },
+                  },
+              },
+          }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "422": { $ref: "#/components/responses/Validation" }
+  /api/v1/worlds/{slug}/waitlist:
+    post:
+      tags: [Waitlist]
+      summary: Join this world's waitlist
+      description: "Requires `waitlist.manage` (Client or Professional), a verified email and a complete identity. The side (`client` or `professional`) comes from the account role; there is no request body. Idempotent: 201 on first join, 200 with the same entry afterwards, also under concurrent requests. 409 `CONFLICT` if the world has `capabilities.waitlist = false` (Hair)."
+      parameters:
+        - { name: slug, in: path, required: true, schema: { type: string } }
+      responses:
+        "200":
+          {
+            description: Already on the waitlist,
+            content:
+              {
+                application/json:
+                  {
+                    schema:
+                      {
+                        type: object,
+                        properties:
+                          {
+                            data:
+                              { $ref: "#/components/schemas/WaitlistEntry" },
+                          },
+                      },
+                  },
+              },
+          }
+        "201":
+          {
+            description: Joined,
+            content:
+              {
+                application/json:
+                  {
+                    schema:
+                      {
+                        type: object,
+                        properties:
+                          {
+                            data:
+                              { $ref: "#/components/schemas/WaitlistEntry" },
+                          },
+                      },
+                  },
+              },
+          }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/ForbiddenOrUnverified" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409":
+          {
+            description: The world is not accepting waitlist sign-ups (`CONFLICT`),
+            content:
+              {
+                application/json:
+                  { schema: { $ref: "#/components/schemas/Error" } },
+              },
+          }
+        "429": { $ref: "#/components/responses/RateLimited" }
+    delete:
+      tags: [Waitlist]
+      summary: Withdraw the caller's own entry
+      description: Idempotent and always allowed, even after the world stops accepting sign-ups. Only ever touches the caller's own row.
+      parameters:
+        - { name: slug, in: path, required: true, schema: { type: string } }
+      responses:
+        "200":
+          {
+            description: "`{ withdrawn }` (false if there was nothing to remove)",
+            content:
+              {
+                application/json:
+                  {
+                    schema:
+                      {
+                        type: object,
+                        properties:
+                          {
+                            data:
+                              {
+                                type: object,
+                                properties: { withdrawn: { type: boolean } },
+                              },
+                          },
+                      },
+                  },
+              },
+          }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/ForbiddenOrUnverified" }
+        "404": { $ref: "#/components/responses/NotFound" }
+  /api/v1/waitlist/me:
+    get:
+      tags: [Waitlist]
+      summary: The caller's waitlist entries
+      responses:
+        "200":
+          {
+            description: OK,
+            content:
+              {
+                application/json:
+                  {
+                    schema:
+                      {
+                        type: object,
+                        properties:
+                          {
+                            data:
+                              {
+                                type: array,
+                                items:
+                                  {
+                                    $ref: "#/components/schemas/WaitlistEntry",
+                                  },
+                              },
+                          },
+                      },
+                  },
+              },
+          }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/ForbiddenOrUnverified" }
+
+  # ---- Better Auth (summary) -------------------------------------------------
+  /api/auth/sign-up/email:
+    post:
+      tags: [Auth (Better Auth)]
+      summary: "Register a Client or Professional"
+      security: []
+      description: |
+        Strict body: any key other than the ones below (`role`, `status`,
+        `emailVerified`, ...) is rejected with 400. Sets the session cookie; the
+        response body omits the session token. Rate limit 5 / 10 min per client.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [name, email, password, accountType]
+              properties:
+                name: { type: string, minLength: 1, maxLength: 100 }
+                email: { type: string, format: email, maxLength: 254 }
+                password: { type: string, minLength: 10, maxLength: 128 }
+                accountType: { type: string, enum: [CLIENT, PROFESSIONAL] }
+                callbackURL:
+                  {
+                    type: string,
+                    description: Must be same-origin; off-site is 403.,
+                  }
+      responses:
+        "200": { description: Registered and signed in (unverified). }
+        "400": { description: Invalid registration data or `WEAK_PASSWORD`. }
+        "4XX":
+          {
+            description: Email already registered (Better Auth status; distinct from other failures - see the enumeration note in authentication.md).,
+          }
+        "403": { description: Off-site callbackURL, or cross-origin request. }
+        "413": { description: Body over 64 KB. }
+        "429": { $ref: "#/components/responses/RateLimited" }
+  /api/auth/sign-in/email:
+    post:
+      tags: [Auth (Better Auth)]
+      summary: "Sign in with email and password"
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, password]
+              properties:
+                email: { type: string, format: email }
+                password: { type: string }
+      responses:
+        "200": { description: Signed in; cookie set; body has no token. }
+        "401": { description: Invalid credentials (generic). }
+        "403": { description: Account disabled. }
+        "429": { $ref: "#/components/responses/RateLimited" }
+  /api/auth/sign-in/social:
+    post:
+      tags: [Auth (Better Auth)]
+      summary: "Start Google sign-in (only when configured)"
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [provider]
+              properties:
+                provider: { type: string, enum: [google] }
+                callbackURL: { type: string }
+                errorCallbackURL: { type: string }
+      responses:
+        "200":
+          {
+            description: "`{ url, redirect: true }`; send the browser to `url`.",
+          }
+        "4XX":
+          { description: Provider not configured, or off-site redirect target. }
+  /api/auth/callback/google:
+    get:
+      tags: [Auth (Better Auth)]
+      summary: "Google redirects here (registered in Google Cloud Console as `${BETTER_AUTH_URL}/api/auth/callback/google`)"
+      security: []
+      responses:
+        "302":
+          {
+            description: To `callbackURL`,
+            or to the error callback with `?error=` (for example `account_not_linked`).,
+          }
+  /api/auth/sign-out:
+    post:
+      tags: [Auth (Better Auth)]
+      summary: "Sign out this session"
+      responses:
+        "200": { description: Cookie cleared. }
+  /api/auth/get-session:
+    get:
+      tags: [Auth (Better Auth)]
+      summary: "Current session and user"
+      description: "The JSON includes session tokens (known limitation); do not store or log them. Prefer `GET /api/v1/users/me`."
+      responses:
+        "200": { description: Session, or `null` when signed out. }
+  /api/auth/list-sessions:
+    get:
+      tags: [Auth (Better Auth)]
+      summary: "This user's active sessions (includes tokens for revoke-session)"
+      responses:
+        "200": { description: Array of sessions. }
+  /api/auth/revoke-session:
+    post:
+      tags: [Auth (Better Auth)]
+      summary: "Revoke one session by its token"
+      requestBody:
+        required: true
+        content:
+          {
+            application/json:
+              {
+                schema:
+                  {
+                    type: object,
+                    required: [token],
+                    properties: { token: { type: string } },
+                  },
+              },
+          }
+      responses:
+        "200": { description: Revoked. }
+  /api/auth/revoke-other-sessions:
+    post:
+      tags: [Auth (Better Auth)]
+      summary: "Revoke every session except this one"
+      responses:
+        "200": { description: Revoked. }
+  /api/auth/revoke-sessions:
+    post:
+      tags: [Auth (Better Auth)]
+      summary: "Revoke every session, including this one"
+      responses:
+        "200": { description: Revoked. }
+  /api/auth/send-verification-email:
+    post:
+      tags: [Auth (Better Auth)]
+      summary: "Resend the verification email (same response for unknown addresses)"
+      security: []
+      requestBody:
+        required: true
+        content:
+          {
+            application/json:
+              {
+                schema:
+                  {
+                    type: object,
+                    required: [email],
+                    properties:
+                      {
+                        email: { type: string, format: email },
+                        callbackURL: { type: string },
+                      },
+                  },
+              },
+          }
+      responses:
+        "200": { description: Always the same body. }
+        "429": { $ref: "#/components/responses/RateLimited" }
+  /api/auth/verify-email:
+    get:
+      tags: [Auth (Better Auth)]
+      summary: "Verify an email (link target; single use, 1 hour)"
+      security: []
+      parameters:
+        - { name: token, in: query, required: true, schema: { type: string } }
+        - { name: callbackURL, in: query, schema: { type: string } }
+      responses:
+        "302":
+          {
+            description: To the validated callbackURL (default `/email-verified`),
+            or `?error=` on failure.,
+          }
+        "403": { description: Off-site callbackURL. }
+  /api/auth/request-password-reset:
+    post:
+      tags: [Auth (Better Auth)]
+      summary: "Email a reset link (same response whether or not the address exists)"
+      security: []
+      requestBody:
+        required: true
+        content:
+          {
+            application/json:
+              {
+                schema:
+                  {
+                    type: object,
+                    required: [email],
+                    properties: { email: { type: string, format: email } },
+                  },
+              },
+          }
+      responses:
+        "200": { description: Always the same body. }
+        "429": { $ref: "#/components/responses/RateLimited" }
+  /api/auth/reset-password:
+    post:
+      tags: [Auth (Better Auth)]
+      summary: "Set a new password with the emailed token (revokes all sessions)"
+      security: []
+      requestBody:
+        required: true
+        content:
+          {
+            application/json:
+              {
+                schema:
+                  {
+                    type: object,
+                    required: [token, newPassword],
+                    properties:
+                      {
+                        token: { type: string },
+                        newPassword:
+                          { type: string, minLength: 10, maxLength: 128 },
+                      },
+                  },
+              },
+          }
+      responses:
+        "200": { description: Password changed; all sessions revoked. }
+        "400": { description: Invalid or expired token, or `WEAK_PASSWORD`. }
+  /api/auth/change-password:
+    post:
+      tags: [Auth (Better Auth)]
+      summary: "Change the password (signs out other devices)"
+      requestBody:
+        required: true
+        content:
+          {
+            application/json:
+              {
+                schema:
+                  {
+                    type: object,
+                    required: [currentPassword, newPassword],
+                    properties:
+                      {
+                        currentPassword: { type: string },
+                        newPassword:
+                          { type: string, minLength: 10, maxLength: 128 },
+                      },
+                  },
+              },
+          }
+      responses:
+        "200": { description: Changed. }
+        "400": { description: Wrong current password or `WEAK_PASSWORD`. }
+  /api/auth/link-social:
+    post:
+      tags: [Auth (Better Auth)]
+      summary: "Link Google to the signed-in account (the only way Google joins an existing account)"
+      requestBody:
+        required: true
+        content:
+          {
+            application/json:
+              {
+                schema:
+                  {
+                    type: object,
+                    required: [provider],
+                    properties:
+                      {
+                        provider: { type: string, enum: [google] },
+                        callbackURL: { type: string },
+                      },
+                  },
+              },
+          }
+      responses:
+        "200": { description: Redirect URL. }
+  /api/auth/update-user:
+    post:
+      tags: [Auth (Better Auth)]
+      summary: "Better Auth's profile update (name/image only; `role` and `status` are not writable)"
+      responses:
+        "200": { description: Updated. }
+        "4XX": { description: Rejected fields. }
+
+components:
+  securitySchemes:
+    sessionCookie:
+      type: apiKey
+      in: cookie
+      name: styleup.session_token
+      description: "HttpOnly; in production `__Secure-styleup.session_token`. Set by sign-in/sign-up; never read by scripts."
+  parameters:
+    SearchLimit:
+      name: limit
+      in: query
+      schema: { type: integer, minimum: 1, maximum: 50, default: 20 }
+    SearchCursor:
+      name: cursor
+      in: query
+      schema: { type: string, maxLength: 512 }
+    AdminUserId:
+      name: userId
+      in: path
+      required: true
+      schema: { type: string, format: uuid }
+    MediaId:
+      name: mediaId
+      in: path
+      required: true
+      schema: { type: string, format: uuid }
+    Identifier:
+      name: identifier
+      in: path
+      required: true
+      description: "GlowID or professional slug. Trimmed and lower-cased; 3-40 chars of a-z 0-9 _ -, not starting with _ or -."
+      schema:
+        {
+          type: string,
+          minLength: 3,
+          maxLength: 40,
+          pattern: "^[A-Za-z0-9][A-Za-z0-9_-]*$",
+        }
+  responses:
+    BookingConflict:
+      description: Slot unavailable, idempotency mismatch or invalid state transition
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+    MediaUnavailable:
+      description: Storage unavailable or global storage or operation budget exhausted
+      content:
+        { application/json: { schema: { $ref: "#/components/schemas/Error" } } }
+    OwnedMedia:
+      description: Owned media lifecycle state
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [data]
+            properties:
+              data: { $ref: "#/components/schemas/OwnedMediaAsset" }
+    BadRequest:
+      description: Malformed request or invalid cursor
+      content:
+        { application/json: { schema: { $ref: "#/components/schemas/Error" } } }
+    Unauthorized:
+      description: "Not signed in (`UNAUTHORIZED`)"
+      content:
+        { application/json: { schema: { $ref: "#/components/schemas/Error" } } }
+    ForbiddenOrUnverified:
+      description: "`FORBIDDEN` (wrong role / cross-origin write), `EMAIL_NOT_VERIFIED`, or `ONBOARDING_REQUIRED`"
+      content:
+        { application/json: { schema: { $ref: "#/components/schemas/Error" } } }
+    NotFound:
+      description: "Unknown, private, unpublished or disabled (indistinguishable)"
+      content:
+        { application/json: { schema: { $ref: "#/components/schemas/Error" } } }
+    Validation:
+      description: "`VALIDATION_ERROR`; `details` names the fields"
+      content:
+        { application/json: { schema: { $ref: "#/components/schemas/Error" } } }
+    RateLimited:
+      description: "Too many requests (`RATE_LIMITED`)"
+      headers:
+        Retry-After: { schema: { type: integer }, description: Seconds }
+      content:
+        { application/json: { schema: { $ref: "#/components/schemas/Error" } } }
+  schemas:
+    AdminUser:
+      type: object
+      required:
+        [
+          id,
+          name,
+          email,
+          emailVerified,
+          role,
+          status,
+          glowId,
+          createdAt,
+          disabledAt,
+        ]
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string }
+        email: { type: string, format: email }
+        emailVerified: { type: boolean }
+        role: { type: string, enum: [CLIENT, PROFESSIONAL, ADMIN] }
+        status: { type: string, enum: [active, disabled] }
+        glowId: { type: [string, "null"] }
+        createdAt: { type: string, format: date-time }
+        disabledAt: { type: [string, "null"], format: date-time }
+    DiscoveryProfessional:
+      type: object
+      required:
+        [
+          glowId,
+          slug,
+          displayName,
+          businessName,
+          shareUrl,
+          slugUrl,
+          profileImage,
+          worlds,
+          locations,
+          services,
+          portfolio,
+          booking,
+          distanceKm,
+        ]
+      properties:
+        glowId: { type: string }
+        slug: { type: string }
+        displayName: { type: string }
+        businessName: { type: [string, "null"] }
+        shareUrl: { type: string, format: uri }
+        slugUrl: { type: string, format: uri }
+        profileImage:
+          type: [object, "null"]
+          required: [accessUrl]
+          properties:
+            accessUrl: { type: string }
+        worlds:
+          type: array
+          items:
+            type: object
+            required: [slug, name, bookingEnabled, contentEnabled]
+            properties:
+              slug: { type: string }
+              name: { type: string }
+              bookingEnabled: { type: boolean }
+              contentEnabled: { type: boolean }
+        locations:
+          type: array
+          items:
+            type: object
+            required: [id, city, region, countryCode, isPrimary, distanceKm]
+            properties:
+              id: { type: string, format: uuid }
+              city: { type: string }
+              region: { type: [string, "null"] }
+              countryCode: { type: string }
+              isPrimary: { type: boolean }
+              label: { type: string }
+              postalCode: { type: [string, "null"] }
+              addressLine1: { type: [string, "null"] }
+              addressLine2: { type: [string, "null"] }
+              latitude: { type: [number, "null"] }
+              longitude: { type: [number, "null"] }
+              distanceKm: { type: [number, "null"], minimum: 0 }
+        services:
+          type: array
+          maxItems: 3
+          items:
+            {
+              $ref: "#/components/schemas/PublicProfessionalServiceWithBooking",
+            }
+        portfolio:
+          type: object
+          required: [url, latest]
+          properties:
+            url: { type: string }
+            latest:
+              type: [object, "null"]
+              required: [publicId, title, shareUrl, cover]
+              properties:
+                publicId: { type: string }
+                title: { type: string }
+                shareUrl: { type: string, format: uri }
+                cover:
+                  type: object
+                  required: [width, height, contentType, accessUrl]
+                  properties:
+                    width: { type: [integer, "null"] }
+                    height: { type: [integer, "null"] }
+                    contentType:
+                      {
+                        type: string,
+                        enum: [image/jpeg, image/png, image/webp],
+                      }
+                    accessUrl: { type: string }
+        booking:
+          type: object
+          required: [ready, nextAvailableAt]
+          properties:
+            ready: { type: boolean }
+            nextAvailableAt: { type: [string, "null"], format: date-time }
+        distanceKm:
+          {
+            type: [number, "null"],
+            minimum: 0,
+            description: Nearest public matching location for a nearby search.,
+          }
+    BookingStatus:
+      type: string
+      enum: [pending, confirmed, completed, cancelled, no_show]
+    AppointmentSlot:
+      type: object
+      required: [serviceId, locationId, startsAt, endsAt]
+      properties:
+        serviceId: { type: string, format: uuid }
+        locationId: { type: string, format: uuid }
+        startsAt: { type: string, format: date-time }
+        endsAt: { type: string, format: date-time }
+    BookingEntry:
+      type: object
+      required:
+        [
+          serviceId,
+          lookPublicId,
+          professional,
+          world,
+          name,
+          durationMinutes,
+          priceMinor,
+          currency,
+          locations,
+          nextAvailableAt,
+        ]
+      properties:
+        serviceId: { type: string, format: uuid }
+        lookPublicId: { type: [string, "null"] }
+        professional:
+          type: object
+          required: [glowId, slug, displayName, timezone]
+          properties:
+            glowId: { type: string }
+            slug: { type: string }
+            displayName: { type: string }
+            timezone: { type: string }
+        world: { type: string, description: World slug. }
+        name: { type: string }
+        durationMinutes: { type: integer }
+        priceMinor: { type: integer }
+        currency: { type: string }
+        locations:
+          type: array
+          items:
+            type: object
+            required: [id, label, city, countryCode]
+            properties:
+              id: { type: string, format: uuid }
+              label: { type: string }
+              city: { type: string }
+              countryCode: { type: string }
+        nextAvailableAt: { type: [string, "null"], format: date-time }
+    BookingCreate:
+      type: object
+      additionalProperties: false
+      required: [serviceId, locationId, startsAt]
+      properties:
+        serviceId: { type: string, format: uuid }
+        locationId: { type: string, format: uuid }
+        startsAt: { type: string, format: date-time }
+        lookPublicId:
+          { type: string, description: Eligible originating Look public ID. }
+        referenceLookPublicId:
+          {
+            type: string,
+            description: Published reference Look from the same World.,
+          }
+        referenceMediaIds:
+          type: array
+          description: Verified private uploads owned by the caller. At most five total references including Look covers.
+          maxItems: 5
+          uniqueItems: true
+          items: { type: string, format: uuid }
+        clientNote: { type: [string, "null"], maxLength: 500 }
+    BookingCancel:
+      type: object
+      additionalProperties: false
+      properties:
+        reason: { type: [string, "null"], maxLength: 500 }
+    BookingSummary:
+      type: object
+      required:
+        [
+          id,
+          status,
+          professionalId,
+          worldId,
+          service,
+          location,
+          startsAt,
+          endsAt,
+          clientUserId,
+          lookId,
+          pendingExpiresAt,
+          clientNote,
+          cancellationReason,
+          cancelledAt,
+          cancelledByUserId,
+        ]
+      properties:
+        id: { type: string, format: uuid }
+        status: { $ref: "#/components/schemas/BookingStatus" }
+        professionalId: { type: string, format: uuid }
+        worldId: { type: string, format: uuid }
+        service:
+          type: object
+          required: [id, name, durationMinutes, priceMinor, currency]
+          properties:
+            id: { type: string, format: uuid }
+            name: { type: string }
+            durationMinutes: { type: integer }
+            priceMinor: { type: integer }
+            currency: { type: string }
+        location:
+          type: [object, "null"]
+          description: Participant-only location snapshot. Legacy rows may only have an ID.
+          required: [id]
+          properties:
+            id: { type: string, format: uuid }
+            label: { type: string }
+            city: { type: string }
+            region: { type: [string, "null"] }
+            countryCode: { type: string }
+            addressLine1: { type: [string, "null"] }
+            addressLine2: { type: [string, "null"] }
+            postalCode: { type: [string, "null"] }
+            timezone: { type: string }
+        startsAt: { type: string, format: date-time }
+        endsAt: { type: string, format: date-time }
+        clientUserId: { type: string, format: uuid }
+        lookId: { type: [string, "null"], format: uuid }
+        pendingExpiresAt: { type: [string, "null"], format: date-time }
+        clientNote: { type: [string, "null"] }
+        cancellationReason: { type: [string, "null"] }
+        cancelledAt: { type: [string, "null"], format: date-time }
+        cancelledByUserId: { type: [string, "null"], format: uuid }
+    BookingDetail:
+      allOf:
+        - $ref: "#/components/schemas/BookingSummary"
+      type: object
+      required: [history, references]
+      properties:
+        history:
+          type: array
+          items:
+            type: object
+            required: [fromStatus, toStatus, changedByUserId, reason, createdAt]
+            properties:
+              fromStatus:
+                oneOf:
+                  - $ref: "#/components/schemas/BookingStatus"
+                  - { type: "null" }
+              toStatus: { $ref: "#/components/schemas/BookingStatus" }
+              changedByUserId: { type: [string, "null"], format: uuid }
+              reason: { type: [string, "null"] }
+              createdAt: { type: string, format: date-time }
+        references:
+          type: array
+          maxItems: 5
+          items:
+            type: object
+            required: [mediaId, lookId, lookTitle, position, accessUrl]
+            properties:
+              mediaId: { type: string, format: uuid }
+              lookId: { type: [string, "null"], format: uuid }
+              lookTitle: { type: [string, "null"] }
+              position: { type: integer }
+              accessUrl: { type: string }
+    ServiceBooking:
+      type: object
+      required: [eligible, entryUrl, nextAvailableAt]
+      properties:
+        eligible: { type: boolean }
+        entryUrl:
+          {
+            type: [string, "null"],
+            description: Same-origin booking entry path.,
+          }
+        nextAvailableAt: { type: [string, "null"], format: date-time }
+    PublicProfessionalServiceWithBooking:
+      allOf:
+        - $ref: "#/components/schemas/PublicProfessionalService"
+      type: object
+      required: [booking]
+      properties:
+        booking: { $ref: "#/components/schemas/ServiceBooking" }
+    LookFields:
+      type: object
+      properties:
+        title:
+          {
+            type: string,
+            minLength: 1,
+            maxLength: 120,
+            description: Visible caption.,
+          }
+        description: { type: [string, "null"], maxLength: 2000 }
+        visibility: { type: string, enum: [public, unlisted] }
+        mediaIds:
+          type: array
+          maxItems: 10
+          uniqueItems: true
+          description: Ordered IDs of verified public portfolio images.
+          items: { type: string, format: uuid }
+        serviceIds:
+          type: array
+          maxItems: 10
+          uniqueItems: true
+          items: { type: string, format: uuid }
+    LookCreate:
+      type: object
+      required: [title, world]
+      unevaluatedProperties: false
+      allOf:
+        - $ref: "#/components/schemas/LookFields"
+      properties:
+        world: { type: string, description: Content-enabled World slug. }
+    LookUpdate:
+      type: object
+      minProperties: 1
+      unevaluatedProperties: false
+      allOf:
+        - $ref: "#/components/schemas/LookFields"
+      properties:
+        status: { type: string, enum: [draft, published] }
+    LookBooking:
+      type: object
+      required: [eligible, nextAvailableAt]
+      properties:
+        eligible:
+          {
+            type: boolean,
+            description: Current booking configuration is eligible.,
+          }
+        nextAvailableAt:
+          {
+            type: [string, "null"],
+            format: date-time,
+            description: Earliest currently available slot within the preview limits.,
+          }
+    LookImage:
+      type: object
+      required: [id, position, width, height, contentType, accessUrl]
+      properties:
+        id: { type: string, format: uuid }
+        position: { type: integer, minimum: 0, maximum: 9 }
+        width: { type: [integer, "null"] }
+        height: { type: [integer, "null"] }
+        contentType: { type: string, enum: [image/jpeg, image/png, image/webp] }
+        accessUrl:
+          {
+            type: string,
+            example: /api/v1/media/12f19367-3867-44e4-aa37-ec2c2ec07635,
+          }
+    LookService:
+      type: object
+      required:
+        [id, name, description, priceMinor, currency, durationMinutes, booking]
+      allOf:
+        - $ref: "#/components/schemas/ProfessionalServiceFields"
+      properties:
+        id: { type: string, format: uuid }
+        booking: { $ref: "#/components/schemas/ServiceBooking" }
+    PublicLook:
+      type: object
+      required:
+        [
+          publicId,
+          title,
+          description,
+          world,
+          professional,
+          shareUrl,
+          apiUrl,
+          publishedAt,
+          images,
+          services,
+          booking,
+        ]
+      properties:
+        publicId: { type: string }
+        title: { type: string }
+        description: { type: [string, "null"] }
+        world:
+          type: object
+          required: [slug, name]
+          properties:
+            slug: { type: string }
+            name: { type: string }
+        professional:
+          type: object
+          required: [glowId, slug, displayName, glowIdUrl]
+          properties:
+            glowId: { type: string }
+            slug: { type: string }
+            displayName: { type: string }
+            glowIdUrl: { type: string, format: uri }
+        shareUrl: { type: string, format: uri }
+        apiUrl: { type: string }
+        publishedAt: { type: [string, "null"], format: date-time }
+        images:
+          type: array
+          items: { $ref: "#/components/schemas/LookImage" }
+        services:
+          type: array
+          items: { $ref: "#/components/schemas/LookService" }
+        booking: { $ref: "#/components/schemas/LookBooking" }
+    OwnedLook:
+      allOf:
+        - $ref: "#/components/schemas/PublicLook"
+        - type: object
+          required: [id, status, visibility, updatedAt, mediaIds, serviceIds]
+          properties:
+            id: { type: string, format: uuid }
+            status: { type: string, enum: [draft, published, archived] }
+            visibility: { type: string, enum: [public, unlisted] }
+            updatedAt: { type: string, format: date-time }
+            mediaIds:
+              type: array
+              description: Current attachments, including IDs whose image access has been revoked.
+              items: { type: string, format: uuid }
+            serviceIds:
+              type: array
+              description: Current links, including inactive service IDs.
+              items: { type: string, format: uuid }
+    LookDetail:
+      anyOf:
+        - $ref: "#/components/schemas/OwnedLook"
+        - $ref: "#/components/schemas/PublicLook"
+    MediaUploadRequest:
+      type: object
+      additionalProperties: false
+      required: [contentType, sizeBytes, purpose]
+      properties:
+        contentType: { type: string, enum: [image/jpeg, image/png, image/webp] }
+        sizeBytes: { type: integer, minimum: 1, maximum: 5000000 }
+        purpose: { type: string, enum: [portfolio, appointment_reference] }
+        visibility: { type: string, enum: [private, public], default: private }
+    MediaAsset:
+      type: object
+      required:
+        [id, purpose, status, visibility, contentType, sizeBytes, width, height]
+      properties:
+        id: { type: string, format: uuid }
+        purpose: { type: string, enum: [portfolio, appointment_reference] }
+        status: { type: string, enum: [pending, verified, rejected, deleted] }
+        visibility: { type: string, enum: [private, public] }
+        contentType: { type: string, enum: [image/jpeg, image/png, image/webp] }
+        sizeBytes: { type: integer, minimum: 1, maximum: 5000000 }
+        width: { type: [integer, "null"], maximum: 1920 }
+        height: { type: [integer, "null"], maximum: 1920 }
+    OwnedMediaAsset:
+      allOf:
+        - $ref: "#/components/schemas/MediaAsset"
+        - type: object
+          required: [createdAt, rejectionReason]
+          properties:
+            createdAt: { type: string, format: date-time }
+            rejectionReason: { enum: [invalid_image, expired, null] }
+    MediaSignedUrl:
+      type: object
+      required: [url, expiresAt]
+      properties:
+        url: { type: string, format: uri }
+        expiresAt: { type: string, format: date-time }
+    MediaUploadAuthorization:
+      type: object
+      required: [asset, upload]
+      properties:
+        asset: { $ref: "#/components/schemas/OwnedMediaAsset" }
+        upload:
+          allOf:
+            - $ref: "#/components/schemas/MediaSignedUrl"
+            - type: object
+              required: [method, headers]
+              properties:
+                method: { const: PUT }
+                headers:
+                  type: object
+                  required: [Content-Type, If-None-Match]
+                  properties:
+                    Content-Type: { type: string }
+                    If-None-Match: { const: "*" }
+    MediaRetrieval:
+      type: object
+      required: [asset, download]
+      properties:
+        asset:
+          anyOf:
+            - $ref: "#/components/schemas/OwnedMediaAsset"
+            - $ref: "#/components/schemas/MediaAsset"
+        download:
+          oneOf:
+            - $ref: "#/components/schemas/MediaSignedUrl"
+            - type: "null"
+    Error:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: object
+          required: [code, message, requestId]
+          properties:
+            code:
+              type: string
+              enum:
+                [
+                  BAD_REQUEST,
+                  VALIDATION_ERROR,
+                  UNAUTHORIZED,
+                  FORBIDDEN,
+                  NOT_FOUND,
+                  CONFLICT,
+                  PAYLOAD_TOO_LARGE,
+                  UNSUPPORTED_MEDIA_TYPE,
+                  RATE_LIMITED,
+                  EMAIL_NOT_VERIFIED,
+                  ONBOARDING_REQUIRED,
+                  ALREADY_ONBOARDED,
+                  SERVICE_UNAVAILABLE,
+                  PROFILE_INCOMPLETE,
+                  INTERNAL_ERROR,
+                ]
+            message: { type: string }
+            requestId: { type: string }
+            details:
+              type: array
+              items:
+                {
+                  type: object,
+                  required: [path, message],
+                  properties:
+                    { path: { type: string }, message: { type: string } },
+                }
+    UserMe:
+      type: object
+      required:
+        [
+          name,
+          email,
+          emailVerified,
+          role,
+          status,
+          createdAt,
+          glowId,
+          shareUrl,
+          onboarding,
+        ]
+      properties:
+        name: { type: string }
+        email: { type: string, format: email }
+        emailVerified: { type: boolean }
+        role: { type: string, enum: [CLIENT, PROFESSIONAL, ADMIN] }
+        status: { type: string, enum: [active] }
+        createdAt: { type: string, format: date-time }
+        glowId:
+          {
+            type: [string, "null"],
+            description: Null until onboarding completes; always null for ADMIN.,
+          }
+        shareUrl: { type: [string, "null"], format: uri }
+        onboarding:
+          type: object
+          required: [accountTypeRequired]
+          properties:
+            accountTypeRequired: { type: boolean }
+    GlowId:
+      type: object
+      required: [glowId, shareUrl]
+      properties:
+        glowId: { type: string, example: k7m2q9xwpd }
+        shareUrl:
+          {
+            type: string,
+            format: uri,
+            description: "`${BETTER_AUTH_URL}/glowid/<glowId>`; stable, QR-safe.",
+          }
+    ClientProfile:
+      type: object
+      required: [glowId, displayName, bio, city, isPublic, shareUrl, history]
+      properties:
+        glowId: { type: string }
+        displayName: { type: string }
+        bio: { type: [string, "null"] }
+        city: { type: [string, "null"] }
+        isPublic: { type: boolean }
+        shareUrl: { type: string, format: uri }
+        history:
+          type: object
+          description: Up to five completed appointments. Private to the verified client.
+          required: [available, items]
+          properties:
+            available: { type: boolean }
+            items:
+              {
+                type: array,
+                maxItems: 5,
+                items: { $ref: "#/components/schemas/BookingSummary" },
+              }
+    ProfessionalProfile:
+      type: object
+      required:
+        [
+          glowId,
+          slug,
+          displayName,
+          bio,
+          businessName,
+          websiteUrl,
+          timezone,
+          isPublic,
+          shareUrl,
+          onboarding,
+        ]
+      properties:
+        glowId: { type: string }
+        slug: { type: string }
+        displayName: { type: string }
+        bio: { type: [string, "null"] }
+        businessName: { type: [string, "null"] }
+        websiteUrl: { type: [string, "null"] }
+        timezone: { type: string }
+        isPublic: { type: boolean }
+        shareUrl: { type: string, format: uri }
+        onboarding:
+          $ref: "#/components/schemas/ProfessionalOnboarding"
+    ProfessionalOnboarding:
+      type: object
+      required: [canPublish, steps]
+      properties:
+        canPublish: { type: boolean }
+        steps:
+          type: array
+          items:
+            type: object
+            required: [key, done, requiredForPublish]
+            properties:
+              key:
+                type: string
+                enum:
+                  [
+                    profile_basics,
+                    email_verified,
+                    world_joined,
+                    service_added,
+                    location_added,
+                    working_hours_set,
+                    published,
+                  ]
+              done: { type: boolean }
+              requiredForPublish: { type: boolean }
+    MyProfessionalOnboarding:
+      allOf:
+        - $ref: "#/components/schemas/ProfessionalOnboarding"
+        - type: object
+          required: [booking]
+          properties:
+            booking:
+              type: object
+              required: [ready, requirements]
+              properties:
+                ready:
+                  {
+                    type: boolean,
+                    description: All booking requirements currently hold.,
+                  }
+                requirements:
+                  type: array
+                  items:
+                    type: object
+                    required: [key, done]
+                    properties:
+                      key:
+                        type: string
+                        enum:
+                          [
+                            account_active,
+                            email_verified,
+                            profile_published,
+                            booking_world,
+                            active_location,
+                            active_service,
+                            working_hours,
+                          ]
+                      done: { type: boolean }
+    JoinProfessionalWorld:
+      type: object
+      additionalProperties: false
+      required: [world]
+      properties:
+        world:
+          type: string
+          description: Case-insensitive World slug.
+          example: hair
+    ProfessionalWorld:
+      type: object
+      required: [id, slug, name, capabilities, joinedAt]
+      properties:
+        id: { type: string, format: uuid }
+        slug: { type: string }
+        name: { type: string }
+        capabilities:
+          type: object
+          required: [booking, content]
+          properties:
+            booking: { type: boolean }
+            content: { type: boolean }
+        joinedAt: { type: string, format: date-time }
+    ProfessionalLocationFields:
+      type: object
+      description: Send latitude and longitude together, either both numbers or both null. Optional blank address strings are normalized to null.
+      dependentRequired:
+        latitude: [longitude]
+        longitude: [latitude]
+      properties:
+        label: { type: string, minLength: 1, maxLength: 80 }
+        city: { type: string, minLength: 1, maxLength: 100 }
+        countryCode:
+          {
+            type: string,
+            pattern: "^[A-Za-z]{2}$",
+            description: Uppercased on input.,
+          }
+        addressLine1: { type: [string, "null"], maxLength: 120 }
+        addressLine2: { type: [string, "null"], maxLength: 120 }
+        region: { type: [string, "null"], maxLength: 100 }
+        postalCode: { type: [string, "null"], maxLength: 20 }
+        latitude: { type: [number, "null"], minimum: -90, maximum: 90 }
+        longitude: { type: [number, "null"], minimum: -180, maximum: 180 }
+        isAddressPublic: { type: boolean }
+    CreateProfessionalLocation:
+      type: object
+      allOf:
+        - $ref: "#/components/schemas/ProfessionalLocationFields"
+      unevaluatedProperties: false
+      required: [label, city, countryCode]
+      properties:
+        isPrimary: { type: boolean }
+    UpdateProfessionalLocation:
+      type: object
+      allOf:
+        - $ref: "#/components/schemas/ProfessionalLocationFields"
+      unevaluatedProperties: false
+      minProperties: 1
+      properties:
+        isPrimary: { const: true }
+        isActive: { type: boolean }
+    PublicProfessionalLocation:
+      type: object
+      description: Street address, postal code and coordinates appear only with the owner's opt-in.
+      required: [id, label, city, region, countryCode, isPrimary]
+      properties:
+        id: { type: string, format: uuid }
+        label: { type: string }
+        city: { type: string }
+        region: { type: [string, "null"] }
+        countryCode: { type: string }
+        isPrimary: { type: boolean }
+        addressLine1: { type: [string, "null"] }
+        addressLine2: { type: [string, "null"] }
+        postalCode: { type: [string, "null"] }
+        latitude: { type: [number, "null"] }
+        longitude: { type: [number, "null"] }
+    ProfessionalLocation:
+      allOf:
+        - $ref: "#/components/schemas/PublicProfessionalLocation"
+        - type: object
+          required:
+            [
+              addressLine1,
+              addressLine2,
+              postalCode,
+              latitude,
+              longitude,
+              isAddressPublic,
+              isActive,
+              createdAt,
+              updatedAt,
+            ]
+          properties:
+            isAddressPublic: { type: boolean }
+            isActive: { type: boolean }
+            createdAt: { type: string, format: date-time }
+            updatedAt: { type: string, format: date-time }
+    World:
+      type: object
+      required: [slug, name, description, sortOrder, capabilities]
+      properties:
+        slug: { type: string, example: hair }
+        name: { type: string }
+        description: { type: [string, "null"] }
+        sortOrder: { type: integer }
+        capabilities:
+          type: object
+          description: Read from the database on every request.
+          required: [booking, content, waitlist]
+          properties:
+            booking: { type: boolean }
+            content: { type: boolean }
+            waitlist: { type: boolean }
+    WaitlistEntry:
+      type: object
+      required: [world, participantType, joinedAt]
+      properties:
+        world:
+          {
+            type: object,
+            required: [slug, name],
+            properties: { slug: { type: string }, name: { type: string } },
+          }
+        participantType:
+          {
+            type: string,
+            enum: [client, professional],
+            description: Derived from the account role.,
+          }
+        joinedAt: { type: string, format: date-time }
+    PublicClient:
+      type: object
+      required: [type, glowId, displayName, bio, city, shareUrl]
+      properties:
+        type: { type: string, const: CLIENT }
+        glowId: { type: string }
+        displayName: { type: string }
+        bio: { type: [string, "null"] }
+        city: { type: [string, "null"] }
+        shareUrl: { type: string, format: uri }
+    Phase03PageMeta:
+      type: object
+      required: [limit, nextCursor]
+      properties:
+        limit: { type: integer, minimum: 1, maximum: 50 }
+        nextCursor: { type: [string, "null"] }
+    ProfessionalServiceFields:
+      type: object
+      properties:
+        name: { type: string, minLength: 1, maxLength: 120 }
+        description: { type: [string, "null"], maxLength: 1000 }
+        priceMinor: { type: integer, minimum: 0, maximum: 100000000 }
+        currency:
+          {
+            type: string,
+            pattern: "^[A-Za-z]{3}$",
+            description: Supported ISO 4217 currency code. Normalized to uppercase.,
+          }
+        durationMinutes: { type: integer, minimum: 5, maximum: 720 }
+    CreateProfessionalService:
+      type: object
+      allOf:
+        - $ref: "#/components/schemas/ProfessionalServiceFields"
+      unevaluatedProperties: false
+      required: [world, name, priceMinor, currency, durationMinutes]
+      properties:
+        world:
+          {
+            type: string,
+            description: Booking-enabled World slug.,
+            example: hair,
+          }
+    UpdateProfessionalService:
+      type: object
+      allOf:
+        - $ref: "#/components/schemas/ProfessionalServiceFields"
+      unevaluatedProperties: false
+      minProperties: 1
+      properties:
+        isActive: { type: boolean }
+    PublicProfessionalService:
+      type: object
+      allOf:
+        - $ref: "#/components/schemas/ProfessionalServiceFields"
+      required:
+        [id, world, name, description, priceMinor, currency, durationMinutes]
+      properties:
+        id: { type: string, format: uuid }
+        world:
+          type: object
+          required: [slug, name]
+          properties:
+            slug: { type: string }
+            name: { type: string }
+    OwnerProfessionalService:
+      type: object
+      allOf:
+        - $ref: "#/components/schemas/PublicProfessionalService"
+      required: [isActive, createdAt, updatedAt]
+      properties:
+        isActive: { type: boolean }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+    PublicProfessionalServiceWithOwner:
+      type: object
+      allOf:
+        - $ref: "#/components/schemas/PublicProfessionalServiceWithBooking"
+      required: [professional]
+      properties:
+        professional:
+          type: object
+          required: [glowId, slug, displayName]
+          properties:
+            glowId: { type: string }
+            slug: { type: string }
+            displayName: { type: string }
+    WorkingInterval:
+      type: object
+      additionalProperties: false
+      required: [dayOfWeek, startTime, endTime]
+      properties:
+        locationId: { type: [string, "null"], format: uuid, default: null }
+        dayOfWeek:
+          {
+            type: integer,
+            minimum: 1,
+            maximum: 7,
+            description: ISO weekday (Monday through Sunday).,
+          }
+        startTime:
+          {
+            type: string,
+            pattern: "^(?:[01][0-9]|2[0-3]):[0-5][0-9](?::[0-5][0-9])?$",
+            example: "09:00",
+          }
+        endTime:
+          {
+            type: string,
+            pattern: "^(?:(?:[01][0-9]|2[0-3]):[0-5][0-9](?::[0-5][0-9])?|24:00(?::00)?)$",
+            example: "17:00",
+          }
+    ReplaceProfessionalWorkingHours:
+      type: object
+      additionalProperties: false
+      required: [intervals]
+      properties:
+        intervals:
+          type: array
+          maxItems: 256
+          items: { $ref: "#/components/schemas/WorkingInterval" }
+    ProfessionalWorkingHours:
+      type: object
+      required: [timezone, intervals]
+      properties:
+        timezone: { type: string, example: Europe/London }
+        intervals:
+          type: array
+          items: { $ref: "#/components/schemas/WorkingInterval" }
+    ProfessionalExceptionFields:
+      type: object
+      dependentRequired:
+        startAt: [endAt]
+        endAt: [startAt]
+      properties:
+        locationId:
+          {
+            type: [string, "null"],
+            format: uuid,
+            description: null applies to the whole professional.,
+          }
+        date:
+          {
+            type: string,
+            format: date,
+            description: Local date in the profile time zone.,
+          }
+        type: { type: string, enum: [available, unavailable] }
+        startAt:
+          {
+            type: [string, "null"],
+            format: date-time,
+            description: Whole-second timestamp with an explicit offset.,
+          }
+        endAt:
+          {
+            type: [string, "null"],
+            format: date-time,
+            description: Exclusive end with an explicit offset.,
+          }
+        reason:
+          {
+            type: [string, "null"],
+            maxLength: 200,
+            description: Owner-only note.,
+          }
+    CreateProfessionalException:
+      type: object
+      description: An unavailable rule with both times omitted or null applies all day. Available rules need both times.
+      allOf:
+        - $ref: "#/components/schemas/ProfessionalExceptionFields"
+      unevaluatedProperties: false
+      required: [date, type]
+    UpdateProfessionalException:
+      type: object
+      allOf:
+        - $ref: "#/components/schemas/ProfessionalExceptionFields"
+      unevaluatedProperties: false
+      minProperties: 1
+    ProfessionalAvailabilityException:
+      type: object
+      required:
+        [
+          id,
+          locationId,
+          date,
+          type,
+          timezone,
+          startTime,
+          endTime,
+          reason,
+          createdAt,
+          updatedAt,
+        ]
+      properties:
+        id: { type: string, format: uuid }
+        locationId: { type: [string, "null"], format: uuid }
+        date: { type: string, format: date }
+        type: { type: string, enum: [available, unavailable] }
+        timezone: { type: string, example: Europe/London }
+        startTime: { type: [string, "null"], example: "09:00:00" }
+        endTime: { type: [string, "null"], example: "17:00:00" }
+        reason: { type: [string, "null"] }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+    PublicProfessional:
+      type: object
+      required:
+        [
+          type,
+          glowId,
+          slug,
+          displayName,
+          bio,
+          businessName,
+          websiteUrl,
+          timezone,
+          shareUrl,
+          slugUrl,
+          worlds,
+          locations,
+          services,
+          portfolio,
+          booking,
+        ]
+      properties:
+        type: { type: string, const: PROFESSIONAL }
+        glowId: { type: string }
+        slug: { type: string }
+        displayName: { type: string }
+        bio: { type: [string, "null"] }
+        businessName: { type: [string, "null"] }
+        websiteUrl: { type: [string, "null"] }
+        timezone: { type: string }
+        shareUrl: { type: string, format: uri }
+        slugUrl: { type: string, format: uri }
+        worlds:
+          type: array
+          description: Memberships for Worlds with booking or content enabled.
+          items:
+            type: object
+            required: [slug, name, bookingEnabled]
+            properties:
+              slug: { type: string }
+              name: { type: string }
+              bookingEnabled: { type: boolean }
+        locations:
+          type: array
+          items: { $ref: "#/components/schemas/PublicProfessionalLocation" }
+        services:
+          type: array
+          maxItems: 20
+          description: First 20 eligible services in service ID order. Use the public services endpoint to page.
+          items:
+            {
+              $ref: "#/components/schemas/PublicProfessionalServiceWithBooking",
+            }
+        portfolio:
+          type: object
+          required: [url, items, nextCursor]
+          properties:
+            url: { type: string }
+            items:
+              type: array
+              maxItems: 3
+              items: { $ref: "#/components/schemas/PublicLook" }
+            nextCursor: { type: [string, "null"] }
+        booking:
+          type: object
+          required: [ready, nextAvailableAt]
+          properties:
+            ready: { type: boolean }
+            nextAvailableAt: { type: [string, "null"], format: date-time }

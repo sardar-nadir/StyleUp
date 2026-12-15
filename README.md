@@ -1,36 +1,57 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# StyleUp
 
-## Getting Started
+A beauty ecosystem with six Beauty Worlds: **Hair, Nails, Makeup, Skin, Eyes,
+Body**. In the MVP only **Hair** is bookable. The other five are visible and take
+a two-sided waitlist (clients and professionals).
 
-First, run the development server:
+Two independent Next.js apps in one git repository. No Turborepo, Nx or npm
+workspaces: each app has its own `package.json`, lockfile and `node_modules`.
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+| App                    | Port | Purpose                                                      |
+| ---------------------- | ---- | ------------------------------------------------------------ |
+| [frontend/](frontend/) | 3010 | Web UI. Proxies `/api/auth/*` and `/api/v1/*` to the backend |
+| [backend/](backend/)   | 3001 | API, Better Auth, PostgreSQL (Drizzle), Cloudflare R2        |
+
+```
+Browser ──▶ frontend :3010 ──(server-side rewrite)──▶ backend :3001 ──▶ PostgreSQL
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+The browser only talks to the frontend origin, so session cookies are first-party
+and there is no CORS. The frontend server holds only the dedicated gateway key. The backend holds
+database, authentication, email, and storage credentials.
+Details: [backend/docs/architecture.md](backend/docs/architecture.md).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Backend MVP
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Phases 01–07 cover identity, waitlists, professional onboarding and scheduling,
+private media, Looks and GlowFeed, availability and booking, discovery, and
+minimal admin tools. The [backend handover](backend/docs/handover.md) describes
+verified behavior, integration contracts, and launch actions. The frontend
+supplies the same-origin gateway and a landing page.
 
-## Learn More
+## Run it
 
-To learn more about Next.js, take a look at the following resources:
+Requires Node.js 22.12 or later and npm.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+```bash
+# terminal 1
+cd backend && npm install && cp .env.example .env.local   # fill in values
+BETTER_AUTH_URL=http://localhost:3010 npm run dev           # http://localhost:3001
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+# terminal 2
+cd frontend && npm install && cp .env.example .env.local
+npm run dev -- --port 3010                                 # http://localhost:3010
+```
 
-## Deploy on Vercel
+Checks: `curl http://localhost:3001/api/health`, then
+`curl http://localhost:3010/api/v1` (the version endpoint through the proxy).
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+Quality gate in each app: `npm run check`.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Documentation
+
+- [CLAUDE.md](CLAUDE.md): rules for contributors and coding agents
+- [backend/README.md](backend/README.md), [frontend/README.md](frontend/README.md)
+- [backend/docs/](backend/docs/): architecture, database, ERD, security, API conventions,
+  [authentication](backend/docs/authentication.md),
+  [frontend integration](backend/docs/frontend-integration.md), [OpenAPI](backend/docs/openapi.yaml)

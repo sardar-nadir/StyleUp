@@ -1,0 +1,1 @@
+CREATE INDEX "rate_limits_cleanup_idx" ON "rate_limits" USING btree ("last_request","id");
