@@ -1,6 +1,7 @@
 import "server-only";
 
 import { getDb } from "@/infrastructure/db/client";
+import type { DbExecutor } from "@/infrastructure/db/types";
 import { getLogger } from "@/infrastructure/logging/logger";
 import {
   AlreadyOnboardedError,
@@ -14,7 +15,7 @@ import { isPublicRole, type PublicRole } from "@/modules/auth/roles";
 import type { AuthUser } from "@/modules/auth/authorization";
 import { ensureClientProfile } from "@/modules/clients/clients.service";
 import { findClientProfile } from "@/modules/clients/clients.repository";
-import { ensureGlowId } from "@/modules/glow-id/glow-id.service";
+import { claimGlowId, ensureGlowId } from "@/modules/glow-id/glow-id.service";
 import { findGlowIdByUserId } from "@/modules/glow-id/glow-id.repository";
 import { findProfessionalProfile } from "@/modules/professionals/professionals.repository";
 import { ensureProfessionalProfile } from "@/modules/professionals/professionals.service";
@@ -47,13 +48,34 @@ export async function provisionIdentity(
   if (!isPublicRole(subject.role)) return null; // ADMIN has no public identity
   return getDb().transaction(async (tx) => {
     const glowId = await ensureGlowId(tx, subject.id);
-    if (subject.role === "CLIENT") {
-      await ensureClientProfile(tx, subject);
-    } else {
-      await ensureProfessionalProfile(tx, subject, glowId);
-    }
+    await ensureRoleProfile(tx, subject, glowId);
     return { glowId };
   });
+}
+
+async function ensureRoleProfile(
+  db: DbExecutor,
+  subject: IdentitySubject,
+  glowId: string,
+) {
+  if (subject.role === "CLIENT") {
+    await ensureClientProfile(db, subject);
+  } else {
+    await ensureProfessionalProfile(db, subject, glowId);
+  }
+}
+
+/** Claim the selected public id inside the transaction creating the credential. */
+export async function provisionRegisteredIdentity(
+  db: DbExecutor,
+  userId: string,
+  glowId: string,
+) {
+  const subject = await findAccount(db, userId);
+  if (!subject || !isPublicRole(subject.role)) throw new ForbiddenError();
+  if (!(await claimGlowId(db, userId, glowId))) return false;
+  await ensureRoleProfile(db, subject, glowId);
+  return true;
 }
 
 type IdentityState =
@@ -153,11 +175,7 @@ export async function completeOnboarding(
     await setPublicRole(tx, user.id, accountType);
     const subject = { id: user.id, name: locked.name, role: accountType };
     const glowId = await ensureGlowId(tx, user.id);
-    if (accountType === "CLIENT") {
-      await ensureClientProfile(tx, subject);
-    } else {
-      await ensureProfessionalProfile(tx, subject, glowId);
-    }
+    await ensureRoleProfile(tx, subject, glowId);
     await recordAudit(tx, {
       action: "account.onboarded",
       actorUserId: user.id,

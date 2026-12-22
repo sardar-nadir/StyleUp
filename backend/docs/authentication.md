@@ -15,17 +15,17 @@ Status words used here:
 
 ## Overview
 
-| Concern         | Mechanism                                                                                                     |
-| --------------- | ------------------------------------------------------------------------------------------------------------- |
-| Auth engine     | Better Auth 1.7.30, mounted at `/api/auth/*`, Drizzle adapter, PostgreSQL                                     |
-| Sign-in methods | Email + password (always); Google (only when both credentials are configured)                                 |
-| Roles           | `CLIENT`, `PROFESSIONAL`, `ADMIN`. `ADMIN` is never self-assigned                                             |
-| Session         | Server-side session row; opaque signed cookie; revocable; no cookie cache, so revocation is immediate         |
-| Identity        | One immutable, random **GlowID** per Client or Professional, created with their profile in one DB transaction |
-| Authorization   | Permissions per role (`permissions.ts`) + ownership checks + verified-email gate, in handlers/services        |
-| Rate limiting   | Better Auth's DB-backed limiter for `/api/auth/*`; an atomic Postgres limiter for `/api/v1/*` (`rate_limits`) |
-| Email           | Provider abstraction: Resend (when configured), in-memory capture in tests, never real email in tests         |
-| Audit           | Append-only `audit_logs`; critical writes are transactional, observational ones best-effort                   |
+| Concern         | Mechanism                                                                                                            |
+| --------------- | -------------------------------------------------------------------------------------------------------------------- |
+| Auth engine     | Better Auth 1.7.30, mounted at `/api/auth/*`, Drizzle adapter, PostgreSQL                                            |
+| Sign-in methods | Email + password (always); Google (only when both credentials are configured)                                        |
+| Roles           | `CLIENT`, `PROFESSIONAL`, `ADMIN`. `ADMIN` is never self-assigned                                                    |
+| Session         | Server-side session row; opaque signed cookie; revocable; no cookie cache, so revocation is immediate                |
+| Identity        | One immutable **GlowID** per Client or Professional, chosen at email signup or generated for legacy and social flows |
+| Authorization   | Permissions per role (`permissions.ts`) + ownership checks + verified-email gate, in handlers/services               |
+| Rate limiting   | Better Auth's DB-backed limiter for `/api/auth/*`; an atomic Postgres limiter for `/api/v1/*` (`rate_limits`)        |
+| Email           | Provider abstraction: Resend (when configured), in-memory capture in tests, never real email in tests                |
+| Audit           | Append-only `audit_logs`; critical writes are transactional, observational ones best-effort                          |
 
 ## Registration
 
@@ -36,7 +36,8 @@ Status words used here:
   "name": "Alex Doe",
   "email": "alex@example.com",
   "password": "…",
-  "accountType": "CLIENT"
+  "accountType": "CLIENT",
+  "glowId": "studio_arc"
 }
 ```
 
@@ -84,6 +85,13 @@ The reset link in the email points directly at the **frontend**:
 `${BETTER_AUTH_URL}/reset-password?token=…`. Any client-supplied redirect for resets
 is ignored. The page must `POST` the token and new password to
 `/api/auth/reset-password`.
+Email signup with a selected GlowID claims the lowercase handle in the same
+transaction as the credential and the role profile. The existing global unique
+and lowercase format constraints enforce exclusivity. The web flow requires a
+handle. Older callers that omit the field and social account setup keep the
+generated fallback. The separate availability endpoint reads current ownership
+and returns suggestions without inserting rows.
+
 
 Redirect targets (`callbackURL`, `redirectTo`, `errorCallbackURL`) are validated by
 Better Auth against `trustedOrigins` (the frontend origin only). An off-site target
@@ -230,23 +238,21 @@ An unrecognised role fails closed (treated as no session).
 
 ## GlowID
 
-- 10 characters from `abcdefghjkmnpqrstuvwxyz23456789` (no `0/o/1/l/i`), drawn with
-  `crypto.randomInt` (CSPRNG, no modulo bias). ~8e14 values; not sequential, not
-  derived from the user.
-- Created in the same transaction as the profile (`provisionIdentity`):
-  `glow_ids` insert is `ON CONFLICT DO NOTHING` behind two unique indexes (user and
-  value). Concurrent calls for one user converge on one row; a value collision
-  retries with a new random value (up to 8 times, then fails cleanly).
-- Immutable and non-deletable: DB trigger `glow_ids_protect`, and the runtime role
-  has no UPDATE/DELETE on it.
-- Registration provisions after the user row is committed (Better Auth's hook runs
-  post-commit), so it cannot be atomic with user creation. If provisioning fails,
-  sign-up still succeeds and the identity is **repaired on first use** for accounts
-  with a password credential (`getIdentityState`). Social-only accounts are never
-  auto-provisioned (they must choose a type).
-- Public URL: `${BETTER_AUTH_URL}/glowid/<glowId>` (`shareUrl`). No hardcoded domain;
-  Professionals also get `${BETTER_AUTH_URL}/p/<slug>` (`slugUrl`; the slug starts as
-  the GlowID). The frontend must serve both routes.
+- A selected GlowID uses 4–32 lowercase letters, digits, underscores, or
+  hyphens and starts with a letter or digit. Signup validates the canonical
+  form and rejects reserved names. The existing database uniqueness constraint
+  applies to Clients and Professionals together.
+- Credential signup with a selected handle inserts the GlowID and the role
+  profile inside Better Auth’s registration transaction. A collision returns
+  `409 GLOW_ID_TAKEN` and the entire signup rolls back.
+- Legacy email callers can omit `glowId`. They keep the generated fallback and
+  first-use repair. Social-only accounts choose an account type first. The
+  fallback creates a ten-character random identifier and retries collisions
+  through the existing unique index.
+- The `glow_ids_protect` trigger and runtime grants keep the public identifier
+  immutable. The share URL uses `/glowid/<glowId>`. The Professional vanity URL
+  uses `/p/<slug>` with the selected handle when the slug format permits it
+  or a generated `pro-` alias.
 
 ## Profiles
 

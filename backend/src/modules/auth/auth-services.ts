@@ -14,6 +14,8 @@ export interface AuthServices {
   sendEmail(message: EmailMessage): Promise<void>;
   /** Creates the GlowID and role profile. Idempotent; may throw (it is repaired later). */
   provisionIdentity(subject: IdentitySubject): Promise<unknown>;
+  /** Claims a requested handle in the active registration transaction. */
+  claimRegistration(userId: string, glowId: string): Promise<boolean>;
   /** Best effort: never throws. */
   audit(event: AuditEvent): Promise<void>;
   log(

@@ -344,7 +344,7 @@ describe.skipIf(!dbEnabled)("account lifecycle (disable / reactivate)", () => {
     expect(body.data.status).toBe("active");
   });
 
-  it("mounts only the approved administrator account routes", async () => {
+  it("mounts only the approved administrator routes", async () => {
     const { glob } = await import("node:fs/promises");
     const routes: string[] = [];
     for await (const file of glob("src/app/api/**/route.ts")) routes.push(file);
@@ -354,6 +354,7 @@ describe.skipIf(!dbEnabled)("account lifecycle (disable / reactivate)", () => {
       "src/app/api/v1/admin/users/[userId]/disable/route.ts",
       "src/app/api/v1/admin/users/[userId]/route.ts",
       "src/app/api/v1/admin/users/route.ts",
+      "src/app/api/v1/admin/waitlist/route.ts",
     ]);
   });
 });

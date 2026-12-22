@@ -17,6 +17,7 @@ const fakeServices = (
   isActive,
   sendEmail: async () => {},
   provisionIdentity: async () => undefined,
+  claimRegistration: async () => true,
   audit: async () => {},
   log: () => {},
 });

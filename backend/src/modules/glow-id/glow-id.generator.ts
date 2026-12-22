@@ -10,8 +10,7 @@ import { randomInt } from "node:crypto";
 const ALPHABET = "abcdefghjkmnpqrstuvwxyz23456789";
 export const GLOW_ID_LENGTH = 10;
 
-/** Matches the `glow_ids_format` database check. */
-export const GLOW_ID_PATTERN = /^[a-z0-9][a-z0-9_-]{3,31}$/;
+export { GLOW_ID_PATTERN } from "./glow-id.policy";
 
 export function generateGlowId(): string {
   let id = "";

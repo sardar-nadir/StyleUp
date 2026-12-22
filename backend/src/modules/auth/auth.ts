@@ -7,26 +7,23 @@
 import "server-only";
 
 import { betterAuth, type BetterAuthOptions } from "better-auth";
-import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { nextCookies } from "better-auth/next-js";
 import type { GoogleOptions } from "better-auth/social-providers";
 
 import { getAuthEnv, getRuntimeEnv } from "@/config/env/server";
 import { getDb } from "@/infrastructure/db/client";
 import { getEmailTransport } from "@/infrastructure/email";
-import {
-  accounts,
-  rateLimits,
-  sessions,
-  users,
-  verifications,
-} from "@/infrastructure/db/schema";
 import { AUTH_IP_HEADER } from "@/server/http/frontend-proxy";
 import { getLogger } from "@/infrastructure/logging/logger";
 import { recordAuditBestEffort } from "@/modules/audit/audit.service";
-import { provisionIdentity } from "@/modules/users/users.service";
+import {
+  provisionIdentity,
+  provisionRegisteredIdentity,
+} from "@/modules/users/users.service";
 
 import { isAccountActive } from "./account-status";
+import { createAuthAdapter, getAuthTransaction } from "./auth-adapter";
+import { InternalError } from "@/shared/errors";
 import {
   createAfterHook,
   createBeforeHook,
@@ -255,7 +252,7 @@ export function createAuthOptions({
 export function createAuthServices(): AuthServices {
   const logger = getLogger();
   return {
-    isActive: isAccountActive,
+    isActive: (userId) => isAccountActive(userId, getAuthTransaction()),
     async sendEmail(message) {
       try {
         await getEmailTransport().send(message);
@@ -268,6 +265,15 @@ export function createAuthServices(): AuthServices {
       }
     },
     provisionIdentity,
+    claimRegistration(userId, glowId) {
+      const tx = getAuthTransaction();
+      if (!tx)
+        throw new InternalError({
+          internalMessage:
+            "GlowID registration must run in the auth transaction",
+        });
+      return provisionRegisteredIdentity(tx, userId, glowId);
+    },
     audit: recordAuditBestEffort,
     log: (level, message, fields) => logger[level](fields ?? {}, message),
   };
@@ -286,17 +292,7 @@ function createAuth() {
     createAuthOptions({
       baseURL: env.BETTER_AUTH_URL,
       secret: env.BETTER_AUTH_SECRET,
-      database: drizzleAdapter(getDb(), {
-        provider: "pg",
-        // Explicit model mapping: our tables are plural and snake_case.
-        schema: {
-          user: users,
-          session: sessions,
-          account: accounts,
-          verification: verifications,
-          rateLimit: rateLimits,
-        },
-      }),
+      database: createAuthAdapter(getDb()),
       isProduction: getRuntimeEnv().NODE_ENV === "production",
       services: createAuthServices(),
       google,

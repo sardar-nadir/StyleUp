@@ -1,8 +1,12 @@
 import "server-only";
 
-import { and, eq } from "drizzle-orm";
+import { and, eq, inArray } from "drizzle-orm";
 
-import { glowIds, users } from "@/infrastructure/db/schema";
+import {
+  glowIds,
+  professionalProfiles,
+  users,
+} from "@/infrastructure/db/schema";
 import type { DbExecutor } from "@/infrastructure/db/types";
 
 export async function findGlowIdByUserId(
@@ -48,4 +52,17 @@ export async function findActiveOwner(db: DbExecutor, glowId: string) {
     .where(and(eq(glowIds.glowId, glowId), eq(users.status, "active")))
     .limit(1);
   return row ?? null;
+}
+
+/** Legacy professional slugs also resolve in discovery. Keep those links unambiguous. */
+export async function findTakenGlowIds(db: DbExecutor, candidates: string[]) {
+  const ids = await db
+    .select({ value: glowIds.glowId })
+    .from(glowIds)
+    .where(inArray(glowIds.glowId, candidates));
+  const aliases = await db
+    .select({ value: professionalProfiles.slug })
+    .from(professionalProfiles)
+    .where(inArray(professionalProfiles.slug, candidates));
+  return new Set([...ids, ...aliases].map(({ value }) => value));
 }

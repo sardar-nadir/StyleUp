@@ -3,6 +3,7 @@ import "server-only";
 import { APIError, createAuthMiddleware } from "better-auth/api";
 import { z } from "zod";
 
+import { requestedGlowIdSchema } from "@/modules/glow-id/glow-id.schemas";
 import { singleLine } from "@/shared/validation/text";
 
 import type { AuthServices } from "./auth-services";
@@ -24,6 +25,7 @@ export const signUpBodySchema = z.strictObject({
   email: z.email().max(254),
   password: z.string().max(PASSWORD_MAX_LENGTH * 2),
   accountType: publicRoleSchema,
+  glowId: requestedGlowIdSchema.optional(),
   callbackURL: z.string().max(2048).optional(),
 });
 
@@ -57,6 +59,8 @@ export function createBeforeHook() {
         const fields = [
           ...new Set(parsed.error.issues.flatMap((i) => i.path.map(String))),
         ];
+        if (fields.includes("glowId"))
+          badRequest("INVALID_GLOW_ID", "Choose a valid, unreserved GlowID.");
         badRequest(
           "INVALID_REQUEST",
           `Invalid registration data${fields.length ? `: ${fields.join(", ")}` : ""}`,
@@ -129,6 +133,34 @@ export function createAfterHook(services: AuthServices) {
 
 export function createDatabaseHooks(services: AuthServices) {
   return {
+    account: {
+      create: {
+        before: async (
+          account: { userId: string; providerId: string },
+          ctx?: { path?: string; body?: unknown } | null,
+        ) => {
+          if (
+            ctx?.path !== "/sign-up/email" ||
+            account.providerId !== "credential"
+          )
+            return;
+          const requested = (ctx.body as { glowId?: unknown } | undefined)
+            ?.glowId;
+          if (requested === undefined) return;
+          const parsed = requestedGlowIdSchema.safeParse(requested);
+          if (!parsed.success)
+            badRequest("INVALID_GLOW_ID", "Choose a valid, unreserved GlowID.");
+          if (
+            !(await services.claimRegistration(account.userId, parsed.data))
+          ) {
+            throw new APIError("CONFLICT", {
+              code: "GLOW_ID_TAKEN",
+              message: "This GlowID is already taken.",
+            });
+          }
+        },
+      },
+    },
     session: {
       create: {
         // A disabled account can never obtain a new session.
@@ -186,11 +218,19 @@ export function createDatabaseHooks(services: AuthServices) {
         },
         after: async (
           user: { id: string; name: string; role?: unknown } | null,
-          ctx?: { path?: string; request?: Request | null } | null,
+          ctx?: {
+            path?: string;
+            body?: unknown;
+            request?: Request | null;
+          } | null,
         ) => {
           if (!user) return;
           const emailSignUp = ctx?.path === "/sign-up/email";
-          if (emailSignUp) {
+          if (
+            emailSignUp &&
+            (ctx?.body as { glowId?: unknown } | undefined)?.glowId ===
+              undefined
+          ) {
             try {
               await services.provisionIdentity({
                 id: user.id,

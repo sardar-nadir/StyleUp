@@ -4,8 +4,7 @@ import { nextAvailableByService } from "@/modules/availability/booking-availabil
 import { bookingEntryUrl } from "@/server/urls";
 import type { PublicServiceDto } from "@/modules/services/services.dto";
 
-import { randomInt } from "node:crypto";
-
+import { generateGlowId } from "@/modules/glow-id/glow-id.generator";
 import { getDb } from "@/infrastructure/db/client";
 import type { DbExecutor } from "@/infrastructure/db/types";
 import {
@@ -50,8 +49,8 @@ const DEFAULT_TIMEZONE = "UTC";
 
 /**
  * Used by identity provisioning, inside its transaction. Idempotent. The slug
- * starts as the GlowID (same character set, so it always fits the slug rule); a
- * rare clash with someone else's slug gets a random suffix.
+ * follows the GlowID when it fits the vanity URL format. Otherwise use the
+ * reserved professional slug namespace.
  */
 export async function ensureProfessionalProfile(
   db: DbExecutor,
@@ -59,12 +58,12 @@ export async function ensureProfessionalProfile(
   glowId: string,
 ): Promise<void> {
   const displayName = user.name.trim().slice(0, 80) || "StyleUp professional";
-  const slugs = [
-    glowId,
-    `${glowId}-${randomInt(1000, 10000)}`,
-    `${glowId}-${randomInt(1000, 10000)}`,
-  ];
-  for (const slug of slugs) {
+  const preferredSlug = /^[a-z0-9]+(-[a-z0-9]+)*$/.test(glowId) ? glowId : null;
+  for (let attempt = 0; attempt < 3; attempt += 1) {
+    const slug =
+      attempt === 0 && preferredSlug
+        ? preferredSlug
+        : `pro-${generateGlowId()}`;
     await insertProfessionalProfileIfAbsent(db, {
       userId: user.id,
       slug,

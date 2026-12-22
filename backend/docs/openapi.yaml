@@ -1181,6 +1181,35 @@ paths:
                       },
                   },
               },
+  /api/v1/glow-id/availability:
+    get:
+      tags: [GlowID]
+      summary: "Check whether a GlowID can be claimed"
+      security: []
+      description: "Checks all Clients and Professionals and existing professional vanity URLs. This read does not reserve the handle. Rate limit is 30 checks per minute per client."
+      parameters:
+        - in: query
+          name: handle
+          required: true
+          schema: { type: string, maxLength: 80 }
+      responses:
+        "200":
+          description: Advisory availability and up to three currently available alternatives.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    type: object
+                    required: [glowId, available, suggestions]
+                    properties:
+                      glowId: { type: string }
+                      available: { type: boolean }
+                      suggestions: { type: array, items: { type: string } }
+        "422": { $ref: "#/components/responses/Validation" }
+        "429": { $ref: "#/components/responses/RateLimited" }
           }
         "401": { $ref: "#/components/responses/Unauthorized" }
         "403": { $ref: "#/components/responses/ForbiddenOrUnverified" }
@@ -2290,7 +2319,8 @@ paths:
                   }
       responses:
         "200": { description: Registered and signed in (unverified). }
-        "400": { description: Invalid registration data or `WEAK_PASSWORD`. }
+        "400":
+          description: "Invalid registration data, `INVALID_GLOW_ID`, or `WEAK_PASSWORD`."
         "4XX":
           {
             description: Email already registered (Better Auth status; distinct from other failures - see the enumeration note in authentication.md).,
@@ -2304,6 +2334,10 @@ paths:
       summary: "Sign in with email and password"
       security: []
       requestBody:
+                glowId:
+                  type: string
+                  maxLength: 80
+                  description: "The chosen handle. Normalized to lowercase, and an initial @ prefix is accepted. Canonical form is 4–32 letters, digits, underscores, or hyphens, starts with a letter or digit, and excludes reserved handles. The web forms require it. Omitted legacy requests receive a generated GlowID."
         required: true
         content:
           application/json:
@@ -2317,6 +2351,8 @@ paths:
         "200": { description: Signed in; cookie set; body has no token. }
         "401": { description: Invalid credentials (generic). }
         "403": { description: Account disabled. }
+        "409":
+          { description: "The selected handle is taken (`GLOW_ID_TAKEN`)." }
         "429": { $ref: "#/components/responses/RateLimited" }
   /api/auth/sign-in/social:
     post:

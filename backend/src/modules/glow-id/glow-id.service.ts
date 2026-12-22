@@ -11,6 +11,7 @@ import type { GlowIdDto } from "./glow-id.dto";
 import {
   findActiveOwner,
   findGlowIdByUserId,
+  findTakenGlowIds,
   insertGlowIdIfFree,
 } from "./glow-id.repository";
 
@@ -48,4 +49,35 @@ export async function resolveActiveGlowId(glowId: string) {
   const owner = await findActiveOwner(getDb(), glowId);
   if (!owner) throw new NotFoundError();
   return owner;
+}
+
+/** Advisory only. The unique constraint decides the claim during registration. */
+export async function checkGlowIdAvailability(glowId: string) {
+  const db = getDb();
+  if (!(await findTakenGlowIds(db, [glowId])).has(glowId)) {
+    return { glowId, available: true, suggestions: [] };
+  }
+
+  const base = glowId.slice(0, 29);
+  const candidates = Array.from(
+    { length: 10 },
+    (_, index) => `${base}-${index + 2}`,
+  );
+  const taken = await findTakenGlowIds(db, candidates);
+  return {
+    glowId,
+    available: false,
+    suggestions: candidates
+      .filter((candidate) => !taken.has(candidate))
+      .slice(0, 3),
+  };
+}
+
+export async function claimGlowId(
+  db: DbExecutor,
+  userId: string,
+  glowId: string,
+) {
+  if ((await findTakenGlowIds(db, [glowId])).has(glowId)) return false;
+  return insertGlowIdIfFree(db, userId, glowId);
 }

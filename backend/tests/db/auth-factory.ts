@@ -1,7 +1,6 @@
 import { betterAuth } from "better-auth";
-import { drizzleAdapter } from "better-auth/adapters/drizzle";
 
-import * as schema from "@/infrastructure/db/schema";
+import { createAuthAdapter } from "@/modules/auth/auth-adapter";
 import {
   createAuthOptions,
   createAuthServices,
@@ -32,16 +31,7 @@ export function createTestAuth(
       baseURL: "http://localhost:3000",
       secret: process.env.BETTER_AUTH_SECRET!,
       isProduction: options.isProduction ?? false,
-      database: drizzleAdapter(getTestDb(), {
-        provider: "pg",
-        schema: {
-          user: schema.users,
-          session: schema.sessions,
-          account: schema.accounts,
-          verification: schema.verifications,
-          rateLimit: schema.rateLimits,
-        },
-      }),
+      database: createAuthAdapter(getTestDb()),
       services: { ...createAuthServices(), ...options.services },
       google: options.google,
       tokenTtlSeconds: options.tokenTtlSeconds,

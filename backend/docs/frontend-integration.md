@@ -78,6 +78,7 @@ const res = await post("/api/auth/sign-up/email", {
 ```
 
 - 200: the cookie is set; the user is signed in but **unverified**. Show "check your
+  glowId: "studio_arc",
   email". Do not send `role`; it is rejected.
 - 4xx: field problems are named in `message`; a weak password gets `WEAK_PASSWORD`
   with the reason; a duplicate email is a 4xx (see the enumeration note in
@@ -91,6 +92,16 @@ const res = await post("/api/auth/sign-up/email", {
 await post("/api/auth/sign-in/email", { email, password }); // 200 sets the cookie
 await post("/api/auth/sign-out", {}); // clears it
 ```
+### Check a GlowID
+
+Call `GET /api/v1/glow-id/availability?handle=studio_arc` after a short typing
+pause. The public route returns `{ data: { glowId, available, suggestions } }`.
+An invalid or reserved handle returns 422. The endpoint allows 30 checks per
+minute per client, and the response is advisory. Registration returns
+`409 GLOW_ID_TAKEN` if another account claims it before signup finishes. An
+invalid requested handle returns `400 INVALID_GLOW_ID`. A signup request that
+omits `glowId` still receives a generated ID for legacy clients.
+
 
 A disabled account gets 403. Failures are generic ("email or password is
 incorrect"); do not distinguish. After many failures expect 429.
