@@ -28,7 +28,7 @@
 .intro h1,
 .glowIntro h2 {
   margin-block: 10px;
-  font: var(--display-weight) clamp(36px, 10.4vw, 56px) / 1.02 var(--display);
+  font: var(--display-weight) clamp(44px, 12.6vw, 64px) / 1 var(--display);
   font-variation-settings: var(--display-axes);
   letter-spacing: -0.02em;
   text-wrap: balance;
@@ -37,14 +37,7 @@
 .intro h1 span {
   display: block;
   padding-bottom: 0.1em;
-  background: linear-gradient(
-    90deg,
-    #376ae8,
-    #8e4dae,
-    #d53c69,
-    #a43f8d,
-    #376ae8
-  );
+  background: var(--gradient-signature);
   background-clip: text;
   color: transparent;
   width: fit-content;
@@ -174,7 +167,7 @@
 }
 
 .featureCopy h3 {
-  font: var(--display-weight) clamp(40px, 7vw, 56px) / 1 var(--display);
+  font: var(--display-weight) clamp(44px, 8vw, 64px) / 1 var(--display);
   font-variation-settings: var(--display-axes);
   letter-spacing: -0.015em;
 }
@@ -332,7 +325,7 @@
 }
 
 .glowIntro h2 {
-  max-width: 320px;
+  max-width: 13ch;
   margin-inline: auto;
   font-size: var(--type-section);
 }
@@ -512,7 +505,7 @@
 
   .intro h1 {
     margin-block: 14px;
-    font-size: clamp(52px, 5.4vw, 76px);
+    font-size: clamp(60px, 6vw, 88px);
   }
 
   .intro h1 span,

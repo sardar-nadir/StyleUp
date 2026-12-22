@@ -46,7 +46,9 @@ export function nameProblem(input: string) {
 
 export function signupPasswordProblem(password: string, email: string) {
   if (password.length < 10 || password.length > 128)
-    return "Use 10–128 characters.";
+    return password.length < 10
+      ? "Use at least 10 characters."
+      : "Use 128 characters or fewer.";
   if (/^(.)\1+$/u.test(password))
     return "Use more than one character in your password.";
   const local = email.toLowerCase().split("@")[0];

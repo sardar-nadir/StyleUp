@@ -11,8 +11,22 @@ export const AUTH_ART = {
   PROFESSIONAL: "/styleup/auth/professional.webp",
 } as const;
 
+/** Shows `accent`, a word in the title, in the signature gradient. */
+function Title({ title, accent }: { title: string; accent?: string }) {
+  const at = accent ? title.indexOf(accent) : -1;
+  if (!accent || at < 0) return title;
+  return (
+    <>
+      {title.slice(0, at)}
+      <span className={styles.accent}>{accent}</span>
+      {title.slice(at + accent.length)}
+    </>
+  );
+}
+
 export function AuthShell({
   title,
+  accent,
   description,
   children,
   role,
@@ -20,6 +34,7 @@ export function AuthShell({
   accountPicker = false,
 }: {
   title: string;
+  accent?: string;
   description?: string;
   children: ReactNode;
   role?: AccountType;
@@ -69,7 +84,7 @@ export function AuthShell({
             </div>
           )}
           <h1 id="auth-heading" tabIndex={-1}>
-            {title}
+            <Title title={title} accent={accent} />
           </h1>
           {description && <p className={styles.description}>{description}</p>}
           {children}

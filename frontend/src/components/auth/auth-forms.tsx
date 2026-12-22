@@ -130,7 +130,10 @@ export function Credentials({
 
   if (session.error) {
     return (
-      <AuthShell title={signup ? "Join StyleUp" : "Sign in to StyleUp"}>
+      <AuthShell
+        title={signup ? "Join StyleUp" : "Sign in to StyleUp"}
+        accent="StyleUp"
+      >
         <Feedback error={session.error} />
         <button className={styles.textButton} onClick={session.retry}>
           Try again
@@ -151,6 +154,7 @@ export function Credentials({
     return (
       <AuthShell
         title="Join StyleUp"
+        accent="StyleUp"
         description="How will you use StyleUp?"
         accountPicker
       >
@@ -221,6 +225,7 @@ export function Credentials({
           ? `Create your ${roleName.toLowerCase()} account`
           : `${roleName} sign in`
       }
+      accent={signup ? roleName.toLowerCase() : roleName}
       description={
         signup
           ? "Choose a GlowID to use across StyleUp."

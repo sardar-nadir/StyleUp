@@ -2,7 +2,12 @@
 
 import { useEffect, useId, useState } from "react";
 
-import { GLOW_ID_HINT, GLOW_ID_PATTERN, normalizeGlowId } from "@/lib/glow-id";
+import {
+  GLOW_ID_HINT,
+  GLOW_ID_INVALID,
+  GLOW_ID_PATTERN,
+  normalizeGlowId,
+} from "@/lib/glow-id";
 import { RequestError, request } from "@/lib/styleup-api";
 
 import styles from "./auth.module.css";
@@ -130,7 +135,9 @@ export function GlowIdField({
         {status === "invalid" &&
           (glowId.reserved
             ? "Invalid GlowID. This name is reserved."
-            : `Invalid GlowID. ${GLOW_ID_HINT}`)}
+            : glowId.value.length < 4 || glowId.value.length > 32
+              ? `Invalid GlowID. ${GLOW_ID_HINT}.`
+              : `Invalid GlowID. ${GLOW_ID_INVALID}`)}
         {status === "taken" && "This GlowID is already taken."}
         {status === "error" && "Unable to check availability."}
       </small>

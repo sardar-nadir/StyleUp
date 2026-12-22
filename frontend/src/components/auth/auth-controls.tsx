@@ -15,8 +15,7 @@ import {
 
 import styles from "./auth.module.css";
 
-export const PASSWORD_HINT =
-  "Use 10–128 characters. Avoid common passwords and the part of your email before @.";
+export const PASSWORD_HINT = "At least 10 characters";
 
 export function PasswordField({
   label = "Password",
