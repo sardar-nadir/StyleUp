@@ -6,6 +6,7 @@ const isProduction = process.env.NODE_ENV === "production";
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  images: { qualities: [75, 90] },
   turbopack: {
     rules: {
       "*.css": {
@@ -23,6 +24,10 @@ const nextConfig: NextConfig = {
           mediaOrigin: process.env.NEXT_PUBLIC_MEDIA_BASE_URL,
           uploadOrigin: process.env.NEXT_PUBLIC_UPLOAD_ORIGIN,
         }),
+      },
+      {
+        source: "/reset-password",
+        headers: [{ key: "Referrer-Policy", value: "no-referrer" }],
       },
     ];
   },

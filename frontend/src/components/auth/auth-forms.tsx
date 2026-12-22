@@ -1,0 +1,635 @@
+"use client";
+
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
+
+import {
+  emailProblem,
+  nameProblem,
+  signupPasswordProblem,
+} from "@/lib/account-validation";
+import { signupHref } from "@/lib/glow-id";
+import {
+  accountDestination,
+  getAccount,
+  RequestError,
+  write,
+  type AccountType,
+} from "@/lib/styleup-api";
+
+import {
+  EmailField,
+  Feedback,
+  PasswordField,
+  PrimaryButton,
+  useAccount,
+  useAuthPolicy,
+  useSubmit,
+} from "./auth-controls";
+import { AuthShell } from "./auth-shell";
+import { GlowIdField, useGlowId } from "./glow-id-field";
+import styles from "./auth.module.css";
+
+const accountTypes = [
+  {
+    role: "CLIENT",
+    label: "Client",
+    description: "Discover Looks, find professionals and book beauty services.",
+  },
+  {
+    role: "PROFESSIONAL",
+    label: "Professional",
+    description: "Build your GlowID, share your work and manage appointments.",
+  },
+] as const;
+
+type ContinueTo = "onboarding" | "account";
+
+export function Credentials({
+  mode,
+  role,
+  reset,
+  continueTo,
+  initialGlowId,
+}: {
+  mode: "signup" | "login";
+  role?: AccountType;
+  reset?: boolean;
+  continueTo?: ContinueTo;
+  initialGlowId?: string;
+}) {
+  const router = useRouter();
+  const session = useAccount();
+  const task = useSubmit();
+  const [nameError, setNameError] = useState("");
+  const [emailError, setEmailError] = useState("");
+  const [passwordError, setPasswordError] = useState("");
+  const glowId = useGlowId(role ? initialGlowId : undefined);
+  const signup = mode === "signup";
+  const selectedRole = role ?? "CLIENT";
+  const professional = selectedRole === "PROFESSIONAL";
+  const roleName = professional ? "Professional" : "Client";
+  const chooseRole =
+    signup && (!role || session.account?.onboarding.accountTypeRequired);
+
+  useEffect(() => {
+    if (!session.account) return;
+    if (mode === "signup" && session.account.onboarding.accountTypeRequired)
+      return;
+    const destination = accountDestination(session.account);
+    router.replace(
+      destination === "/account" && continueTo === "onboarding"
+        ? "/onboarding"
+        : destination,
+    );
+  }, [continueTo, mode, router, session.account]);
+
+  if (session.error) {
+    return (
+      <AuthShell title={signup ? "Join StyleUp" : "Sign in to StyleUp"}>
+        <Feedback error={session.error} />
+        <button className={styles.textButton} onClick={session.retry}>
+          Try again
+        </button>
+      </AuthShell>
+    );
+  }
+
+  if (session.account && !chooseRole) {
+    return (
+      <AuthShell title="Opening your account">
+        <p role="status">Checking your next step…</p>
+      </AuthShell>
+    );
+  }
+
+  if (chooseRole) {
+    return (
+      <AuthShell
+        title="Join StyleUp"
+        description="Choose how you’ll use StyleUp."
+      >
+        <div className={styles.choices}>
+          {accountTypes.map(({ role, label, description }) =>
+            session.account?.onboarding.accountTypeRequired ? (
+              <button
+                key={role}
+                type="button"
+                disabled={task.pending}
+                className={styles.choice}
+                onClick={() =>
+                  void task.run(async () => {
+                    try {
+                      await write("/api/v1/users/me/onboarding", {
+                        accountType: role,
+                      });
+                    } catch (error) {
+                      if (
+                        !(error instanceof RequestError) ||
+                        error.code !== "ALREADY_ONBOARDED"
+                      )
+                        throw error;
+                    }
+                    const account = await getAccount();
+                    const destination = accountDestination(account);
+                    router.replace(
+                      destination === "/account" ? "/onboarding" : destination,
+                    );
+                  }, "We couldn’t set your account type.")
+                }
+              >
+                <strong>{label}</strong>
+                <span>{description}</span>
+              </button>
+            ) : (
+              <Link
+                key={role}
+                className={styles.choice}
+                href={signupHref(initialGlowId, role)}
+              >
+                <strong>{label}</strong>
+                <span>{description}</span>
+              </Link>
+            ),
+          )}
+        </div>
+        <Feedback error={task.error} />
+        {!session.account && (
+          <p className={styles.related}>
+            Already have an account? <Link href="/login">Sign in</Link>
+          </p>
+        )}
+      </AuthShell>
+    );
+  }
+
+  return (
+    <AuthShell
+      role={selectedRole}
+      title={
+        signup
+          ? `Create your ${roleName.toLowerCase()} account`
+          : `${roleName} sign in`
+      }
+      description={
+        signup
+          ? "Choose a GlowID to use across StyleUp."
+          : "Sign in with the email you used to create your account."
+      }
+    >
+      {reset && (
+        <Feedback status="Your password was reset. Sign in with your new password." />
+      )}
+      <form
+        method="post"
+        className={styles.form}
+        onSubmit={(event) =>
+          task.submit(
+            event,
+            async (fields) => {
+              const email = String(fields.get("email")).trim();
+              const password = String(fields.get("password"));
+              const invalidEmail = emailProblem(email, signup);
+              setEmailError(invalidEmail);
+              if (invalidEmail) return;
+              if (signup) {
+                if (glowId.status !== "available") return;
+                const name = String(fields.get("name")).trim();
+                const invalidName = nameProblem(name);
+                const invalidPassword = signupPasswordProblem(password, email);
+                setNameError(invalidName);
+                setPasswordError(invalidPassword);
+                if (invalidName || invalidPassword) return;
+                try {
+                  await write("/api/auth/sign-up/email", {
+                    name,
+                    email,
+                    password,
+                    accountType: selectedRole,
+                    glowId: glowId.handle,
+                    callbackURL: new URL(
+                      "/email-verified",
+                      window.location.origin,
+                    ).href,
+                  });
+                } catch (error) {
+                  if (
+                    error instanceof RequestError &&
+                    error.code === "GLOW_ID_TAKEN"
+                  ) {
+                    glowId.markTaken();
+                    return;
+                  }
+                  if (
+                    error instanceof RequestError &&
+                    error.code === "INVALID_EMAIL"
+                  ) {
+                    setEmailError("Enter a valid email address.");
+                    return;
+                  }
+                  if (
+                    error instanceof RequestError &&
+                    error.code === "WEAK_PASSWORD"
+                  ) {
+                    setPasswordError(
+                      "Choose a less predictable password that doesn’t contain your email name.",
+                    );
+                    return;
+                  }
+                  throw error;
+                }
+                const account = await getAccount();
+                if (!account) throw new RequestError(401);
+                const destination = accountDestination(account);
+                router.replace(
+                  destination === "/account" ? "/onboarding" : destination,
+                );
+                return;
+              }
+              await write("/api/auth/sign-in/email", { email, password });
+              const account = await getAccount();
+              if (!account) throw new RequestError(401);
+              const destination = accountDestination(account);
+              router.replace(
+                destination === "/account" && continueTo === "onboarding"
+                  ? "/onboarding"
+                  : destination,
+              );
+            },
+            signup
+              ? "We couldn’t create your account. Check your details and try again."
+              : "The email or password is incorrect.",
+          )
+        }
+      >
+        {signup && (
+          <label className={styles.field}>
+            Full name
+            <input
+              name="name"
+              autoComplete="name"
+              maxLength={100}
+              required
+              aria-describedby={nameError ? "signup-name-error" : undefined}
+              aria-invalid={nameError ? true : undefined}
+              onChange={() => setNameError("")}
+              onBlur={(event) =>
+                setNameError(nameProblem(event.currentTarget.value))
+              }
+            />
+            {nameError && (
+              <small
+                id="signup-name-error"
+                className={styles.fieldError}
+                role="alert"
+              >
+                {nameError}
+              </small>
+            )}
+          </label>
+        )}
+        {signup && <GlowIdField glowId={glowId} disabled={task.pending} />}
+        <EmailField
+          error={emailError}
+          onEdit={() => setEmailError("")}
+          registration={signup}
+        />
+        <PasswordField
+          newPassword={signup}
+          hint={signup}
+          error={passwordError}
+          onEdit={() => setPasswordError("")}
+        />
+        {!signup && (
+          <Link className={styles.forgot} href="/forgot-password">
+            Forgot password?
+          </Link>
+        )}
+        <Feedback error={task.error} />
+        <PrimaryButton
+          pending={task.pending}
+          disabled={signup && glowId.status !== "available"}
+        >
+          {signup ? "Create account" : "Sign in"}
+        </PrimaryButton>
+      </form>
+      <div className={styles.related}>
+        {signup ? (
+          <>
+            <p>
+              Already have an account?{" "}
+              <Link href={`/login?role=${selectedRole.toLowerCase()}`}>
+                Sign in
+              </Link>
+            </p>
+            <Link href={signupHref(glowId.handle)}>Change account type</Link>
+          </>
+        ) : (
+          <>
+            <p>
+              New to StyleUp?{" "}
+              <Link href={`/signup?role=${selectedRole.toLowerCase()}`}>
+                Create an account
+              </Link>
+            </p>
+            <Link
+              href={`/login?role=${professional ? "client" : "professional"}${continueTo ? `&continue=${continueTo}` : ""}`}
+            >
+              {professional ? "Client sign in" : "Professional sign in"}
+            </Link>
+          </>
+        )}
+      </div>
+    </AuthShell>
+  );
+}
+
+export function ForgotPassword() {
+  const [sent, setSent] = useState(false);
+  const [deliveryUnavailable, setDeliveryUnavailable] = useState(false);
+  const task = useSubmit();
+  const { policy, error } = useAuthPolicy();
+  const unavailable =
+    deliveryUnavailable || policy?.passwordRecoveryAvailable === false;
+
+  return (
+    <AuthShell
+      title={sent ? "Check your email" : "Forgot your password?"}
+      description={
+        unavailable
+          ? "Password recovery is temporarily unavailable. Please try again later."
+          : sent
+            ? "If an account uses that email, you’ll receive a password reset link. Check your spam folder if it doesn’t arrive."
+            : policy
+              ? "Enter your email address and we’ll send you a link to reset your password."
+              : undefined
+      }
+    >
+      {error ? (
+        <Feedback error={error} />
+      ) : unavailable ? null : !policy ? (
+        <p role="status">Checking password recovery availability…</p>
+      ) : sent ? (
+        <button className={styles.textButton} onClick={() => setSent(false)}>
+          Use a different email
+        </button>
+      ) : (
+        <form
+          method="post"
+          className={styles.form}
+          onSubmit={(event) =>
+            task.submit(
+              event,
+              async (fields) => {
+                try {
+                  await write("/api/auth/request-password-reset", {
+                    email: String(fields.get("email")).trim(),
+                  });
+                  setSent(true);
+                } catch (error) {
+                  if (
+                    error instanceof RequestError &&
+                    error.code === "PASSWORD_RECOVERY_UNAVAILABLE"
+                  ) {
+                    setDeliveryUnavailable(true);
+                    return;
+                  }
+                  throw error;
+                }
+              },
+              "We couldn’t request a reset link. Try again.",
+            )
+          }
+        >
+          <EmailField />
+          <Feedback error={task.error} />
+          <PrimaryButton pending={task.pending}>Send reset link</PrimaryButton>
+        </form>
+      )}
+      <p className={styles.related}>
+        <Link href="/login">Back to sign in</Link>
+      </p>
+    </AuthShell>
+  );
+}
+
+export function ResetPassword({ token }: { token?: string }) {
+  const router = useRouter();
+  const task = useSubmit();
+
+  return (
+    <AuthShell
+      title="Reset your password"
+      description={
+        token
+          ? "Choose a new password for your StyleUp account."
+          : "This reset link is missing or invalid. Request a new link to continue."
+      }
+    >
+      {token && (
+        <form
+          method="post"
+          className={styles.form}
+          onSubmit={(event) =>
+            task.submit(
+              event,
+              async (fields) => {
+                const newPassword = String(fields.get("newPassword"));
+                if (newPassword !== fields.get("confirmation")) {
+                  task.setError("The passwords don’t match.");
+                  return;
+                }
+                await write("/api/auth/reset-password", { token, newPassword });
+                router.replace("/login?reset=1");
+              },
+              "We couldn’t reset your password. Request a fresh link if this one has expired.",
+            )
+          }
+        >
+          <PasswordField
+            label="New password"
+            name="newPassword"
+            newPassword
+            hint
+          />
+          <PasswordField
+            label="Confirm new password"
+            name="confirmation"
+            newPassword
+          />
+          <Feedback error={task.error} />
+          <PrimaryButton pending={task.pending}>Reset password</PrimaryButton>
+        </form>
+      )}
+      <p className={styles.related}>
+        <Link href="/forgot-password">Request a new link</Link> ·{" "}
+        <Link href="/login">Back to sign in</Link>
+      </p>
+    </AuthShell>
+  );
+}
+
+export function VerifyEmail({
+  callback,
+  failed,
+}: {
+  callback: boolean;
+  failed: boolean;
+}) {
+  const router = useRouter();
+  const session = useAccount();
+  const { policy, error: policyError } = useAuthPolicy();
+  const task = useSubmit();
+  const account = session.account;
+  const canContinue = account
+    ? account.emailVerified || account.emailVerificationRequired === false
+    : account === null && policy?.emailVerificationRequired === false;
+  const destination = accountDestination(account ?? null);
+  const shouldContinue =
+    canContinue &&
+    (!failed || !account || account.emailVerificationRequired === false);
+
+  useEffect(() => {
+    if (!shouldContinue) return;
+    router.replace(
+      destination === "/account" && callback ? "/onboarding" : destination,
+    );
+  }, [callback, destination, router, shouldContinue]);
+
+  if (shouldContinue) {
+    return (
+      <AuthShell title="Continue to StyleUp">
+        <p className={styles.related}>
+          <Link href={destination}>Continue</Link>
+        </p>
+      </AuthShell>
+    );
+  }
+
+  if (!account && !policy && !policyError && !session.error) {
+    return (
+      <AuthShell title="Continue to StyleUp">
+        <p role="status">Checking your next step…</p>
+      </AuthShell>
+    );
+  }
+
+  return (
+    <AuthShell
+      title="Verify your email"
+      description={
+        failed
+          ? "This verification link is invalid or has expired. Request a fresh link below."
+          : account?.emailVerified
+            ? "Opening your account…"
+            : "Open the link in your email to finish setting up your account."
+      }
+    >
+      {session.error ? (
+        <>
+          <Feedback error={session.error} />
+          <button className={styles.textButton} onClick={session.retry}>
+            Try again
+          </button>
+        </>
+      ) : !account && policyError ? (
+        <Feedback error={policyError} />
+      ) : account?.emailVerified ? (
+        <p className={styles.related}>
+          <Link href={accountDestination(account)}>
+            Continue to your account
+          </Link>
+        </p>
+      ) : account || (session.account === null && policy) ? (
+        <>
+          <form
+            method="post"
+            className={styles.form}
+            onSubmit={(event) =>
+              task.submit(
+                event,
+                async (fields) => {
+                  await write("/api/auth/send-verification-email", {
+                    email: account?.email ?? String(fields.get("email")).trim(),
+                    callbackURL: new URL(
+                      "/email-verified",
+                      window.location.origin,
+                    ).href,
+                  });
+                  task.setStatus(
+                    "If verification is still needed, you’ll receive a new email.",
+                  );
+                },
+                "We couldn’t send a verification link. Try again.",
+              )
+            }
+          >
+            {account ? (
+              <p className={styles.email}>{account.email}</p>
+            ) : (
+              <EmailField />
+            )}
+            <Feedback error={task.error} status={task.status} />
+            <PrimaryButton pending={task.pending}>
+              Resend verification email
+            </PrimaryButton>
+          </form>
+          <p className={styles.related}>
+            {account ? (
+              <>
+                <button
+                  type="button"
+                  className={styles.textButton}
+                  disabled={task.pending}
+                  onClick={() =>
+                    void task.run(async () => {
+                      const current = await getAccount();
+                      if (!current) {
+                        router.replace("/login");
+                        return;
+                      }
+                      if (accountDestination(current) === "/verify-email") {
+                        task.setStatus(
+                          "Your email is still unverified. Open the link in your inbox first.",
+                        );
+                        return;
+                      }
+                      const destination = accountDestination(current);
+                      router.replace(
+                        destination === "/account"
+                          ? "/onboarding"
+                          : destination,
+                      );
+                    }, "We couldn’t check your verification status.")
+                  }
+                >
+                  I’ve verified my email
+                </button>
+                <button
+                  type="button"
+                  className={styles.textButton}
+                  disabled={task.pending}
+                  onClick={() =>
+                    void task.run(async () => {
+                      await write("/api/auth/sign-out", {});
+                      router.replace("/login");
+                    }, "We couldn’t sign you out. Try again.")
+                  }
+                >
+                  Use another account
+                </button>
+              </>
+            ) : (
+              <Link href="/login">Back to sign in</Link>
+            )}
+          </p>
+        </>
+      ) : (
+        <p className={styles.related} role="status">
+          Checking your session…
+        </p>
+      )}
+    </AuthShell>
+  );
+}
