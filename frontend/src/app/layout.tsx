@@ -1,29 +1,37 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import localFont from "next/font/local";
+
 import "./globals.css";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
+const imbue = localFont({
+  src: "./fonts/imbue.woff2",
+  variable: "--font-imbue",
+  weight: "500",
+  display: "swap",
 });
 
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
+const schibsted = localFont({
+  src: "./fonts/schibsted-grotesk.woff2",
+  variable: "--font-schibsted",
+  weight: "400 700",
+  display: "swap",
 });
 
 export const metadata: Metadata = {
-  title: "StyleUp",
-  description: "StyleUp: discover beauty professionals and book appointments.",
+  title: "StyleUp | Your Beauty World, Connected.",
+  description:
+    "Explore six Beauty Worlds, discover beauty professionals, and find inspiration for your next appointment.",
+  icons: { icon: "/styleup/styleup-logo.svg" },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+      className={`${imbue.variable} ${schibsted.variable}`}
+      data-scroll-behavior="smooth"
     >
-      <body className="min-h-full flex flex-col">{children}</body>
+      <body>{children}</body>
     </html>
   );
 }

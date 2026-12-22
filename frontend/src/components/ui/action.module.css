@@ -1,0 +1,50 @@
+.action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--control-height);
+  padding: 8px 28px;
+  border: 1px solid transparent;
+  border-radius: var(--corner);
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.55;
+  text-align: center;
+  text-decoration: none;
+}
+
+.solid {
+  background: var(--world-accent, var(--world-hair));
+  color: var(--color-white);
+}
+
+.solid:hover:not(:disabled) {
+  background: color-mix(
+    in srgb,
+    var(--world-accent, var(--world-hair)),
+    black 14%
+  );
+}
+
+.ink {
+  background: var(--color-ink);
+  color: var(--color-white);
+}
+
+.ink:hover:not(:disabled) {
+  background: var(--color-muted);
+}
+
+.outline {
+  border-color: currentColor;
+  background: transparent;
+  color: inherit;
+}
+
+.outline:hover:not(:disabled) {
+  background: color-mix(in srgb, currentColor 12%, transparent);
+}
+
+.action:disabled {
+  opacity: 0.65;
+}

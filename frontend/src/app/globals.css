@@ -1,26 +1,128 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  color-scheme: light;
+  --color-ink: #111115;
+  --color-night: #080a12;
+  --color-paper: #f4f3ef;
+  --color-white: #fff;
+  --color-muted: #4b5563;
+  --color-on-dark: #edeef2;
+  --color-lavender: #edeef9;
+  --color-line: #d4d5d9;
+  --color-line-dark: #ffffff38;
+  --world-hair: #315bc6;
+  --world-nails: #9c438a;
+  --world-makeup: #b43e4c;
+  --world-skin: #36765c;
+  --world-eyes: #6551b3;
+  --world-body: #986323;
+  --display: var(--font-imbue), Georgia, serif;
+  --body: var(--font-schibsted), Arial, sans-serif;
+  --gutter: 20px;
+  --measure: 1240px;
+  --section-space: 34px;
+  --corner: 2px;
+  --control-height: 56px;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-background: var(--color-white);
+  --color-foreground: var(--color-ink);
+  --font-sans: var(--body);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+[data-world="hair"] {
+  --world-accent: var(--world-hair);
+}
+
+[data-world="nails"] {
+  --world-accent: var(--world-nails);
+}
+
+[data-world="makeup"] {
+  --world-accent: var(--world-makeup);
+}
+
+[data-world="skin"] {
+  --world-accent: var(--world-skin);
+}
+
+[data-world="eyes"] {
+  --world-accent: var(--world-eyes);
+}
+
+[data-world="body"] {
+  --world-accent: var(--world-body);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+body,
+h1,
+h2,
+h3,
+p,
+figure,
+ul,
+ol {
+  margin: 0;
+}
+button,
+input {
+  font: inherit;
+}
+button {
+  cursor: pointer;
+}
+button:disabled {
+  cursor: wait;
+}
+img {
+  display: block;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
   }
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--color-white);
+  color: var(--color-ink);
+  font-family: var(--body);
+  font-optical-sizing: none;
+  -webkit-font-smoothing: antialiased;
+}
+
+:focus-visible {
+  outline: 2px solid var(--world-hair);
+  outline-offset: 3px;
+}
+
+[data-dark] :focus-visible {
+  outline-color: var(--color-white);
+}
+
+.site-container {
+  width: min(100% - 2 * var(--gutter), var(--measure));
+  margin-inline: auto;
+}
+
+@media (min-width: 768px) {
+  :root {
+    --gutter: 36px;
+    --section-space: 64px;
+  }
+}
+
+@media (min-width: 1024px) {
+  :root {
+    --gutter: 48px;
+    --section-space: 84px;
+  }
 }
