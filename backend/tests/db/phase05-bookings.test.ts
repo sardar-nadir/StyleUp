@@ -1,3 +1,7 @@
+import { readFileSync } from "node:fs";
+
+import { drizzle } from "drizzle-orm/node-postgres";
+import { Pool } from "pg";
 import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
 import sharp from "sharp";
 
@@ -16,9 +20,12 @@ import * as clientProfile from "@/app/api/v1/clients/me/route";
 import * as glow from "@/app/api/v1/glow-id/[identifier]/route";
 import * as mediaRoute from "@/app/api/v1/media/[mediaId]/route";
 import { mediaEnvSchema } from "@/config/env/schemas";
+import * as database from "@/infrastructure/db/client";
+import * as schema from "@/infrastructure/db/schema";
 import { seedBeautyWorlds } from "@/infrastructure/db/seeds/beauty-worlds";
 import { expirePendingBookings } from "@/modules/bookings/bookings.service";
 import { createMediaService } from "@/modules/media/media.service";
+import { pruneStaleRateLimits } from "@/server/http/db-rate-limit";
 
 import { api, json, markVerified, register } from "./app";
 import {
@@ -29,6 +36,7 @@ import {
   insertLocation,
   insertService,
   resetData,
+  TEST_DATABASE_URL,
 } from "./helpers";
 import { TestStorage } from "./media-storage";
 
@@ -374,6 +382,77 @@ describe.skipIf(!dbEnabled)(
       expect(
         saved.history.map((item: { toStatus: string }) => item.toStatus),
       ).toEqual(["pending", "cancelled"]);
+    });
+
+    it("runs all maintenance workers with the dedicated login and rejects unrelated access", async () => {
+      const f = await setup();
+      const { data: hold } = await json(await create(f));
+      const owner = getPool();
+      await owner.query(
+        "UPDATE bookings SET pending_expires_at=now()-interval '1 minute' WHERE id=$1",
+        [hold.id],
+      );
+      await owner.query(
+        `INSERT INTO media_assets (owner_id, storage_key, mime_type, size_bytes, purpose, upload_expires_at, cleanup_after, staging_bytes, reserved_bytes)
+         VALUES ($1, 'media/verified/test/first.png', 'image/png', 10, 'portfolio', now(), now(), 10, 20),
+                ($1, 'media/verified/test/second.png', 'image/png', 10, 'portfolio', now(), now(), 10, 20)`,
+        [f.pro.id],
+      );
+      await owner.query(
+        "INSERT INTO rate_limits (key, count, last_request) VALUES ('maintenance-stale-test', 1, 0)",
+      );
+      await owner.query(
+        readFileSync("scripts/sql/maintenance-role.sql", "utf8"),
+      );
+      const url = new URL(TEST_DATABASE_URL!);
+      url.username = "styleup_maintenance";
+      url.password = "isolated-maintenance-test-password";
+      const worker = new Pool({ connectionString: url.toString(), max: 1 });
+      try {
+        await owner.query(
+          "ALTER ROLE styleup_maintenance PASSWORD 'isolated-maintenance-test-password'",
+        );
+        const restricted = drizzle(worker, { schema, casing: "snake_case" });
+        const db = vi.spyOn(database, "getDb").mockReturnValue(restricted);
+        try {
+          expect(await expirePendingBookings(100)).toBe(1);
+          expect(await expirePendingBookings(100)).toBe(0);
+          const media = createMediaService({
+            database: () => restricted,
+            storage: () => new TestStorage(),
+          });
+          expect(await media.cleanup(25)).toEqual({
+            examined: 2,
+            cleaned: 2,
+            failed: 0,
+          });
+          expect(await media.cleanup(25)).toEqual({
+            examined: 0,
+            cleaned: 0,
+            failed: 0,
+          });
+          expect(await pruneStaleRateLimits(1000)).toBe(1);
+          expect(await pruneStaleRateLimits(1000)).toBe(0);
+        } finally {
+          db.mockRestore();
+        }
+        for (const command of [
+          "SELECT id FROM users",
+          "DELETE FROM media_assets",
+          "UPDATE bookings SET starts_at = now()",
+          "UPDATE rate_limits SET count = 0",
+          "DELETE FROM audit_logs",
+        ]) {
+          await expect(worker.query(command)).rejects.toMatchObject({
+            code: "42501",
+          });
+        }
+      } finally {
+        await worker.end();
+        await owner.query(
+          "DROP OWNED BY styleup_maintenance; DROP ROLE styleup_maintenance",
+        );
+      }
     });
 
     it("books through a Look, preserves references, and populates completed GlowID history privately", async () => {

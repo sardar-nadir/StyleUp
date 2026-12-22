@@ -1,0 +1,79 @@
+name: Production maintenance
+
+on:
+  schedule:
+    # UTC. Change to '2-59/5 * * * *' for a future five-minute cadence.
+    - cron: "2-59/15 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: styleup-production-maintenance
+  cancel-in-progress: false
+
+jobs:
+  maintenance:
+    if: >-
+      github.ref == 'refs/heads/main' &&
+      vars.STYLEUP_MAINTENANCE_ENABLED == 'true' &&
+      (github.event_name == 'workflow_dispatch' || vars.STYLEUP_MAINTENANCE_SCHEDULE_ENABLED == 'true')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 14
+    environment: production-maintenance
+    defaults:
+      run:
+        shell: bash
+        working-directory: backend
+    env:
+      NODE_ENV: production
+      DATABASE_POOL_MAX: "1"
+      LOG_LEVEL: info
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@53b83947a5a98c8d113130e565377fae1a50d02f # v6.3.0
+        with:
+          node-version: "24.24.0"
+          package-manager-cache: false
+      - name: Install worker dependencies
+        id: install
+        run: npm ci --include=dev --ignore-scripts --no-audit --no-fund
+      - name: Expire bookings
+        id: bookings
+        env:
+          DATABASE_URL: ${{ secrets.MAINTENANCE_DATABASE_URL }}
+          BOOKING_PENDING_EXPIRY_HOURS: ${{ vars.BOOKING_PENDING_EXPIRY_HOURS || '24' }}
+        run: bash scripts/run-maintenance-worker.sh 90 npm run bookings:expire -- 100
+      - name: Clean up media
+        id: media
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        env:
+          DATABASE_URL: ${{ secrets.MAINTENANCE_DATABASE_URL }}
+          R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          R2_BUCKET_NAME: styleup-media
+          R2_JURISDICTION: us
+        run: bash scripts/run-maintenance-worker.sh 180 npm run media:cleanup -- 25
+      - name: Clean up rate limits
+        id: rate_limits
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        env:
+          DATABASE_URL: ${{ secrets.MAINTENANCE_DATABASE_URL }}
+        run: bash scripts/run-maintenance-worker.sh 60 npm run rate-limits:cleanup -- 1000
+      - name: Summarize worker outcomes
+        if: always()
+        env:
+          BOOKINGS_OUTCOME: ${{ steps.bookings.outcome }}
+          MEDIA_OUTCOME: ${{ steps.media.outcome }}
+          RATE_LIMITS_OUTCOME: ${{ steps.rate_limits.outcome }}
+        run: |
+          {
+            printf '### Maintenance outcomes\n\n'
+            printf -- '- Booking expiration: %s\n' "$BOOKINGS_OUTCOME"
+            printf -- '- Media cleanup: %s\n' "$MEDIA_OUTCOME"
+            printf -- '- Rate-limit cleanup: %s\n' "$RATE_LIMITS_OUTCOME"
+          } >> "$GITHUB_STEP_SUMMARY"

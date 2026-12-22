@@ -287,9 +287,9 @@ and their allowed ranges:
 
 ### Production background jobs
 
-Run booking expiry and media cleanup every five minutes and rate-limit cleanup
-every 15 minutes. Configure one scheduled worker per command and skip a scheduled
-start if its preceding invocation is still running. All commands are CLI only.
+Run all three CLI commands together every 15 minutes to conserve Neon compute.
+See the [production maintenance runbook](production-maintenance.md) for GitHub
+Actions configuration, permissions and recovery.
 
 On 2026-12-15 the owner applied `0004_rate_limit_cleanup.sql` to Neon. Its
 `rate_limits_cleanup_idx` supports bounded batches of authentication and
@@ -307,7 +307,7 @@ Use the backend checkout for the deployed release as the working directory.
 Install its dependencies, including the `tsx` development dependency used by
 the commands, and put that release's supported Node and npm versions on the
 scheduler's PATH. Set `NODE_ENV=production`. Inject the pooled `DATABASE_URL`
-for `styleup_app` through the scheduler's secret store. Set
+for `styleup_maintenance` through the scheduler's secret store. Set
 `BOOKING_PENDING_EXPIRY_HOURS` consistently with the API deployment.
 
 For media cleanup, inject `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`,
@@ -317,22 +317,7 @@ access to Neon and the configured R2 endpoint. Capture each job's exit status
 and output and alert on missed runs. Install
 the staging-only R2 lifecycle backstop described in [security.md](security.md#phase-04-deployment-settings).
 
-Example crontab on a worker with Node and npm on PATH and secrets injected into
-the job environment. Substitute the deployed backend's absolute path.
-
-```cron
-*/5 * * * * cd /path/to/styleup/backend && NODE_ENV=production npm run bookings:expire -- 100
-*/5 * * * * cd /path/to/styleup/backend && NODE_ENV=production npm run media:cleanup -- 25
-*/15 * * * * cd /path/to/styleup/backend && NODE_ENV=production npm run rate-limits:cleanup -- 1000
-```
-
-The examples set cadence only. Configure non-overlap, secret injection, and
-alerting in the chosen scheduler.
-
-Vercel Hobby Cron supports daily jobs and cannot meet the five-minute cadence.
-Pro and Enterprise can schedule frequently enough, but Vercel Cron invokes
-HTTP routes while these workers intentionally expose only CLI entrypoints.
-Run the examples on an existing trusted host or runner with Node, npm, secret
-injection and outbound Neon/R2 access. A Vercel HTTP scheduler would need a
-separately authenticated adapter.
-[Vercel Cron plan limits](https://vercel.com/docs/cron-jobs/usage-and-pricing)
+A fallback runner needs Node, npm, secret injection and outbound Neon/R2
+access. Run the commands under a single host lock when using that fallback.
+The Render Free web service sleeps when idle and does not support one-off jobs.
+Keep the CLI workers separate from the web process. [Render Free limits](https://render.com/docs/free)
