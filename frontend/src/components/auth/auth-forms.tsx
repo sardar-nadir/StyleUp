@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -27,7 +28,7 @@ import {
   useAuthPolicy,
   useSubmit,
 } from "./auth-controls";
-import { AuthShell } from "./auth-shell";
+import { AUTH_ART, AuthShell } from "./auth-shell";
 import { GlowIdField, useGlowId } from "./glow-id-field";
 import styles from "./auth.module.css";
 
@@ -36,13 +37,55 @@ const accountTypes = [
     role: "CLIENT",
     label: "Client",
     description: "Discover Looks, find professionals and book beauty services.",
+    photoWidth: 820,
+    photoHeight: 1230,
   },
   {
     role: "PROFESSIONAL",
     label: "Professional",
     description: "Build your GlowID, share your work and manage appointments.",
+    photoWidth: 720,
+    photoHeight: 960,
   },
 ] as const;
+
+function AccountChoice({
+  role,
+  label,
+  description,
+  photoWidth,
+  photoHeight,
+}: (typeof accountTypes)[number]) {
+  return (
+    <>
+      <span className={styles.choicePhoto}>
+        <Image
+          src={AUTH_ART[role]}
+          alt=""
+          width={photoWidth}
+          height={photoHeight}
+          loading="eager"
+          sizes="(min-width: 1050px) 490px, (min-width: 760px) 46vw, 56vw"
+        />
+      </span>
+      <span className={styles.choiceCopy}>
+        <strong>{label}</strong>
+        <span>{description}</span>
+      </span>
+      <span className={styles.choiceArrow} aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+          <path
+            d="M2 10h16m-5-5 5 5-5 5"
+            stroke="currentColor"
+            strokeWidth="1.5"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        </svg>
+      </span>
+    </>
+  );
+}
 
 type ContinueTo = "onboarding" | "account";
 
@@ -108,21 +151,28 @@ export function Credentials({
     return (
       <AuthShell
         title="Join StyleUp"
-        description="Choose how you’ll use StyleUp."
+        description="How will you use StyleUp?"
+        accountPicker
       >
+        {initialGlowId && !session.account && (
+          <p className={styles.pickerHandle}>
+            Your requested GlowID <strong>@{initialGlowId}</strong>
+          </p>
+        )}
         <div className={styles.choices}>
-          {accountTypes.map(({ role, label, description }) =>
+          {accountTypes.map((choice) =>
             session.account?.onboarding.accountTypeRequired ? (
               <button
-                key={role}
+                key={choice.role}
                 type="button"
                 disabled={task.pending}
                 className={styles.choice}
+                data-role={choice.role}
                 onClick={() =>
                   void task.run(async () => {
                     try {
                       await write("/api/v1/users/me/onboarding", {
-                        accountType: role,
+                        accountType: choice.role,
                       });
                     } catch (error) {
                       if (
@@ -139,24 +189,23 @@ export function Credentials({
                   }, "We couldn’t set your account type.")
                 }
               >
-                <strong>{label}</strong>
-                <span>{description}</span>
+                <AccountChoice {...choice} />
               </button>
             ) : (
               <Link
-                key={role}
+                key={choice.role}
                 className={styles.choice}
-                href={signupHref(initialGlowId, role)}
+                data-role={choice.role}
+                href={signupHref(initialGlowId, choice.role)}
               >
-                <strong>{label}</strong>
-                <span>{description}</span>
+                <AccountChoice {...choice} />
               </Link>
             ),
           )}
         </div>
         <Feedback error={task.error} />
         {!session.account && (
-          <p className={styles.related}>
+          <p className={styles.pickerSignIn}>
             Already have an account? <Link href="/login">Sign in</Link>
           </p>
         )}

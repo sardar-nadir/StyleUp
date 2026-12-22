@@ -6,7 +6,7 @@ import type { AccountType } from "@/lib/styleup-api";
 
 import styles from "./auth.module.css";
 
-const AUTH_ART = {
+export const AUTH_ART = {
   CLIENT: "/styleup/auth/client.webp",
   PROFESSIONAL: "/styleup/auth/professional.webp",
 } as const;
@@ -17,12 +17,14 @@ export function AuthShell({
   children,
   role,
   progress,
+  accountPicker = false,
 }: {
   title: string;
   description?: string;
   children: ReactNode;
   role?: AccountType;
   progress?: { current: number; total: number };
+  accountPicker?: boolean;
 }) {
   return (
     <main className={styles.shell}>
@@ -38,7 +40,11 @@ export function AuthShell({
         </Link>
         <Link href="/#beauty-worlds">Explore Beauty Worlds</Link>
       </header>
-      <div className={role ? styles.split : styles.centered}>
+      <div
+        className={
+          accountPicker ? styles.picker : role ? styles.split : styles.centered
+        }
+      >
         {role && (
           <div className={styles.art} data-role={role}>
             <Image
