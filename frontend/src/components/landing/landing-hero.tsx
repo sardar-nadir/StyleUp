@@ -119,6 +119,7 @@ export function LandingHero({
             data-world={world.slug}
           >
             <Portrait
+              key={`${world.slug}-image`}
               src={LANDING_MEDIA.worlds[world.slug]}
               sizes="(min-width: 1200px) 570px, (min-width: 900px) 48vw, 94vw"
               eager
@@ -135,7 +136,11 @@ export function LandingHero({
                 <span aria-hidden="true">{autoplay ? "Ⅱ" : "▶"}</span>
               </button>
             )}
-            <div className={styles.featureCopy} data-dark>
+            <div
+              key={`${world.slug}-copy`}
+              className={styles.featureCopy}
+              data-dark
+            >
               <h3 id="featured-world-name">{world.name}</h3>
               <p>{world.description}</p>
               <ActionButton

@@ -3,7 +3,6 @@ export const BRAND_SLOGAN = "Your Beauty World, Connected.";
 export const LANDING_MEDIA = {
   wordmark: "/styleup/styleup-logo-light.svg",
   footerWordmark: "/styleup/styleup-footer.svg",
-  menu: "/styleup/menu.svg",
   glowAvatar: "/styleup/step-discover.webp",
   copperSwing: "/styleup/hero-hair.webp",
   worlds: {

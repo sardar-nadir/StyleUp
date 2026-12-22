@@ -7,10 +7,21 @@
   border: 1px solid transparent;
   border-radius: var(--corner);
   font-size: 15px;
-  font-weight: 700;
+  font-weight: 600;
   line-height: 1.55;
   text-align: center;
   text-decoration: none;
+  transition:
+    background-color var(--motion-fast) var(--ease-out),
+    border-color var(--motion-fast) var(--ease-out),
+    color var(--motion-fast) var(--ease-out),
+    box-shadow var(--motion-base) var(--ease-out),
+    filter var(--motion-fast) var(--ease-out),
+    transform var(--motion-fast) var(--ease-out);
+}
+
+.action:active:not(:disabled) {
+  transform: scale(0.98);
 }
 
 .solid {

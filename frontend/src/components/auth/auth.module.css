@@ -72,7 +72,8 @@
 }
 
 .panel h1 {
-  font: 500 clamp(47px, 13vw, 64px) / 0.95 var(--display);
+  font: var(--display-weight) var(--type-page) / 1.06 var(--display);
+  font-variation-settings: var(--display-axes);
   letter-spacing: -0.012em;
   text-wrap: balance;
 }
@@ -166,7 +167,7 @@
   box-shadow: 0 6px 15px #6540c533;
   color: var(--color-white);
   font-size: 15px;
-  font-weight: 750;
+  font-weight: 600;
   text-align: center;
   text-decoration: none;
 }
@@ -342,7 +343,8 @@
 }
 
 .choiceCopy strong {
-  font: 500 clamp(34px, 9vw, 44px) / 0.95 var(--display);
+  font: var(--display-weight) clamp(25px, 7vw, 34px) / 1.08 var(--display);
+  font-variation-settings: var(--display-axes);
 }
 
 .choiceCopy > span {
@@ -447,7 +449,7 @@
   }
 
   .choiceCopy strong {
-    font-size: 48px;
+    font-size: 36px;
   }
 
   .choiceCopy > span {
@@ -574,7 +576,8 @@
 
 .checklist h2 {
   margin-bottom: 6px;
-  font: 500 32px / 1.05 var(--display);
+  font: var(--display-weight) 32px / 1.05 var(--display);
+  font-variation-settings: var(--display-axes);
 }
 
 .checklist li {
@@ -612,7 +615,7 @@
   }
 
   .panel h1 {
-    font-size: clamp(52px, 6vw, 77px);
+    font-size: var(--type-page);
   }
 }
 

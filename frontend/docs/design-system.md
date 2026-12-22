@@ -4,11 +4,11 @@ The [landing frame](https://www.figma.com/design/1458WP5ZBhhPIg1JK8EjTL/Untitled
 
 ## Design and implementation
 
-- Use the semantic and Beauty World tokens in `src/app/globals.css`. The approved light wordmark sits on the light header and the dark-surface wordmark sits in the footer. Imbue is the display face. Schibsted Grotesk supports body copy and controls.
+- Use the semantic and Beauty World tokens in `src/app/globals.css`. The approved light wordmark sits on the light header and the dark-surface wordmark sits in the footer. Bodoni Moda is the display face. DM Sans supports body copy and controls. Both fonts are served locally. The landing hero has its own fluid scale, while page, section, and card headings use the shared typography tokens.
 - Keep Hair, Nails, Makeup, Skin, Eyes and Body in that order. Use `data-world` to apply an accent. The opening sections use a shared gradient for primary pill-shaped actions.
 - The hero uses one featured World and six circular selectors. The feature rotates every five seconds when motion is allowed. It pauses for hover, focus, dialogs, or manual selection. The rotation control can pause or resume it.
 - The hero passes the chosen handle to the existing account-type picker and signup forms. The landing diagram and example profile reflect the draft while browsing. The Copper Swing card leads to the example booking preview.
-- Below One GlowID, follow the supplied order: GlowFeed, the gradient GlowID profile, the dark Booking timeline, FAQ, and footer. Keep the illustrated Booking step numbers as shown. The example Look actions open the sample booking and World waitlist flows. The professional action stays in the GlowID section.
+- Below One GlowID, follow the supplied order: GlowFeed, the gradient GlowID profile, the dark Booking timeline, FAQ, and footer. Number the Booking steps 1 to 5. A connector runs from the centre of each step number to the next and fills as the page scrolls; cards in each section share one height. The example Look actions open the sample booking and World waitlist flows. The professional action stays in the GlowID section.
 - Keep the screenshot’s section order on smaller screens. From 900 px, pair the headline and handle actions with the World showcase. Place the One GlowID copy next to the diagram. Inline navigation starts at 1024 px.
 - Public discovery and waitlists use the existing gateway paths. Read availability from the World capabilities returned by the API. Contact and legal destinations are pending approved links.
 
@@ -26,7 +26,7 @@ The [landing frame](https://www.figma.com/design/1458WP5ZBhhPIg1JK8EjTL/Untitled
 
 ## Authentication and GlowID
 
-Phase 02 uses the same Imbue display and Schibsted Grotesk form typography as the
+Phase 02 uses the same Bodoni Moda display and DM Sans form typography as the
 landing page. `AuthShell` applies one full-viewport background to registration,
 sign-in, verification, recovery, and onboarding. It draws on the existing
 landing gradients for lavender, cool grey, rose and warm cream. The registration

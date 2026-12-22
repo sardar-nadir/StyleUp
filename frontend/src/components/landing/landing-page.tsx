@@ -1,8 +1,9 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useRef, useState } from "react";
+import { useState } from "react";
 
 import { ActionButton } from "@/components/ui/action";
 import { signupHref } from "@/lib/glow-id";
@@ -23,8 +24,6 @@ import { LandingHero, GlowIDConnection } from "./landing-hero";
 import styles from "./landing-page.module.css";
 
 function Header({ open }: { open: (action: "sign-in" | "register") => void }) {
-  const menu = useRef<HTMLElement>(null);
-
   return (
     <header className={styles.header}>
       <div className={`site-container ${styles.headerInner}`}>
@@ -41,48 +40,9 @@ function Header({ open }: { open: (action: "sign-in" | "register") => void }) {
             loading="eager"
           />
         </a>
-        <button
-          type="button"
-          className={styles.menuButton}
-          popoverTarget="mobile-menu"
-        >
-          Menu <Image src={LANDING_MEDIA.menu} alt="" width={16} height={16} />
-        </button>
-        <nav
-          ref={menu}
-          id="mobile-menu"
-          popover="auto"
-          className={styles.mobileMenu}
-          aria-label="Main"
-        >
-          {SECTION_LINKS.map(({ label, href }) => (
-            <a
-              key={href}
-              href={href}
-              onClick={() => menu.current?.hidePopover()}
-            >
-              {label}
-            </a>
-          ))}
-          <button
-            type="button"
-            onClick={() => {
-              menu.current?.hidePopover();
-              open("sign-in");
-            }}
-          >
-            Sign in
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              menu.current?.hidePopover();
-              open("register");
-            }}
-          >
-            Join StyleUp
-          </button>
-        </nav>
+        <Link href="/signup" className={styles.mobileSignup}>
+          Sign up
+        </Link>
         <nav className={styles.desktopNav} aria-label="Main">
           {SECTION_LINKS.map(({ label, href }) => (
             <a key={href} href={href}>

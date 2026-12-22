@@ -66,17 +66,17 @@ const DISCOVERY_STEPS = [
 const PROFILE_FEATURES = [
   {
     title: "My Worlds",
-    description: "What you\nlove",
+    description: "What you love",
     icon: "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18Zm-9 9h18M12 3a13 13 0 0 0 0 18m0-18a13 13 0 0 1 0 18",
   },
   {
     title: "Portfolio",
-    description: "Work and\nLooks",
+    description: "Work and Looks",
     icon: "M4 4h6v6H4zm10 0h6v6h-6zM4 14h6v6H4zm10 0h6v6h-6z",
   },
   {
     title: "My Looks",
-    description: "Kept for next\ntime",
+    description: "Kept for next time",
     icon: "M6 4h12v16l-6-4-6 4z",
   },
   {
@@ -86,7 +86,7 @@ const PROFILE_FEATURES = [
   },
   {
     title: "Share and QR",
-    description: "One link, one\ncode",
+    description: "One link, one code",
     icon: "M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5m4-7h8v8H8z",
   },
   {
@@ -109,17 +109,17 @@ const BOOKING_STEPS = [
       "The professional accepts. Reschedule or cancel if plans change.",
   },
   {
-    number: 4,
+    number: 3,
     title: "Completed",
     description: "The visit joins your private history.",
   },
   {
-    number: 5,
+    number: 4,
     title: "Verified feedback",
     description: "Only completed visits can be reviewed.",
   },
   {
-    number: 6,
+    number: 5,
     title: "Rebook",
     description: "Same service, same person, a few taps.",
   },
@@ -154,7 +154,10 @@ export function GlowFeed({
             {DISCOVERY_STEPS.map(([title, description], index) => (
               <li key={title}>
                 <h3>
-                  {String(index + 1).padStart(2, "0")} {title}
+                  <span className={styles.stepIndex}>
+                    {String(index + 1).padStart(2, "0")}
+                  </span>
+                  {title}
                 </h3>
                 <p>{description}</p>
               </li>
@@ -231,7 +234,7 @@ export function GlowID({
                 </span>
                 <div>
                   <h4>{title}</h4>
-                  <p className={styles.featureDescription}>{description}</p>
+                  <p>{description}</p>
                 </div>
               </li>
             ))}
@@ -334,7 +337,7 @@ export function Booking({
         const { top, bottom } = bounds[index];
         const next = bounds[index + 1]?.top ?? bottom;
         const progress = clamp((playhead - top) / Math.max(next - top, 1));
-        const marker = clamp((playhead - top + 20) / 52);
+        const marker = clamp((playhead - top + 24) / 40);
         item.style.setProperty("--booking-progress", String(progress));
         item.style.setProperty("--booking-marker", String(marker));
       });

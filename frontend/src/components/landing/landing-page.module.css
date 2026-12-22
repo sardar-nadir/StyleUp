@@ -43,36 +43,27 @@
   flex-shrink: 0;
   width: 118px;
 }
-.menuButton {
+.mobileSignup {
   display: inline-flex;
   min-height: 44px;
   align-items: center;
-  gap: 9px;
-  padding-inline: 16px;
-  border: 0;
+  padding-inline: 20px;
   border-radius: 999px;
   background: var(--color-ink);
   color: var(--color-white);
   font-size: 14px;
-  font-weight: 700;
+  font-weight: 600;
+  text-decoration: none;
+  transition:
+    background-color var(--motion-fast) var(--ease-out),
+    transform var(--motion-fast) var(--ease-out);
 }
-.menuButton img {
-  width: 15px;
-  filter: brightness(0) invert(1);
+.mobileSignup:hover {
+  background: #2a2a31;
 }
-.mobileMenu {
-  position: absolute;
-  inset: 59px var(--gutter) auto auto;
-  min-width: 210px;
-  max-width: calc(100vw - 2 * var(--gutter));
-  margin: 0;
-  padding: 8px 14px;
-  border: 1px solid var(--panel-border);
-  border-radius: var(--panel-radius);
-  background: var(--color-white);
-  color: var(--color-ink);
+.mobileSignup:active {
+  transform: scale(0.97);
 }
-.mobileMenu :is(a, button),
 .desktopNav > :is(a, button:not(.navAction)) {
   display: flex;
   min-height: 44px;
@@ -84,8 +75,8 @@
   font-size: 14px;
   font-weight: 600;
   text-decoration: none;
+  transition: color var(--motion-fast) var(--ease-out);
 }
-.mobileMenu :is(a, button):hover,
 .desktopNav > :is(a, button:not(.navAction)):hover {
   color: var(--color-ink);
 }
@@ -98,7 +89,7 @@
   gap: 5px;
   color: var(--color-ink);
   font-size: 14px;
-  font-weight: 700;
+  font-weight: 600;
 }
 .handleLabelHidden {
   position: absolute;
@@ -142,7 +133,9 @@
   padding-block: 59px 63px;
 }
 .faq h2 {
-  font: 500 clamp(40px, 11vw, 59px) / 1 var(--display);
+  font: var(--display-weight) var(--type-section) / 1.06 var(--display);
+  font-variation-settings: var(--display-axes);
+  letter-spacing: -0.02em;
   text-wrap: balance;
 }
 .faqItems details {
@@ -150,32 +143,60 @@
 }
 .faqItems summary {
   display: flex;
-  min-height: 60px;
+  min-height: 64px;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
   cursor: pointer;
-  font-size: 15px;
-  font-weight: 750;
+  font-size: 16px;
+  font-weight: 600;
   line-height: 1.45;
   list-style: none;
+}
+.faqItems details::details-content {
+  block-size: 0;
+  overflow: clip;
+  opacity: 0;
+  transition:
+    block-size var(--motion-base) var(--ease-in-out),
+    opacity var(--motion-base) var(--ease-out),
+    content-visibility var(--motion-base) allow-discrete;
+}
+.faqItems details[open]::details-content {
+  block-size: auto;
+  opacity: 1;
 }
 
 .faqItems summary::-webkit-details-marker {
   display: none;
 }
-.faqItems summary span::before {
-  content: "+";
-  font-size: 22px;
-  font-weight: 450;
+.faqItems summary span {
+  position: relative;
+  width: 14px;
+  height: 14px;
+  flex: none;
 }
-.faqItems details[open] summary span::before {
-  content: "−";
+.faqItems summary span::before,
+.faqItems summary span::after {
+  position: absolute;
+  inset: 6px 0 auto;
+  height: 1.5px;
+  border-radius: 1px;
+  background: currentColor;
+  content: "";
+  transition: transform var(--motion-base) var(--ease-out);
+}
+.faqItems summary span::after {
+  transform: rotate(90deg);
+}
+.faqItems details[open] summary span::after {
+  transform: rotate(0deg);
 }
 .faqItems details p {
-  padding: 0 20px 20px 0;
+  max-width: 60ch;
+  padding: 0 20px 22px 0;
   color: var(--color-muted);
-  line-height: 1.55;
+  line-height: 1.6;
 }
 
 .footer {
@@ -190,7 +211,8 @@
 }
 .footerBrand p {
   margin-top: 32px;
-  font: 500 29px / 1.1 var(--display);
+  font: var(--display-weight) var(--type-card) / 1.12 var(--display);
+  font-variation-settings: var(--display-axes);
 }
 .footerLinks {
   margin-top: 18px;
@@ -274,8 +296,7 @@
 }
 
 @media (min-width: 1024px) {
-  .menuButton,
-  .mobileMenu:popover-open {
+  .mobileSignup {
     display: none;
   }
   .headerInner {

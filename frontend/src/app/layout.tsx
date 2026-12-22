@@ -3,17 +3,17 @@ import localFont from "next/font/local";
 
 import "./globals.css";
 
-const imbue = localFont({
-  src: "./fonts/imbue.woff2",
-  variable: "--font-imbue",
-  weight: "500",
+const bodoniModa = localFont({
+  src: "./fonts/bodoni-moda.woff2",
+  variable: "--font-bodoni-moda",
+  weight: "400 900",
   display: "swap",
 });
 
-const schibsted = localFont({
-  src: "./fonts/schibsted-grotesk.woff2",
-  variable: "--font-schibsted",
-  weight: "400 700",
+const dmSans = localFont({
+  src: "./fonts/dm-sans.woff2",
+  variable: "--font-dm-sans",
+  weight: "400 750",
   display: "swap",
 });
 
@@ -28,7 +28,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      className={`${imbue.variable} ${schibsted.variable}`}
+      className={`${bodoniModa.variable} ${dmSans.variable}`}
       data-scroll-behavior="smooth"
     >
       <body>{children}</body>

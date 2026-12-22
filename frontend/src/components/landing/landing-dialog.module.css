@@ -1,51 +1,108 @@
 .dialog {
   position: fixed;
   inset: 0;
-  width: min(100% - 2 * var(--gutter), 540px);
-  max-height: calc(100% - 2 * var(--gutter));
+  width: min(100% - 32px, 420px);
+  height: fit-content;
+  max-height: calc(100% - 32px);
   margin: auto;
   overflow: auto;
-  border: 1px solid var(--color-line);
-  border-radius: var(--corner);
-  padding: clamp(18px, 4vw, 32px);
+  border: 0;
+  border-radius: 24px;
+  padding: 24px;
   background: var(--color-white);
+  box-shadow: 0 24px 60px #080a1240;
   color: var(--color-ink);
-  line-height: 1.55;
+  font-size: 15px;
+  line-height: 1.5;
+  opacity: 0;
+  transform: translateY(12px) scale(0.98);
+  transition:
+    opacity var(--motion-base) var(--ease-out),
+    transform var(--motion-base) var(--ease-out),
+    overlay var(--motion-base) allow-discrete,
+    display var(--motion-base) allow-discrete;
 }
 
 .dialog[open] {
   display: grid;
-  gap: 16px;
+  align-content: start;
+  gap: 14px;
+  opacity: 1;
+  transform: none;
+}
+@starting-style {
+  .dialog[open] {
+    opacity: 0;
+    transform: translateY(12px) scale(0.98);
+  }
 }
 .dialog::backdrop {
-  background: #080a12ab;
+  background: #080a1200;
+  backdrop-filter: blur(0);
+  transition:
+    background-color var(--motion-base) var(--ease-out),
+    backdrop-filter var(--motion-base) var(--ease-out),
+    overlay var(--motion-base) allow-discrete,
+    display var(--motion-base) allow-discrete;
+}
+.dialog[open]::backdrop {
+  background: #080a1299;
+  backdrop-filter: blur(4px);
+}
+@starting-style {
+  .dialog[open]::backdrop {
+    background: #080a1200;
+    backdrop-filter: blur(0);
+  }
 }
 .header {
   display: flex;
-  align-items: start;
+  align-items: center;
   justify-content: space-between;
   gap: 12px;
 }
 .header h2 {
-  font: 500 clamp(38px, 9vw, 52px) / 0.95 var(--display);
+  font: var(--display-weight) clamp(28px, 7vw, 34px) / 1.08 var(--display);
+  font-variation-settings: var(--display-axes);
+  letter-spacing: -0.01em;
 }
 .close {
   display: grid;
-  flex: 0 0 44px;
-  height: 44px;
+  flex: 0 0 40px;
+  height: 40px;
   place-items: center;
-  border: 1px solid var(--color-line);
-  border-radius: var(--corner);
+  border: 0;
+  border-radius: 50%;
   padding: 0;
-  background: transparent;
+  background: var(--color-lavender);
   color: inherit;
-  font-size: 24px;
+  font-size: 22px;
   line-height: 1;
+  transition: background-color var(--motion-fast) var(--ease-out);
+}
+.close:hover {
+  background: color-mix(in srgb, var(--color-lavender), black 6%);
+}
+
+.status {
+  justify-self: start;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--world-accent) 12%, white);
+  color: color-mix(in srgb, var(--world-accent), black 25%);
+  font-size: 13px;
+  font-weight: 600;
 }
 
 .stack {
   display: grid;
   gap: 12px;
+}
+.stack p:not([class], [role="alert"]) {
+  color: var(--color-muted);
+}
+.stack p[role="alert"] {
+  color: #8a2633;
 }
 .stack h3 {
   font-size: 17px;
@@ -53,20 +110,30 @@
 }
 .stack label {
   display: grid;
-  gap: 4px;
+  gap: 6px;
   font-size: 14px;
-  font-weight: 700;
+  font-weight: 600;
 }
 .stack input:not([type="radio"]) {
   width: 100%;
   min-height: 48px;
-  border: 1px solid var(--color-muted);
-  border-radius: var(--corner);
-  padding: 8px 12px;
+  border: 1px solid var(--color-line);
+  border-radius: 12px;
+  padding: 8px 14px;
   background: var(--color-white);
   color: var(--color-ink);
   font-size: 16px;
   font-weight: 400;
+  transition: border-color var(--motion-fast) var(--ease-out);
+}
+.stack input:not([type="radio"]):focus-visible {
+  border-color: var(--world-accent);
+  outline: 3px solid color-mix(in srgb, var(--world-accent) 22%, transparent);
+  outline-offset: 0;
+}
+.stack button[type="submit"] {
+  min-height: 48px;
+  border-radius: 999px;
 }
 
 .results {

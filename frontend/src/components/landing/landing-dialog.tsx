@@ -129,9 +129,7 @@ export function LandingDialog({
       {!loading && !loadError && capabilities && (
         <div className={styles.stack}>
           {!capabilities.booking && (
-            <p>
-              <strong>Booking coming soon</strong>
-            </p>
+            <p className={styles.status}>Booking coming soon</p>
           )}
           {capabilities.waitlist && !joined && (
             <form
