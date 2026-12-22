@@ -1,6 +1,5 @@
 import "server-only";
 
-import { attachDatabasePool } from "@vercel/functions";
 import { drizzle } from "drizzle-orm/node-postgres";
 import { Pool } from "pg";
 
@@ -28,9 +27,6 @@ function createDatabase(): Database {
   pool.on("error", (error) => {
     getLogger().error({ err: error }, "idle database connection failed");
   });
-  // Lets Vercel close idle clients before suspending a function instance.
-  attachDatabasePool(pool);
-
   return drizzle(pool, { schema, casing: "snake_case" });
 }
 

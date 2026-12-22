@@ -4,8 +4,8 @@ The API and database for StyleUp, a beauty ecosystem with six Beauty Worlds
 (Hair, Nails, Makeup, Skin, Eyes, Body). In the MVP only **Hair** is bookable;
 the other five take a two-sided waitlist (clients and professionals).
 
-This app serves **only the API**, on port **3001**. The browser never calls it
-directly: the local frontend on port 3010 proxies `/api/auth/*` and `/api/v1/*` to it.
+The backend runs locally on port **3001**. The local frontend on port **3010**
+proxies browser requests under `/api/auth/*` and `/api/v1/*`.
 See [docs/architecture.md](docs/architecture.md).
 
 **Backend MVP:** Phases 01–07 are implemented. See the
@@ -76,6 +76,8 @@ See [.env.example](.env.example) for the full annotated list.
 | `npm run docs:erd`                                        | Regenerate `docs/erd.md` from the schema                |
 | `npm run media:cleanup -- 25`                             | Process a bounded batch of expired or deleted media     |
 
+The production server honors `PORT` when it is set.
+
 `.env.local` in this checkout points at the Neon **production** branch. Check the
 target before `db:migrate` or `db:seed`; use a Neon branch for experiments.
 
@@ -94,6 +96,7 @@ TEST_DATABASE_URL=postgres://… TEST_DATABASE_ALLOW_RESET=true npm run test:db
 
 ## Documentation
 
+- [Render deployment configuration and verification](docs/render-deployment.md)
 - [Architecture](docs/architecture.md): modules, proxy, cookies, CSRF, CORS
 - [Database](docs/database.md): rules, indexes, migrations, seeds
 - [ERD](docs/erd.md): generated diagram of all tables

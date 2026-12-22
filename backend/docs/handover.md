@@ -42,7 +42,7 @@ email endpoint details.
 
 | Boundary           | Configuration                                                                                                                                                                   |
 | ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Frontend server    | `BACKEND_INTERNAL_URL` (HTTPS on Vercel), server-only `STYLEUP_PROXY_SECRET`, and `STYLEUP_TRUST_VERCEL_IP` after staging checks                                                |
+| Frontend server    | HTTPS `BACKEND_INTERNAL_URL`, server-only `STYLEUP_PROXY_SECRET`, and `STYLEUP_TRUST_VERCEL_IP=false` until deployed ingress checks pass                                        |
 | Frontend browser   | `NEXT_PUBLIC_APP_URL` and `NEXT_PUBLIC_UPLOAD_ORIGIN` for the jurisdiction-specific R2 endpoint. Add `NEXT_PUBLIC_MEDIA_BASE_URL` only if needed                                |
 | Backend runtime    | `BETTER_AUTH_URL` points at the frontend's public HTTPS origin, plus `BETTER_AUTH_SECRET`, the matching `STYLEUP_PROXY_SECRET` and pooled Neon `DATABASE_URL` for `styleup_app` |
 | Storage            | Bucket-scoped R2 credentials and bucket, `R2_JURISDICTION=us`, production-origin CORS, and optional `MEDIA_*` ceilings                                                          |
@@ -50,7 +50,9 @@ email endpoint details.
 | Owner and workers  | Owner uses `DATABASE_MIGRATION_URL`. Workers use the restricted runtime URL, the release's booking policy, and R2 credentials for media cleanup                                 |
 
 Use the annotated [backend environment](../.env.example) and
-[frontend environment](../../frontend/.env.example) examples.
+[frontend environment](../../frontend/.env.example) examples. Follow the
+[Render Free deployment guide](render-deployment.md) for dashboard settings,
+runtime limits and rollout checks.
 
 1. Neon has migrations through `0004_rate_limit_cleanup.sql`. The current live
    grants already cover counter cleanup.

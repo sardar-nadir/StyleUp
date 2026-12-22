@@ -14,7 +14,8 @@ export default defineConfig({
   projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
   // Tests run against a production build, so real headers are exercised.
   webServer: {
-    command: `npm run build && npm run start -- --port ${port}`,
+    command: "npm run build && npm start",
+    env: { PORT: String(port) },
     url: `${baseURL}/api/health`,
     reuseExistingServer: false,
     timeout: 180_000,

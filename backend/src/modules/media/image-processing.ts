@@ -12,6 +12,9 @@ const FORMATS = {
 } as const;
 const MAX_INPUT_PIXELS = 32_000_000;
 
+// Keep the shared libvips cache small for a long-running backend process.
+sharp.cache({ memory: 16, files: 0, items: 50 });
+
 export async function optimizeImage(
   bytes: Buffer,
   type: MediaType,

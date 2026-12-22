@@ -272,8 +272,8 @@ Vercel's header boundary still needs verification on the actual deployment.
 1. Generate one independent `STYLEUP_PROXY_SECRET` per environment using
    `openssl rand -hex 32`. Save the matching value as a server secret in both
    projects. Keep it out of browser bundles and request logs. Configure
-   `BACKEND_INTERNAL_URL` as the HTTPS origin of the backend on Vercel.
-2. In the frontend **Firewall** dashboard, create a source-IP rate-limit rule
+   `BACKEND_INTERNAL_URL` as the HTTPS origin of the backend.
+2. Where supported by the frontend host, create a source-IP rate-limit rule
    covering `/api/auth/*`. Start with a log action, then return 429 on abuse.
    Keep built-in DDoS mitigation enabled. On the backend, deny requests to
    `/api/auth/*` and `/api/v1` plus its subpaths when the proxy assertion
@@ -291,14 +291,15 @@ Vercel's header boundary still needs verification on the actual deployment.
    chain is unverified or ambiguous, leave the switch off and keep the firewall
    limits active. Shared fallback means one noisy source can throttle others
    until the window expires.
-4. Bind a local backend to loopback. With no proxy secret, local handlers
-   share the fallback. For local production smoke tests set the same test-only
-   proxy secret on both apps and leave the platform trust switch off.
+4. Use loopback for local requests. With no proxy secret, local handlers share
+   the fallback. For local production smoke tests set the same test-only proxy
+   secret on both apps and leave the platform trust switch off. The Render start
+   command listens on all interfaces, so use isolated test data and credentials.
 
 ## Platform assumptions
 
 - The production gateway relies on synchronized clocks and HTTPS between apps.
-  The application accepts only authenticated proxy assertions on Vercel.
+  API routes on the public Render service require authenticated proxy assertions.
 - `BETTER_AUTH_URL` on the backend must be the **frontend's** public origin; the
   browser never talks to the backend directly. There is no CORS, by design.
 - CSRF checks compare against `BETTER_AUTH_URL`. Set it per environment;
