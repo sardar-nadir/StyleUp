@@ -21,7 +21,7 @@ export const metadata: Metadata = {
   title: "StyleUp | Your Beauty World, Connected.",
   description:
     "Explore six Beauty Worlds, discover beauty professionals, and find inspiration for your next appointment.",
-  icons: { icon: "/styleup/styleup-logo.svg" },
+  icons: { icon: { url: "/styleup/favicon.svg", type: "image/svg+xml" } },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
