@@ -1,7 +1,8 @@
 # StyleUp frontend
 
 The web UI for StyleUp, on port **3010**. Next.js 16 (App Router), React 19,
-TypeScript, Tailwind CSS 4. **No product screens yet**: `/` is a placeholder.
+TypeScript, Tailwind CSS 4. The public landing page is available at `/`.
+See the [design system guide](docs/design-system.md) for tokens and responsive layouts.
 
 The frontend server holds the dedicated gateway key and forwards API requests.
 

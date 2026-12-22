@@ -1,7 +1,10 @@
-export default function Home() {
-  return (
-    <main className="flex flex-1 items-center justify-center p-8">
-      <h1 className="text-2xl font-semibold">StyleUp</h1>
-    </main>
-  );
+import { redirect } from "next/navigation";
+
+import { LandingPage } from "@/components/landing/landing-page";
+
+export default async function Home({ searchParams }: PageProps<"/">) {
+  const { verified, error } = await searchParams;
+  if (verified === "1")
+    redirect(error ? "/email-verified?error=link" : "/email-verified");
+  return <LandingPage />;
 }

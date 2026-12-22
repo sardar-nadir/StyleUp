@@ -1,0 +1,88 @@
+.dialog {
+  position: fixed;
+  inset: 0;
+  width: min(100% - 2 * var(--gutter), 540px);
+  max-height: calc(100% - 2 * var(--gutter));
+  margin: auto;
+  overflow: auto;
+  border: 1px solid var(--color-line);
+  border-radius: var(--corner);
+  padding: clamp(18px, 4vw, 32px);
+  background: var(--color-white);
+  color: var(--color-ink);
+  line-height: 1.55;
+}
+
+.dialog[open] {
+  display: grid;
+  gap: 16px;
+}
+.dialog::backdrop {
+  background: #080a12ab;
+}
+.header {
+  display: flex;
+  align-items: start;
+  justify-content: space-between;
+  gap: 12px;
+}
+.header h2 {
+  font: 500 clamp(38px, 9vw, 52px) / 0.95 var(--display);
+}
+.close {
+  display: grid;
+  flex: 0 0 44px;
+  height: 44px;
+  place-items: center;
+  border: 1px solid var(--color-line);
+  border-radius: var(--corner);
+  padding: 0;
+  background: transparent;
+  color: inherit;
+  font-size: 24px;
+  line-height: 1;
+}
+
+.stack {
+  display: grid;
+  gap: 12px;
+}
+.stack h3 {
+  font-size: 17px;
+  font-weight: 700;
+}
+.stack label {
+  display: grid;
+  gap: 4px;
+  font-size: 14px;
+  font-weight: 700;
+}
+.stack input:not([type="radio"]) {
+  width: 100%;
+  min-height: 48px;
+  border: 1px solid var(--color-muted);
+  border-radius: var(--corner);
+  padding: 8px 12px;
+  background: var(--color-white);
+  color: var(--color-ink);
+  font-size: 16px;
+  font-weight: 400;
+}
+
+.results {
+  display: grid;
+  gap: 12px;
+  padding: 0;
+  list-style: none;
+}
+.results > li {
+  border-top: 1px solid var(--color-line);
+  padding-top: 10px;
+}
+.results ul {
+  padding-inline-start: 18px;
+  list-style: disc;
+}
+.error {
+  color: #8a2633;
+}
