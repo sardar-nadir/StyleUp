@@ -36,6 +36,13 @@
       "when": 1797331730401,
       "tag": "0004_rate_limit_cleanup",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1797930574113,
+      "tag": "0005_waitlist_email_signups",
+      "breakpoints": true
     }
   ]
 }

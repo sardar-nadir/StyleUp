@@ -30,6 +30,7 @@ export const ROLE_PERMISSIONS = {
     "account.read",
     "account.update",
     "admin.users.read",
+    "admin.waitlist.read",
     "admin.users.disable",
   ],
 } as const satisfies Record<Role, readonly string[]>;

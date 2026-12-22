@@ -60,6 +60,7 @@ GRANT SELECT, INSERT, UPDATE ON professional_profiles TO styleup_runtime;
 GRANT SELECT ON beauty_worlds TO styleup_runtime; -- read-only; seeds run as the owner
 -- Waitlist (Phase 03A): join and withdraw; entries are never edited.
 GRANT SELECT, INSERT, DELETE ON world_waitlist TO styleup_runtime;
+GRANT SELECT, INSERT ON world_waitlist_emails TO styleup_runtime;
 -- Phase 03B: manage memberships and locations. Location rows retain history.
 GRANT SELECT, INSERT, DELETE ON professional_worlds TO styleup_runtime;
 GRANT SELECT, INSERT, UPDATE ON professional_locations TO styleup_runtime;

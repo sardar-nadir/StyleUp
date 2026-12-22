@@ -10,4 +10,10 @@ Two-sided waitlist (`world_waitlist`): an entry is (user, world, participant typ
 - Idempotent under concurrency: `INSERT ... ON CONFLICT DO NOTHING` on
   `world_waitlist_identity_key`, never check-then-insert. 201 once, 200 afterwards.
 - Ownership: every statement is scoped to the session's user id.
-- Anonymous email capture is not modelled. `notifiedAt` is for a later launch-notification job.
+- `notifiedAt` is for a later launch-notification job.
+
+The public landing waitlist stores normalized emails per World in
+`world_waitlist_emails`. Guests submit through `POST /api/v1/worlds/{slug}/waitlist/email`.
+A duplicate is acknowledged with the same response as a first signup. The
+email list is available to verified administrators through
+`GET /api/v1/admin/waitlist` and the frontend account area.

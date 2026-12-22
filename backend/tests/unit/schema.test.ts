@@ -41,6 +41,7 @@ const EXPECTED_TABLES = [
   "verifications",
   "working_hours",
   "world_waitlist",
+  "world_waitlist_emails",
 ].sort();
 
 describe("schema inventory", () => {

@@ -333,6 +333,14 @@ visibility? }`. Use `portfolio` as a verified Professional or
    file arrives can be retried. The completion window ends 14 minutes after
    the signed PUT expires.
 4. `GET /api/v1/media/{mediaId}` returns `{ asset, download }`. Verified
+Landing-page visitors can join with `POST /api/v1/worlds/{slug}/waitlist/email`
+and a JSON body `{ email }`. This is a first-party public write with its own
+rate limit. Both new and duplicate entries return `{ data: { joined: true } }`.
+Read World capabilities before showing the form. Verified administrators can
+read email entries with `GET /api/v1/admin/waitlist`, using the standard
+`limit` and `cursor` query parameters. Each entry contains the email, World,
+and signup time.
+
    visible assets receive a 60-second signed GET. The owner can also read
    pending, rejected and deleted metadata with `download: null`. Guests get
    a 404 for private, unverifiable or unpublished assets.

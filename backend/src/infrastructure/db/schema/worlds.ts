@@ -7,6 +7,7 @@ import {
   primaryKey,
   smallint,
   text,
+  timestamp,
   unique,
   uuid,
 } from "drizzle-orm/pg-core";
@@ -97,5 +98,29 @@ export const worldWaitlist = pgTable(
       t.participantType,
       t.createdAt,
     ),
+  ],
+);
+
+/** Email-only launch interest from the public landing page. */
+export const worldWaitlistEmails = pgTable(
+  "world_waitlist_emails",
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    worldId: uuid()
+      .notNull()
+      .references(() => beautyWorlds.id, { onDelete: "restrict" }),
+    email: text().notNull(),
+    // Match JavaScript's millisecond cursor precision.
+    createdAt: timestamp("created_at", { withTimezone: true, precision: 3 })
+      .notNull()
+      .defaultNow(),
+  },
+  (t) => [
+    check(
+      "world_waitlist_emails_canonical",
+      sql`${t.email} = lower(btrim(${t.email})) and char_length(${t.email}) between 1 and 254`,
+    ),
+    unique("world_waitlist_emails_world_email_key").on(t.worldId, t.email),
+    index("world_waitlist_emails_cursor_idx").on(t.createdAt, t.id),
   ],
 );
