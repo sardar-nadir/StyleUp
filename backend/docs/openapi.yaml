@@ -52,6 +52,27 @@ paths:
                     required: [version]
                     properties:
                       version: { type: string, const: v1 }
+  /api/v1/auth-policy:
+    get:
+      tags: [System]
+      summary: Report the public email verification and password recovery policy
+      security: []
+      responses:
+        "200":
+          description: Effective deployment policy and provider availability
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    type: object
+                    required:
+                      [emailVerificationRequired, passwordRecoveryAvailable]
+                    properties:
+                      emailVerificationRequired: { type: boolean }
+                      passwordRecoveryAvailable: { type: boolean }
   /api/health:
     servers:
       - url: http://localhost:3001
@@ -1160,27 +1181,6 @@ paths:
               },
           }
         "422": { $ref: "#/components/responses/Validation" }
-  /api/v1/glow-id/me:
-    get:
-      tags: [GlowID]
-      summary: "The signed-in user's GlowID and share link"
-      description: "Requires `glowid.read` (Client or Professional) and a complete identity."
-      responses:
-        "200":
-          {
-            description: OK,
-            content:
-              {
-                application/json:
-                  {
-                    schema:
-                      {
-                        type: object,
-                        properties:
-                          { data: { $ref: "#/components/schemas/GlowId" } },
-                      },
-                  },
-              },
   /api/v1/glow-id/availability:
     get:
       tags: [GlowID]
@@ -1210,6 +1210,27 @@ paths:
                       suggestions: { type: array, items: { type: string } }
         "422": { $ref: "#/components/responses/Validation" }
         "429": { $ref: "#/components/responses/RateLimited" }
+  /api/v1/glow-id/me:
+    get:
+      tags: [GlowID]
+      summary: "The signed-in user's GlowID and share link"
+      description: "Requires `glowid.read` (Client or Professional) and a complete identity."
+      responses:
+        "200":
+          {
+            description: OK,
+            content:
+              {
+                application/json:
+                  {
+                    schema:
+                      {
+                        type: object,
+                        properties:
+                          { data: { $ref: "#/components/schemas/GlowId" } },
+                      },
+                  },
+              },
           }
         "401": { $ref: "#/components/responses/Unauthorized" }
         "403": { $ref: "#/components/responses/ForbiddenOrUnverified" }
@@ -2180,56 +2201,6 @@ paths:
         "401": { $ref: "#/components/responses/Unauthorized" }
         "403": { $ref: "#/components/responses/ForbiddenOrUnverified" }
         "404": { $ref: "#/components/responses/NotFound" }
-  /api/v1/waitlist/me:
-    get:
-      tags: [Waitlist]
-      summary: The caller's waitlist entries
-      responses:
-        "200":
-          {
-            description: OK,
-            content:
-              {
-                application/json:
-                  {
-                    schema:
-                      {
-                        type: object,
-                        properties:
-                          {
-                            data:
-                              {
-                                type: array,
-                                items:
-                                  {
-                                    $ref: "#/components/schemas/WaitlistEntry",
-                                  },
-                              },
-                          },
-                      },
-                  },
-              },
-          }
-        "401": { $ref: "#/components/responses/Unauthorized" }
-        "403": { $ref: "#/components/responses/ForbiddenOrUnverified" }
-
-  # ---- Better Auth (summary) -------------------------------------------------
-  /api/auth/sign-up/email:
-    post:
-      tags: [Auth (Better Auth)]
-      summary: "Register a Client or Professional"
-      security: []
-      description: |
-        Strict body: any key other than the ones below (`role`, `status`,
-        `emailVerified`, ...) is rejected with 400. Sets the session cookie; the
-        response body omits the session token. Rate limit 5 / 10 min per client.
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: object
-              additionalProperties: false
   /api/v1/worlds/{slug}/waitlist/email:
     post:
       tags: [Waitlist]
@@ -2306,12 +2277,66 @@ paths:
         "401": { $ref: "#/components/responses/Unauthorized" }
         "403": { $ref: "#/components/responses/ForbiddenOrUnverified" }
         "429": { $ref: "#/components/responses/RateLimited" }
+  /api/v1/waitlist/me:
+    get:
+      tags: [Waitlist]
+      summary: The caller's waitlist entries
+      responses:
+        "200":
+          {
+            description: OK,
+            content:
+              {
+                application/json:
+                  {
+                    schema:
+                      {
+                        type: object,
+                        properties:
+                          {
+                            data:
+                              {
+                                type: array,
+                                items:
+                                  {
+                                    $ref: "#/components/schemas/WaitlistEntry",
+                                  },
+                              },
+                          },
+                      },
+                  },
+              },
+          }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/ForbiddenOrUnverified" }
+
+  # ---- Better Auth (summary) -------------------------------------------------
+  /api/auth/sign-up/email:
+    post:
+      tags: [Auth (Better Auth)]
+      summary: "Register a Client or Professional"
+      security: []
+      description: |
+        Strict body: any key other than the ones below (`role`, `status`,
+        `emailVerified`, ...) is rejected with 400. Sets the session cookie; the
+        response body omits the session token. Rate limit 5 / 10 min per client.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
               required: [name, email, password, accountType]
               properties:
                 name: { type: string, minLength: 1, maxLength: 100 }
                 email: { type: string, format: email, maxLength: 254 }
                 password: { type: string, minLength: 10, maxLength: 128 }
                 accountType: { type: string, enum: [CLIENT, PROFESSIONAL] }
+                glowId:
+                  type: string
+                  maxLength: 80
+                  description: "The chosen handle. Normalized to lowercase, and an initial @ prefix is accepted. Canonical form is 4–32 letters, digits, underscores, or hyphens, starts with a letter or digit, and excludes reserved handles. The web forms require it. Omitted legacy requests receive a generated GlowID."
                 callbackURL:
                   {
                     type: string,
@@ -2326,6 +2351,8 @@ paths:
             description: Email already registered (Better Auth status; distinct from other failures - see the enumeration note in authentication.md).,
           }
         "403": { description: Off-site callbackURL, or cross-origin request. }
+        "409":
+          { description: "The selected handle is taken (`GLOW_ID_TAKEN`)." }
         "413": { description: Body over 64 KB. }
         "429": { $ref: "#/components/responses/RateLimited" }
   /api/auth/sign-in/email:
@@ -2334,10 +2361,6 @@ paths:
       summary: "Sign in with email and password"
       security: []
       requestBody:
-                glowId:
-                  type: string
-                  maxLength: 80
-                  description: "The chosen handle. Normalized to lowercase, and an initial @ prefix is accepted. Canonical form is 4–32 letters, digits, underscores, or hyphens, starts with a letter or digit, and excludes reserved handles. The web forms require it. Omitted legacy requests receive a generated GlowID."
         required: true
         content:
           application/json:
@@ -2351,8 +2374,6 @@ paths:
         "200": { description: Signed in; cookie set; body has no token. }
         "401": { description: Invalid credentials (generic). }
         "403": { description: Account disabled. }
-        "409":
-          { description: "The selected handle is taken (`GLOW_ID_TAKEN`)." }
         "429": { $ref: "#/components/responses/RateLimited" }
   /api/auth/sign-in/social:
     post:
@@ -2500,7 +2521,12 @@ paths:
               },
           }
       responses:
-        "200": { description: Always the same body. }
+        "200":
+          { description: Uniform response regardless of account existence. }
+        "503":
+          {
+            description: PASSWORD_RECOVERY_UNAVAILABLE when email delivery is not configured.,
+          }
         "429": { $ref: "#/components/responses/RateLimited" }
   /api/auth/reset-password:
     post:
@@ -3238,6 +3264,7 @@ components:
           name,
           email,
           emailVerified,
+          emailVerificationRequired,
           role,
           status,
           createdAt,
@@ -3249,6 +3276,7 @@ components:
         name: { type: string }
         email: { type: string, format: email }
         emailVerified: { type: boolean }
+        emailVerificationRequired: { type: boolean }
         role: { type: string, enum: [CLIENT, PROFESSIONAL, ADMIN] }
         status: { type: string, enum: [active] }
         createdAt: { type: string, format: date-time }

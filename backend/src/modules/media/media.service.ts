@@ -1,5 +1,7 @@
 import "server-only";
 
+import { verificationAllows } from "@/modules/auth/email-verification-policy";
+
 import { isPublicPortfolioMedia } from "./portfolio-media.service";
 
 import { createHash } from "node:crypto";
@@ -349,7 +351,7 @@ export function createMediaService({
       if (bookingId) {
         if (
           !user ||
-          !user.emailVerified ||
+          !verificationAllows(user) ||
           !["CLIENT", "PROFESSIONAL"].includes(user.role) ||
           row.status !== "verified" ||
           !(await bookingParticipantCanReadMedia(tx, bookingId, id, user))

@@ -67,6 +67,16 @@ media, booking and provider settings. Set both `GOOGLE_CLIENT_ID` and
 `GOOGLE_CLIENT_SECRET` if enabling Google. Set `RESEND_API_KEY` and `EMAIL_FROM`
 after verifying a sending domain. Email verification and password recovery require that configuration.
 
+Set `EMAIL_VERIFICATION_REQUIRED=false` in **Render → backend service →
+Environment** to temporarily allow Clients and Professionals to use StyleUp
+before Resend is ready. Deploy the backend configuration for it to take effect.
+After verifying the email provider, set `EMAIL_VERIFICATION_REQUIRED=true` or
+remove it and redeploy the backend. Existing unverified accounts will need to
+verify before using protected features. Vercel's frontend needs no additional
+variable. It reads the policy through the signed API proxy. Deploy the updated
+backend before deploying the frontend. Password recovery still needs Resend,
+and administrator access and social account linking still require verification.
+
 ## Runtime limits and release checks
 
 - The build installs dependencies and compiles the app. Database pools open on

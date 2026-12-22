@@ -12,7 +12,10 @@ import type { GoogleOptions } from "better-auth/social-providers";
 
 import { getAuthEnv, getRuntimeEnv } from "@/config/env/server";
 import { getDb } from "@/infrastructure/db/client";
-import { getEmailTransport } from "@/infrastructure/email";
+import {
+  emailDeliveryAvailable,
+  getEmailTransport,
+} from "@/infrastructure/email";
 import { AUTH_IP_HEADER } from "@/server/http/frontend-proxy";
 import { getLogger } from "@/infrastructure/logging/logger";
 import { recordAuditBestEffort } from "@/modules/audit/audit.service";
@@ -21,6 +24,7 @@ import {
   provisionRegisteredIdentity,
 } from "@/modules/users/users.service";
 
+import { emailVerificationRequired } from "./email-verification-policy";
 import { isAccountActive } from "./account-status";
 import { createAuthAdapter, getAuthTransaction } from "./auth-adapter";
 import { InternalError } from "@/shared/errors";
@@ -82,6 +86,8 @@ export function createAuthOptions({
   services,
   google,
   rateLimitScale = 1,
+  verificationRequired = true,
+  recoveryAvailable = () => true,
   tokenTtlSeconds = TOKEN_TTL_SECONDS,
 }: {
   /** The frontend's public origin: the browser's address, not this server's port. */
@@ -93,6 +99,8 @@ export function createAuthOptions({
   /** Enabled only when both credentials exist. */
   google?: GoogleConfig;
   rateLimitScale?: number;
+  verificationRequired?: boolean;
+  recoveryAvailable?: () => boolean;
   tokenTtlSeconds?: number;
 }) {
   const origin = new URL(baseURL).origin;
@@ -153,7 +161,7 @@ export function createAuthOptions({
       },
     },
     emailVerification: {
-      sendOnSignUp: true,
+      sendOnSignUp: verificationRequired,
       sendOnSignIn: false,
       autoSignInAfterVerification: true,
       expiresIn: tokenTtlSeconds,
@@ -232,7 +240,7 @@ export function createAuthOptions({
       },
     },
     hooks: {
-      before: createBeforeHook(),
+      before: createBeforeHook(recoveryAvailable),
       after: createAfterHook(services),
     },
     databaseHooks: createDatabaseHooks(services),
@@ -297,6 +305,8 @@ function createAuth() {
       services: createAuthServices(),
       google,
       rateLimitScale: env.AUTH_RATE_LIMIT_SCALE,
+      verificationRequired: emailVerificationRequired(),
+      recoveryAvailable: emailDeliveryAvailable,
     }),
   );
 }

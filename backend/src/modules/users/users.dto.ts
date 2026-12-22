@@ -5,6 +5,7 @@ export interface UserMeDto {
   name: string;
   email: string;
   emailVerified: boolean;
+  emailVerificationRequired: boolean;
   role: Role;
   status: "active";
   createdAt: string;

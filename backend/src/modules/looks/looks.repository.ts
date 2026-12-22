@@ -1,5 +1,7 @@
 import "server-only";
 
+import { publicRoleVerificationFilter } from "@/modules/auth/email-verification-policy";
+
 import { and, asc, desc, eq, exists, gt, inArray, or, sql } from "drizzle-orm";
 
 import {
@@ -18,7 +20,7 @@ import {
 import type { DbExecutor } from "@/infrastructure/db/types";
 import { publicPortfolioMediaFilter } from "@/modules/media/portfolio-media.service";
 
-const columns = {
+const columns = () => ({
   id: looks.id,
   publicId: looks.publicId,
   professionalId: looks.professionalId,
@@ -41,7 +43,7 @@ const columns = {
   displayName: professionalProfiles.displayName,
   slug: professionalProfiles.slug,
   glowId: glowIds.glowId,
-  profileBookable: sql<boolean>`(${users.emailVerified}
+  profileBookable: sql<boolean>`(${publicRoleVerificationFilter(users.emailVerified)}
     AND ${users.status} = 'active' AND ${users.role} = 'PROFESSIONAL' AND ${professionalProfiles.isPublic}
     AND EXISTS (
       SELECT 1 FROM ${professionalLocations}
@@ -49,11 +51,11 @@ const columns = {
         AND (${workingHours.locationId} IS NULL OR ${workingHours.locationId} = ${professionalLocations.id})
       WHERE ${professionalLocations.professionalId} = ${looks.professionalId} AND ${professionalLocations.isActive}
     ))`,
-};
+});
 
 function selectLooks(db: DbExecutor) {
   return db
-    .select(columns)
+    .select(columns())
     .from(looks)
     .innerJoin(beautyWorlds, eq(looks.worldId, beautyWorlds.id))
     .innerJoin(

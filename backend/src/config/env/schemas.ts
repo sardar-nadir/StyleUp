@@ -98,6 +98,13 @@ export const authEnvSchema = appEnvSchema
   });
 
 /** Transactional email. Both or neither; neither means no email transport is configured. */
+export const emailVerificationEnvSchema = z.object({
+  EMAIL_VERIFICATION_REQUIRED: z
+    .enum(["true", "false"])
+    .default("true")
+    .transform((value) => value === "true"),
+});
+
 export const emailEnvSchema = z
   .object({
     RESEND_API_KEY: optional(z.string().min(10)),

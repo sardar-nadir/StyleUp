@@ -8,6 +8,7 @@ import {
   authEnvSchema,
   databaseEnvSchema,
   emailEnvSchema,
+  emailVerificationEnvSchema,
   mediaEnvSchema,
   parseEnv,
   proxyEnvSchema,
@@ -28,6 +29,7 @@ export const getRuntimeEnv = lazyEnv(runtimeEnvSchema);
 export const getAppEnv = lazyEnv(appEnvSchema);
 export const getAuthEnv = lazyEnv(authEnvSchema);
 export const getProxyEnv = lazyEnv(proxyEnvSchema);
+export const getEmailVerificationEnv = lazyEnv(emailVerificationEnvSchema);
 export const getEmailEnv = lazyEnv(emailEnvSchema);
 export const getDatabaseEnv = lazyEnv(databaseEnvSchema);
 export const getStorageEnv = lazyEnv(storageEnvSchema);

@@ -70,13 +70,52 @@ const MAX_AUTH_BODY_BYTES = 64 * 1024;
 
 class BodyTooLarge extends Error {}
 
+const TRIM_EMAIL_PATHS = new Set([
+  "/api/auth/sign-up/email",
+  "/api/auth/sign-in/email",
+  "/api/auth/request-password-reset",
+  "/api/auth/send-verification-email",
+]);
+
+// Better Auth validates the body before the endpoint hook runs.
+function trimEmailBody(body: Buffer<ArrayBuffer>, headers: Headers): BodyInit {
+  const type = headers.get("content-type")?.split(";")[0];
+  if (type === "application/x-www-form-urlencoded") {
+    const fields = new URLSearchParams(body.toString());
+    const emails = fields.getAll("email");
+    if (emails.length === 1 && emails[0] !== emails[0]!.trim()) {
+      fields.set("email", emails[0]!.trim());
+      return fields.toString();
+    }
+  }
+  if (type === "application/json") {
+    try {
+      const fields = JSON.parse(body.toString());
+      if (
+        typeof fields?.email === "string" &&
+        fields.email !== fields.email.trim()
+      ) {
+        fields.email = fields.email.trim();
+        return JSON.stringify(fields);
+      }
+    } catch {
+      // Let Better Auth report a malformed request.
+    }
+  }
+  return body;
+}
+
 /**
  * Copies the incoming request with the extra headers. `new Request(request, ...)`
  * is not used on purpose: under the Next.js server runtime the incoming object
  * comes from a different Request implementation, and constructing from it throws
  * ("Cannot read private member #state"). Building from its parts is portable.
  */
-async function rebuild(request: Request, headers: Headers): Promise<Request> {
+async function rebuild(
+  request: Request,
+  headers: Headers,
+  pathname: string,
+): Promise<Request> {
   if (request.method === "GET" || request.method === "HEAD") {
     return new Request(request.url, { method: request.method, headers });
   }
@@ -91,10 +130,16 @@ async function rebuild(request: Request, headers: Headers): Promise<Request> {
       chunks.push(chunk);
     }
   }
+  const raw = bytes > 0 ? Buffer.concat(chunks, bytes) : undefined;
+  const body =
+    raw && request.method === "POST" && TRIM_EMAIL_PATHS.has(pathname)
+      ? trimEmailBody(raw, headers)
+      : raw;
+  if (body !== raw) headers.delete("content-length");
   return new Request(request.url, {
     method: request.method,
     headers,
-    body: bytes > 0 ? Buffer.concat(chunks, bytes) : undefined,
+    body,
   });
 }
 
@@ -115,7 +160,7 @@ export async function handleAuthRequest(
     headers.set(AUTH_IP_HEADER, getFrontendClientIp(request));
     headers.delete(PROXY_HEADER);
     response = await withoutSessionToken(
-      await getHandler()[method](await rebuild(request, headers)),
+      await getHandler()[method](await rebuild(request, headers, pathname)),
       pathname,
     );
   } catch (err) {

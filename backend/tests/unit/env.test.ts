@@ -5,6 +5,7 @@ import {
   authEnvSchema,
   databaseEnvSchema,
   emailEnvSchema,
+  emailVerificationEnvSchema,
   migrationEnvSchema,
   parseEnv,
   proxyEnvSchema,
@@ -51,6 +52,17 @@ describe("environment validation", () => {
         DATABASE_URL_UNPOOLED: "",
       }),
     ).toEqual({});
+  });
+
+  it("defaults to requiring email verification and parses only literal true or false", () => {
+    const read = (value?: string) =>
+      emailVerificationEnvSchema.parse({ EMAIL_VERIFICATION_REQUIRED: value })
+        .EMAIL_VERIFICATION_REQUIRED;
+    expect(read()).toBe(true);
+    expect(read("true")).toBe(true);
+    expect(read("false")).toBe(false);
+    for (const value of ["", "FALSE", " false", "0", "off"])
+      expect(() => read(value)).toThrow();
   });
 
   describe("optional providers", () => {

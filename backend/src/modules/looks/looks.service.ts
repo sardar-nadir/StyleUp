@@ -1,5 +1,7 @@
 import "server-only";
 
+import { verificationAllows } from "@/modules/auth/email-verification-policy";
+
 import { nextAvailableByService } from "@/modules/availability/booking-availability.service";
 import { bookingEntryUrl } from "@/server/urls";
 
@@ -378,7 +380,11 @@ export async function listMyLooks(user: AuthUser, query: LookPageQuery) {
 
 export async function getLook(user: AuthUser | null, identifier: string) {
   return getDb().transaction(async (tx) => {
-    if (user?.emailVerified && hasPermission(user.role, "looks.manage")) {
+    if (
+      user &&
+      verificationAllows(user) &&
+      hasPermission(user.role, "looks.manage")
+    ) {
       const owned = await findLook(tx, identifier, { ownerId: user.id });
       if (owned) return toOwnerDto(tx, owned);
     }

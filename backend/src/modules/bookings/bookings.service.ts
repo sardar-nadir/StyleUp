@@ -1,5 +1,7 @@
 import "server-only";
 
+import { verificationAllows } from "@/modules/auth/email-verification-policy";
+
 import { createHash } from "node:crypto";
 import { z } from "zod";
 import { getBookingEnv } from "@/config/env/server";
@@ -329,7 +331,10 @@ export async function createBooking(
             person.id === user.id &&
             person.status === "active" &&
             person.role === "CLIENT" &&
-            person.verified,
+            verificationAllows({
+              role: person.role,
+              emailVerified: person.verified,
+            }),
         )
       ) {
         throw new ForbiddenError();

@@ -13,6 +13,7 @@ if (url) {
   ]) {
     process.env[name] = url;
   }
+  process.env.EMAIL_VERIFICATION_REQUIRED = "true";
   process.env.BETTER_AUTH_URL = "http://localhost:3000";
   process.env.STYLEUP_PROXY_SECRET = "6a".repeat(32);
   process.env.BETTER_AUTH_SECRET = "test-only-secret-".padEnd(48, "x");

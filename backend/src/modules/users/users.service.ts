@@ -1,5 +1,7 @@
 import "server-only";
 
+import { emailVerificationRequiredFor } from "@/modules/auth/email-verification-policy";
+
 import { getDb } from "@/infrastructure/db/client";
 import type { DbExecutor } from "@/infrastructure/db/types";
 import { getLogger } from "@/infrastructure/logging/logger";
@@ -136,6 +138,7 @@ export async function getMe(user: AuthUser): Promise<UserMeDto> {
     name: account.name,
     email: account.email,
     emailVerified: account.emailVerified,
+    emailVerificationRequired: emailVerificationRequiredFor(account.role),
     role: account.role,
     status: "active",
     createdAt: account.createdAt.toISOString(),

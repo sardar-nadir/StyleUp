@@ -19,6 +19,7 @@ import * as history from "@/app/api/v1/clients/me/history/route";
 import * as clientProfile from "@/app/api/v1/clients/me/route";
 import * as glow from "@/app/api/v1/glow-id/[identifier]/route";
 import * as mediaRoute from "@/app/api/v1/media/[mediaId]/route";
+import * as env from "@/config/env/server";
 import { mediaEnvSchema } from "@/config/env/schemas";
 import * as database from "@/infrastructure/db/client";
 import * as schema from "@/infrastructure/db/schema";
@@ -348,6 +349,28 @@ describe.skipIf(!dbEnabled)(
       );
       expect((await action(f.pro.cookie, data.id, "confirm")).status).toBe(401);
       expect((await slotList(f)).status).toBe(404);
+    });
+
+    it("allows unverified professionals to offer slots and clients to book only while verification is paused", async () => {
+      const f = await setup();
+      await getPool().query(
+        "UPDATE users SET email_verified=false WHERE id IN ($1,$2)",
+        [f.client.id, f.pro.id],
+      );
+      const setting = vi
+        .spyOn(env, "getEmailVerificationEnv")
+        .mockReturnValue({ EMAIL_VERIFICATION_REQUIRED: false });
+      try {
+        expect((await json(await slotList(f))).data[0].startsAt).toBe(
+          f.startsAt,
+        );
+        expect((await create(f)).status).toBe(201);
+        setting.mockReturnValue({ EMAIL_VERIFICATION_REQUIRED: true });
+        expect((await slotList(f)).status).toBe(404);
+        expect((await create(f)).status).toBe(403);
+      } finally {
+        setting.mockRestore();
+      }
     });
 
     it("expires stale holds without waiting for a job and never confirms an expired booking", async () => {

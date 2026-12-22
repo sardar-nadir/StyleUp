@@ -1,5 +1,7 @@
 import "server-only";
 
+import { publicRoleVerificationFilter } from "@/modules/auth/email-verification-policy";
+
 import { and, eq, inArray, sql, type SQL } from "drizzle-orm";
 
 import { beautyWorlds, professionalWorlds } from "@/infrastructure/db/schema";
@@ -162,7 +164,7 @@ export async function listDiscoveryCandidates(
     : sql`true`;
   const matchingOffers = sql`FROM services s JOIN beauty_worlds w ON w.id = s.world_id
     WHERE s.professional_id = p.id AND ${serviceScope(query)} AND ${relevantOffer}`;
-  const ready = sql`(u.email_verified AND EXISTS (SELECT 1 ${matchingOffers})
+  const ready = sql`(${publicRoleVerificationFilter(sql`u.email_verified`)} AND EXISTS (SELECT 1 ${matchingOffers})
     AND EXISTS (SELECT 1 FROM ${availabilityAt} AND ${hasWorkingHoursAtLocation(sql`l.professional_id`, sql`l.id`)}))`;
   const distance = query.nearby ? sql`place.distance` : sql`NULL::float8`;
   const rank = pattern ? sql`hits.relevance` : sql`0`;

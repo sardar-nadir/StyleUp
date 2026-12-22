@@ -1,3 +1,5 @@
+import { emailVerificationRequired } from "@/modules/auth/email-verification-policy";
+
 import type {
   BookingReadinessDto,
   OnboardingStep,
@@ -31,7 +33,9 @@ export function computeBookingReadiness(
 ): BookingReadinessDto {
   const requirements: BookingReadinessDto["requirements"] = [
     { key: "account_active", done: facts.accountActive },
-    { key: "email_verified", done: facts.emailVerified },
+    ...(emailVerificationRequired()
+      ? [{ key: "email_verified" as const, done: facts.emailVerified }]
+      : []),
     { key: "profile_published", done: facts.isPublished },
     { key: "booking_world", done: facts.bookableWorlds > 0 },
     { key: "active_location", done: facts.bookableLocations > 0 },
@@ -56,11 +60,15 @@ export function computeOnboarding(
         (facts.bio?.trim().length ?? 0) > 0,
       requiredForPublish: true,
     },
-    {
-      key: "email_verified",
-      done: facts.emailVerified,
-      requiredForPublish: true,
-    },
+    ...(emailVerificationRequired()
+      ? [
+          {
+            key: "email_verified" as const,
+            done: facts.emailVerified,
+            requiredForPublish: true,
+          },
+        ]
+      : []),
     { key: "world_joined", done: facts.worlds > 0, requiredForPublish: false },
     {
       key: "service_added",

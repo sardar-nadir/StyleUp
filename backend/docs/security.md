@@ -7,6 +7,13 @@ PostgreSQL. The R2 lifecycle was previously verified on the configured US
 endpoint from localhost. Production proxy forwarding, Google OAuth and Resend
 delivery require deployment-specific verification.
 
+`EMAIL_VERIFICATION_REQUIRED` defaults to `true`. Setting it to `false` gives
+Clients and Professionals access to verification-gated features before they
+prove email ownership. The stored verification status, administrator checks,
+social account linking, ownership checks and signed proxy continue to apply.
+Restore the default once the email provider works. See the
+[deployment guide](render-deployment.md#environment-variables).
+
 Phase 03 service, working hours and exception mutations require a verified
 Professional, enforce record ownership, and audit writes in the same
 transaction. Public service responses are limited to active services in

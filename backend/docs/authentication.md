@@ -13,6 +13,27 @@ Status words used here:
 - **Pending configuration**: code exists, needs credentials or infrastructure.
 - **Future phase** / **Known limitation**: as stated.
 
+## Configurable email verification
+
+`EMAIL_VERIFICATION_REQUIRED` accepts `true` or `false` and defaults to `true`
+when absent. In required mode, email/password sign-up and sign-in keep the
+existing provisional session so users can verify their address. The application
+still requires verification for protected actions. In optional mode, Clients and
+Professionals can finish onboarding and use their role's features, and signup
+skips the automatic email. The stored verification status changes only after
+valid verification. Existing unverified accounts are subject to verification
+checks again when required mode is restored. Administrator permissions and
+social account linking still require a verified email.
+
+`GET /api/v1/auth-policy` reports the deployment policy and whether password
+recovery mail is available. `GET /api/v1/users/me` returns both the stored
+`emailVerified` and the role-specific `emailVerificationRequired`.
+With email delivery unavailable, reset requests return
+`503 PASSWORD_RECOVERY_UNAVAILABLE` regardless of account existence. With
+email available, the reset response remains uniform for known and unknown
+addresses. Registration trims email, accepts conventional syntax up to 254
+characters, and keeps the existing lowercase uniqueness check.
+
 ## Overview
 
 | Concern         | Mechanism                                                                                                            |
@@ -64,6 +85,13 @@ Status words used here:
   5 per 10 minutes per client IP. Resend-verification and password-reset requests do
   **not** reveal existence (identical responses; tested).
 
+Email signup with a selected GlowID claims the lowercase handle in the same
+transaction as the credential and the role profile. The existing global unique
+and lowercase format constraints enforce exclusivity. The web flow requires a
+handle. Older callers that omit the field and social account setup keep the
+generated fallback. The separate availability endpoint reads current ownership
+and returns suggestions without inserting rows.
+
 ### What an unverified user may do
 
 Sign in, `GET` their own state (`/users/me`, `/clients/me`, `/professionals/me`,
@@ -85,13 +113,6 @@ The reset link in the email points directly at the **frontend**:
 `${BETTER_AUTH_URL}/reset-password?token=…`. Any client-supplied redirect for resets
 is ignored. The page must `POST` the token and new password to
 `/api/auth/reset-password`.
-Email signup with a selected GlowID claims the lowercase handle in the same
-transaction as the credential and the role profile. The existing global unique
-and lowercase format constraints enforce exclusivity. The web flow requires a
-handle. Older callers that omit the field and social account setup keep the
-generated fallback. The separate availability endpoint reads current ownership
-and returns suggestions without inserting rows.
-
 
 Redirect targets (`callbackURL`, `redirectTo`, `errorCallbackURL`) are validated by
 Better Auth against `trustedOrigins` (the frontend origin only). An off-site target

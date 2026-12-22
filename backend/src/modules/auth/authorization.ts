@@ -6,6 +6,7 @@ import {
   NotFoundError,
 } from "@/shared/errors";
 
+import { verificationAllows } from "./email-verification-policy";
 import { hasPermission, type Permission } from "./permissions";
 import type { Role } from "./roles";
 
@@ -29,7 +30,7 @@ export function assertPermission(user: AuthUser, permission: Permission): void {
 
 /** Sensitive and transactional features need a confirmed email address. */
 export function assertVerified(user: AuthUser): void {
-  if (!user.emailVerified) throw new EmailNotVerifiedError();
+  if (!verificationAllows(user)) throw new EmailNotVerifiedError();
 }
 
 /**

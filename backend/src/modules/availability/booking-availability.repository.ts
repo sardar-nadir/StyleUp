@@ -1,5 +1,7 @@
 import "server-only";
 
+import { publicRoleVerificationFilter } from "@/modules/auth/email-verification-policy";
+
 import {
   and,
   asc,
@@ -115,7 +117,7 @@ export function listBookableTargets(
         eq(professionalProfiles.isPublic, true),
         eq(users.status, "active"),
         eq(users.role, "PROFESSIONAL"),
-        eq(users.emailVerified, true),
+        publicRoleVerificationFilter(users.emailVerified),
         options.requireWeeklyHours
           ? hasWorkingHoursAtLocation(
               services.professionalId,

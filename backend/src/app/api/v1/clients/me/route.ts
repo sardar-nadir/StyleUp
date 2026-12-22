@@ -1,3 +1,5 @@
+import { verificationAllows } from "@/modules/auth/email-verification-policy";
+
 import { requirePermission } from "@/modules/auth/session";
 import {
   getMyClientProfile,
@@ -18,7 +20,7 @@ export const GET = createRouteHandler(async ({ request }) => {
   );
   await enforceRateLimit(accountReadLimiter, user.id);
   await requireIdentity(user);
-  return ok(await getMyClientProfile(user.id, user.emailVerified));
+  return ok(await getMyClientProfile(user.id, verificationAllows(user)));
 });
 
 export const PATCH = createRouteHandler(async ({ request }) => {

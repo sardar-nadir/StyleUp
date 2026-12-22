@@ -63,6 +63,10 @@ error envelope under `/api/auth` as well.
 The [endpoint inventory](handover.md#endpoint-inventory) groups the API by
 screen or workflow. Real email verification and password recovery require
 configured Resend delivery. Use the test mailbox in isolated integration tests.
+Read `GET /api/v1/auth-policy` before showing a password recovery form. If
+`passwordRecoveryAvailable` is false, explain that recovery is temporarily
+unavailable. A reset request can also return `503 PASSWORD_RECOVERY_UNAVAILABLE`
+if configuration changes after the form loads.
 
 All examples use same-origin `fetch`. `post` is `(path, body) => fetch(path, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) })`.
 
@@ -74,24 +78,20 @@ const res = await post("/api/auth/sign-up/email", {
   email,
   password,
   accountType: "CLIENT", // or "PROFESSIONAL" (the only two choices)
+  glowId: "studio_arc",
 });
 ```
 
-- 200: the cookie is set; the user is signed in but **unverified**. Show "check your
-  glowId: "studio_arc",
-  email". Do not send `role`; it is rejected.
+- 200: the cookie is set and the new address is unverified. Read
+  `GET /api/v1/users/me`. If verification is required for the account, go to
+  `/verify-email`. Otherwise continue to `/onboarding`. Send `accountType` to
+  select the public role.
 - 4xx: field problems are named in `message`; a weak password gets `WEAK_PASSWORD`
   with the reason; a duplicate email is a 4xx (see the enumeration note in
   authentication.md).
 - Offer a clear choice between the two account types; there is no way to change it
   afterwards.
 
-### Sign in / sign out
-
-```ts
-await post("/api/auth/sign-in/email", { email, password }); // 200 sets the cookie
-await post("/api/auth/sign-out", {}); // clears it
-```
 ### Check a GlowID
 
 Call `GET /api/v1/glow-id/availability?handle=studio_arc` after a short typing
@@ -102,6 +102,12 @@ minute per client, and the response is advisory. Registration returns
 invalid requested handle returns `400 INVALID_GLOW_ID`. A signup request that
 omits `glowId` still receives a generated ID for legacy clients.
 
+### Sign in / sign out
+
+```ts
+await post("/api/auth/sign-in/email", { email, password }); // 200 sets the cookie
+await post("/api/auth/sign-out", {}); // clears it
+```
 
 A disabled account gets 403. Failures are generic ("email or password is
 incorrect"); do not distinguish. After many failures expect 429.
@@ -114,14 +120,14 @@ if (res.status === 401) → signed out
 const { data } = await res.json();
 ```
 
-`data` = `{ name, email, emailVerified, role, status, createdAt, glowId, shareUrl, onboarding: { accountTypeRequired } }`.
+`data` = `{ name, email, emailVerified, emailVerificationRequired, role, status, createdAt, glowId, shareUrl, onboarding: { accountTypeRequired } }`.
 
 Route on it, in this order:
 
 1. 401 → sign-in.
 2. `onboarding.accountTypeRequired` → account type picker (social sign-ins only) →
    `POST /api/v1/users/me/onboarding { accountType }`.
-3. `!emailVerified` → verification banner on every page; writes will 403 until done.
+3. `emailVerificationRequired && !emailVerified` → `/verify-email`. Verification-gated writes return 403 until the account verifies.
 4. `role`: `CLIENT` → client area, `PROFESSIONAL` → professional area, `ADMIN` →
    use the verified administrator API contracts below for authorized tooling.
 
@@ -327,6 +333,14 @@ Waitlist (Client or Professional, verified email, identity complete):
 
 Admins get 403 on all three.
 
+Landing-page visitors can join with `POST /api/v1/worlds/{slug}/waitlist/email`
+and a JSON body `{ email }`. This is a first-party public write with its own
+rate limit. Both new and duplicate entries return `{ data: { joined: true } }`.
+Read World capabilities before showing the form. Verified administrators can
+read email entries with `GET /api/v1/admin/waitlist`, using the standard
+`limit` and `cursor` query parameters. Each entry contains the email, World,
+and signup time.
+
 ## Image uploads (Phase 04A)
 
 1. Send `POST /api/v1/media/uploads` with `{ contentType, sizeBytes, purpose,
@@ -344,14 +358,6 @@ visibility? }`. Use `portfolio` as a verified Professional or
    file arrives can be retried. The completion window ends 14 minutes after
    the signed PUT expires.
 4. `GET /api/v1/media/{mediaId}` returns `{ asset, download }`. Verified
-Landing-page visitors can join with `POST /api/v1/worlds/{slug}/waitlist/email`
-and a JSON body `{ email }`. This is a first-party public write with its own
-rate limit. Both new and duplicate entries return `{ data: { joined: true } }`.
-Read World capabilities before showing the form. Verified administrators can
-read email entries with `GET /api/v1/admin/waitlist`, using the standard
-`limit` and `cursor` query parameters. Each entry contains the email, World,
-and signup time.
-
    visible assets receive a 60-second signed GET. The owner can also read
    pending, rejected and deleted metadata with `download: null`. Guests get
    a 404 for private, unverifiable or unpublished assets.

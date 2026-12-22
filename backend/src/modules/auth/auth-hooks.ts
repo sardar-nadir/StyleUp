@@ -21,8 +21,22 @@ import { isPublicRole, isRole, type Role } from "./roles";
  * even attempt mass assignment. Only `accountType` selects CLIENT or PROFESSIONAL.
  */
 export const signUpBodySchema = z.strictObject({
-  name: singleLine(100),
-  email: z.email().max(254),
+  name: singleLine(100).refine((name) => !/\p{Cc}/u.test(name)),
+  email: z
+    .string()
+    .trim()
+    .max(254)
+    .pipe(z.email())
+    .refine((email) => {
+      const [local, domain] = email.split("@");
+      return (
+        domain !== undefined &&
+        local!.length <= 64 &&
+        domain
+          .split(".")
+          .every((label) => label.length <= 63 && !label.endsWith("-"))
+      );
+    }),
   password: z.string().max(PASSWORD_MAX_LENGTH * 2),
   accountType: publicRoleSchema,
   glowId: requestedGlowIdSchema.optional(),
@@ -50,8 +64,14 @@ function requestIdOf(request?: Request | null): string | undefined {
 }
 
 /** Runs before the matching Better Auth endpoint: validation and forced options. */
-export function createBeforeHook() {
+export function createBeforeHook(recoveryAvailable = () => true) {
   return createAuthMiddleware(async (ctx) => {
+    if (ctx.path === "/request-password-reset" && !recoveryAvailable()) {
+      throw new APIError("SERVICE_UNAVAILABLE", {
+        code: "PASSWORD_RECOVERY_UNAVAILABLE",
+        message: "Password recovery is temporarily unavailable.",
+      });
+    }
     if (ctx.path === "/sign-up/email") {
       const parsed = signUpBodySchema.safeParse(ctx.body);
       if (!parsed.success) {
@@ -59,6 +79,8 @@ export function createBeforeHook() {
         const fields = [
           ...new Set(parsed.error.issues.flatMap((i) => i.path.map(String))),
         ];
+        if (fields.includes("email"))
+          badRequest("INVALID_EMAIL", "Enter a valid email address.");
         if (fields.includes("glowId"))
           badRequest("INVALID_GLOW_ID", "Choose a valid, unreserved GlowID.");
         badRequest(
@@ -67,7 +89,7 @@ export function createBeforeHook() {
         );
       }
       assertStrongPassword(parsed.data.password, parsed.data.email);
-      return;
+      return { context: { ...ctx, body: parsed.data } };
     }
 
     if (ctx.path === "/reset-password") {

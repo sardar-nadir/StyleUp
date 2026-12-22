@@ -9,6 +9,13 @@ import { EmailDeliveryError, type EmailTransport } from "./types";
 
 export type { EmailMessage, EmailTransport } from "./types";
 
+export function emailDeliveryAvailable() {
+  const { RESEND_API_KEY, EMAIL_FROM } = getEmailEnv();
+  return (
+    Boolean(RESEND_API_KEY && EMAIL_FROM) || getRuntimeEnv().NODE_ENV === "test"
+  );
+}
+
 let transport: EmailTransport | undefined;
 
 /**
