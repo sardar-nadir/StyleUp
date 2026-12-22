@@ -5,24 +5,25 @@ The [landing frame](https://www.figma.com/design/1458WP5ZBhhPIg1JK8EjTL/Untitled
 ## Design and implementation
 
 - Use the semantic and Beauty World tokens in `src/app/globals.css`. The approved light wordmark sits on the light header and the dark-surface wordmark sits in the footer. Bodoni Moda is the display face. DM Sans supports body copy and controls. Both fonts are served locally. The landing hero has its own fluid scale, while page, section, and card headings use the shared typography tokens.
-- Keep Hair, Nails, Makeup, Skin, Eyes and Body in that order. Use `data-world` to apply an accent. The opening sections use a shared gradient for primary pill-shaped actions.
-- The hero uses one featured World and six circular selectors. The feature rotates every five seconds when motion is allowed. It pauses for hover, focus, dialogs, or manual selection. The rotation control can pause or resume it.
-- The hero passes the chosen handle to the existing account-type picker and signup forms. The landing diagram and example profile reflect the draft while browsing. The Copper Swing card leads to the example booking preview.
-- Below One GlowID, follow the supplied order: GlowFeed, the gradient GlowID profile, the dark Booking timeline, FAQ, and footer. Number the Booking steps 1 to 5. A connector runs from the centre of each step number to the next and fills as the page scrolls; cards in each section share one height. The example Look actions open the sample booking and World waitlist flows. The professional action stays in the GlowID section.
-- Keep the screenshot’s section order on smaller screens. From 900 px, pair the headline and handle actions with the World showcase. Place the One GlowID copy next to the diagram. Inline navigation starts at 1024 px.
-- Public discovery and waitlists use the existing gateway paths. Read availability from the World capabilities returned by the API. Contact and legal destinations are pending approved links.
+- Keep Hair, Nails, Makeup, Skin, Eyes and Body in that order. Use `data-world` to apply a World's tokens. Each World has a deep tone (`--world-*`) for text on white and a vivid tone (`--world-*-vivid`) for fills, dots and colour fields, with `--world-on` as the text colour that passes WCAG AA on the vivid tone. The page canvas is pure white.
+- The landing page tells one story, and each section has its own visual so nothing repeats:
+  1. Hero: full-bleed under the floating header, over a slowly drifting blend of six equal World colour fields. The six-dot mark drawn large, each dot in its World colour with a white ring, floating; ink headline and an ink GlowID claim. The handle typed here flows into signup and the example GlowID profile.
+  2. Six Worlds: one full-bleed sticky colour field, under the floating header, that changes World as the page scrolls. Its action explores Hair or joins the chosen World's waitlist.
+  3. GlowFeed: a phone switching between Looks, GlowClips and Snips from every World. The GlowClip shows a Glow, then the professional with Book.
+  4. Create: a composer that picks a photo, a type, Worlds and a tag, then posts. Client and professional cards sit beside it.
+  5. Glow, GlowBack, Circle: two profiles Glow each other into a Circle, followed by example Circles (private, invite-only, professional, paid).
+  6. GlowID: the dark panel with an example profile holding Looks, visits and Circles.
+  7. Booking: a full-bleed Hair-blue section with a photo-led example request card and five frosted, numbered steps. A connector runs from the centre of each step number to the next and fills as the page scrolls; the step cards share one height.
+  8. FAQ: colour-coded question cards that tint to their World when open, then a gradient call to claim a GlowID as a client or professional, and the footer.
+- Section colour alternates vivid and soft: the six-colour hero, the vivid Six Worlds field, GlowFeed on a lilac tint, Create on Makeup coral, Circles and GlowID on a peach tint (GlowID keeps its dark profile panel), Booking on Hair blue, the FAQ on a mint tint, then a full-bleed closing call on the same six-colour blend as the hero (`.world-blend` in globals.css), so the page opens and closes on one signature. The footer is deep indigo (#241a5c), not black.
+- Large section headings take the deep shade of their section's colour (`--world-*-shade`): 3:1 or more on the vivid, 10:1 or more on the tint. Body text stays ink or white. Section headings keep their source casing, in title case with minor words lowercase.
+- Motion is one orchestrated moment per section and starts when the section is on screen. With reduced motion, every section shows its finished state and nothing cycles.
+- Label example people, handles, counts and prices as examples. Circles, GlowClips, Snips and shopping are previews of the product vision; only Hair is bookable in the MVP.
+- Inline navigation starts at 1024 px. Public discovery and waitlists use the existing gateway paths. Read availability from the World capabilities returned by the API. Contact and legal destinations are pending approved links.
 
 ## Interim photographs
 
-`LANDING_MEDIA` in `src/components/landing/content.ts` centralizes the image references. Update the affected key with the path to its local export.
-
-| Slot                      | Key             | Interim file                        |
-| ------------------------- | --------------- | ----------------------------------- |
-| Hair feature and selector | `worlds.hair`   | `public/styleup/hero-hair.webp`     |
-| Nails selector            | `worlds.nails`  | `public/styleup/tile-nails.webp`    |
-| Makeup selector           | `worlds.makeup` | `public/styleup/tile-makeup.webp`   |
-| Copper Swing              | `copperSwing`   | `public/styleup/hero-hair.webp`     |
-| One GlowID avatar         | `glowAvatar`    | `public/styleup/step-discover.webp` |
+The landing sections reference interim photographs in `public/styleup/` through `WORLD_STORIES` in `src/components/landing/content.ts` and `PHOTO` in `src/components/landing/landing-sections.tsx`. Replace them with approved exports per World; Body and Skin currently reuse near-identical crops.
 
 ## Authentication and GlowID
 

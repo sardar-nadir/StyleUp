@@ -1,0 +1,300 @@
+/* ---------- Shared ---------- */
+
+.slide {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 560ms var(--ease-out);
+}
+
+.slide[data-active] {
+  opacity: 1;
+}
+
+.slide img {
+  object-fit: cover;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    translate: 0 18px;
+  }
+}
+
+/* ---------- Six Worlds colour field ---------- */
+
+.worlds {
+  position: relative;
+  height: calc(100svh + 5 * 72svh);
+}
+
+.worldsStage {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+}
+
+.worldsPanel {
+  position: relative;
+  display: grid;
+  height: 100%;
+  grid-template-rows: auto auto minmax(0, 1fr) auto;
+  gap: 10px;
+  overflow: hidden;
+  /* Full-bleed: the floating header sits over the colour field. */
+  --clear-header: calc(
+    var(--header-inset, 12px) + var(--header-height, 64px) + 24px
+  );
+  padding: var(--clear-header) 20px 24px;
+  background: var(--world-vivid);
+  color: var(--world-on);
+  transition:
+    background-color 640ms var(--ease-out),
+    color 640ms var(--ease-out);
+}
+
+.worldsPanel h2 {
+  font-size: 15px;
+  font-weight: 650;
+  letter-spacing: 0;
+  opacity: 0.9;
+}
+
+.worldName {
+  color: var(--world-shade);
+  font: var(--display-weight) clamp(68px, 21vw, 168px) / 0.92 var(--display);
+  font-variation-settings: var(--display-axes);
+  letter-spacing: -0.03em;
+}
+
+.worldLine {
+  max-width: 26ch;
+  margin-top: clamp(20px, 3vw, 40px);
+  font-size: 17px;
+  font-weight: 550;
+  line-height: 1.35;
+}
+
+.collage {
+  position: relative;
+  min-height: 0;
+}
+
+.collageCover,
+.collageDetail {
+  position: absolute;
+  overflow: hidden;
+}
+
+.collageCover {
+  top: 4%;
+  left: 2%;
+  width: 62%;
+  height: 88%;
+  border-radius: 22px;
+  rotate: -3deg;
+}
+
+.collageDetail {
+  right: 3%;
+  bottom: 2%;
+  width: 40%;
+  aspect-ratio: 1;
+  border: 5px solid var(--world-vivid);
+  border-radius: 50%;
+  transition: border-color 640ms var(--ease-out);
+}
+
+.activity {
+  position: absolute;
+  z-index: 1;
+  display: inline-flex;
+  max-width: 62%;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 12px 8px 9px;
+  border-radius: 999px;
+  background: var(--color-white);
+  box-shadow: 0 10px 24px -12px #0b0b1273;
+  color: var(--color-ink);
+  font-size: 13px;
+  font-weight: 650;
+  line-height: 1.2;
+}
+
+.activity > span {
+  width: 10px;
+  height: 10px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--world-vivid);
+}
+
+.activity[data-slot="0"] {
+  top: 10%;
+  right: 2%;
+}
+
+.activity[data-slot="1"] {
+  bottom: 40%;
+  left: 0;
+}
+
+.worldsNav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.worldDots {
+  display: flex;
+  gap: 2px;
+}
+
+.worldDots button {
+  display: grid;
+  width: 22px;
+  height: 32px;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+}
+
+.worldDots button::before {
+  width: 9px;
+  height: 9px;
+  border-radius: 999px;
+  background: currentColor;
+  content: "";
+  opacity: 0.4;
+  transition:
+    width var(--motion-base) var(--ease-out),
+    opacity var(--motion-base) var(--ease-out);
+}
+
+.worldDots button[aria-current] {
+  width: 34px;
+}
+
+.worldDots button[aria-current]::before {
+  width: 26px;
+  opacity: 1;
+}
+
+.worldDots button:focus-visible,
+.worldAction:focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: 2px;
+}
+
+.worldAction {
+  min-height: 46px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--world-on);
+  color: var(--world-vivid);
+  font-size: 14px;
+  font-weight: 700;
+  white-space: nowrap;
+  transition:
+    background-color 640ms var(--ease-out),
+    color 640ms var(--ease-out),
+    scale var(--motion-fast) var(--ease-out);
+}
+
+.worldAction:active {
+  scale: 0.97;
+}
+
+.example {
+  position: absolute;
+  top: calc(var(--clear-header) + 3px);
+  right: 20px;
+  font-size: 12px;
+  font-weight: 650;
+  opacity: 0.9;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .worldsCopy > * {
+    animation: rise 560ms var(--ease-out) backwards;
+  }
+
+  .worldLine {
+    animation-delay: 80ms;
+  }
+
+  .activity {
+    animation: pop 520ms 260ms var(--ease-out) backwards;
+  }
+
+  .activity[data-slot="1"] {
+    animation-delay: 460ms;
+  }
+}
+
+@keyframes pop {
+  from {
+    opacity: 0;
+    scale: 0.85;
+    translate: 0 10px;
+  }
+}
+
+@media (min-width: 900px) {
+  .worldsPanel {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    column-gap: clamp(32px, 5vw, 80px);
+    padding: calc(var(--clear-header) + 8px) max(40px, (100vw - 1240px) / 2)
+      clamp(32px, 5vw, 64px);
+  }
+
+  .worldsPanel h2 {
+    grid-column: 1;
+    font-size: 17px;
+  }
+
+  .worldsCopy {
+    grid-column: 1;
+    grid-row: 2;
+    align-self: center;
+  }
+
+  .worldName {
+    font-size: clamp(96px, 11vw, 176px);
+  }
+
+  .worldLine {
+    font-size: 21px;
+  }
+
+  .collage {
+    grid-column: 2;
+    grid-row: 1 / span 3;
+  }
+
+  .worldsNav {
+    grid-column: 1;
+    grid-row: 3;
+    justify-content: flex-start;
+    gap: 28px;
+  }
+
+  .worldAction {
+    min-height: 52px;
+    padding-inline: 24px;
+    font-size: 15px;
+  }
+
+  .example {
+    top: auto;
+    right: max(40px, (100vw - 1240px) / 2);
+    bottom: 20px;
+  }
+}
