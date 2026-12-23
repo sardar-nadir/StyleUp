@@ -19,8 +19,15 @@ import {
 } from "./content";
 import { LandingDialog } from "./landing-dialog";
 import type { AccountType } from "@/lib/styleup-api";
-import { Booking, GlowFeed, GlowID } from "./landing-previews";
-import { LandingHero, GlowIDConnection } from "./landing-hero";
+import { LandingHero } from "./landing-hero";
+import {
+  BookingSection,
+  CirclesSection,
+  CreateSection,
+  GlowFeedSection,
+  GlowIDSection,
+} from "./landing-sections";
+import { SixWorlds } from "./world-showcase";
 import styles from "./landing-page.module.css";
 
 function Header({ open }: { open: (action: "sign-in" | "register") => void }) {
@@ -32,17 +39,57 @@ function Header({ open }: { open: (action: "sign-in" | "register") => void }) {
           className={styles.headerLogo}
           aria-label="StyleUp, top of page"
         >
-          <Image
-            src={LANDING_MEDIA.wordmark}
-            alt=""
-            width={128}
-            height={43}
-            loading="eager"
-          />
+          <picture>
+            <source
+              media="(width < 1024px)"
+              srcSet="/styleup/favicon.svg"
+              width={150}
+              height={200}
+            />
+            <Image
+              src={LANDING_MEDIA.wordmark}
+              alt=""
+              width={128}
+              height={43}
+              loading="eager"
+            />
+          </picture>
         </a>
-        <Link href="/signup" className={styles.mobileSignup}>
-          Sign up
-        </Link>
+        <div className={styles.mobileActions}>
+          <Link href="/login" className={styles.mobileLogin}>
+            Sign in
+          </Link>
+          <Link href="/signup" className={styles.mobileSignup}>
+            Sign up
+          </Link>
+          <details className={styles.mobileMenu}>
+            <summary aria-label="Menu">
+              <svg
+                width="20"
+                height="20"
+                viewBox="0 0 20 20"
+                aria-hidden="true"
+              >
+                <path d="M3 6h14M3 10h14M3 14h14" stroke="currentColor" />
+              </svg>
+            </summary>
+            <nav aria-label="Main">
+              {SECTION_LINKS.map(({ label, href }) => (
+                <a
+                  key={href}
+                  href={href}
+                  onClick={(event) =>
+                    event.currentTarget
+                      .closest("details")
+                      ?.removeAttribute("open")
+                  }
+                >
+                  {label}
+                </a>
+              ))}
+            </nav>
+          </details>
+        </div>
         <nav className={styles.desktopNav} aria-label="Main">
           {SECTION_LINKS.map(({ label, href }) => (
             <a key={href} href={href}>
@@ -69,12 +116,22 @@ function Questions() {
   return (
     <section id="faq" className={styles.faq} aria-labelledby="faq-heading">
       <div className={`site-container ${styles.faqLayout}`}>
-        <div id="about">
+        <div id="about" className={styles.faqIntro}>
+          <span className={styles.faqDots} aria-hidden="true">
+            {WORLDS.map(({ slug }) => (
+              <span key={slug} data-world={slug} />
+            ))}
+          </span>
           <h2 id="faq-heading">Questions, answered.</h2>
+          <p>Everything about GlowID, Glow, Circles and booking.</p>
         </div>
         <div className={styles.faqItems}>
-          {FAQ.map(({ question, answer }) => (
-            <details name="styleup-faq" key={question}>
+          {FAQ.map(({ question, answer }, index) => (
+            <details
+              name="styleup-faq"
+              key={question}
+              data-world={WORLDS[index % WORLDS.length].slug}
+            >
               <summary>
                 {question}
                 <span aria-hidden="true" />
@@ -83,6 +140,36 @@ function Questions() {
             </details>
           ))}
         </div>
+      </div>
+    </section>
+  );
+}
+
+/** The closing call, on the same six-colour blend as the hero. */
+function Closing({ onJoin }: { onJoin: (role: AccountType) => void }) {
+  return (
+    <section
+      className={`world-blend ${styles.closing}`}
+      aria-labelledby="closing-heading"
+    >
+      <span className={styles.closingDots} aria-hidden="true">
+        {WORLDS.map(({ slug }) => (
+          <span key={slug} data-world={slug} />
+        ))}
+      </span>
+      <h2 id="closing-heading">Claim your GlowID.</h2>
+      <p>One identity across all six Beauty Worlds.</p>
+      <div className={styles.closingActions}>
+        <button type="button" onClick={() => onJoin("CLIENT")}>
+          Join as a client
+        </button>
+        <button
+          type="button"
+          data-variant="light"
+          onClick={() => onJoin("PROFESSIONAL")}
+        >
+          Join as a professional
+        </button>
       </div>
     </section>
   );
@@ -118,7 +205,6 @@ function Footer() {
               <span key={label}>{label}</span>
             ))}
           </nav>
-          <p>[Contact, legal pages and social links to be added]</p>
         </div>
         <div className={styles.footerBase}>
           <small>© 2026 StyleUp</small>
@@ -134,17 +220,6 @@ export function LandingPage() {
   const router = useRouter();
   const [world, setWorld] = useState<World | null>(null);
   const [handle, setHandle] = useState("");
-  const [bookingOpen, setBookingOpen] = useState(false);
-
-  function openBooking() {
-    setBookingOpen(true);
-    window.location.hash = "booking-preview";
-    document.getElementById("booking-preview")?.scrollIntoView();
-    document
-      .getElementById("booking-preview-trigger")
-      ?.focus({ preventScroll: true });
-  }
-
   const register = (role: AccountType) =>
     router.push(`/signup?role=${role.toLowerCase()}`);
 
@@ -162,26 +237,20 @@ export function LandingPage() {
         <LandingHero
           handle={handle}
           onHandle={setHandle}
-          onWorld={setWorld}
           onRequestGlowId={() => router.push(signupHref(handle))}
-          dialogOpen={world !== null}
         />
-        <GlowIDConnection handle={handle} onAvailability={openBooking} />
-        <GlowFeed
-          onBooking={openBooking}
-          onWaitlist={() => setWorld(WORLDS[1])}
-        />
-        <GlowID
+        <SixWorlds onWorld={setWorld} />
+        <GlowFeedSection />
+        <CreateSection />
+        <CirclesSection />
+        <GlowIDSection
           handle={handle}
           onRegister={() => router.push(signupHref(handle))}
           onProfessional={() => register("PROFESSIONAL")}
         />
-        <Booking
-          open={bookingOpen}
-          onOpen={setBookingOpen}
-          onExploreHair={() => setWorld(WORLDS[0])}
-        />
+        <BookingSection onExploreHair={() => setWorld(WORLDS[0])} />
         <Questions />
+        <Closing onJoin={register} />
       </main>
       <Footer />
       {world && <LandingDialog world={world} onClose={() => setWorld(null)} />}

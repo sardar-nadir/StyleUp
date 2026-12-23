@@ -2,7 +2,7 @@ import "server-only";
 
 import { getDb } from "@/infrastructure/db/client";
 import type { DbExecutor } from "@/infrastructure/db/types";
-import { ConflictError, NotFoundError } from "@/shared/errors";
+import { ConflictError, NotFoundError, ValidationError } from "@/shared/errors";
 
 import type { WorldCapability, WorldDto } from "./worlds.dto";
 import {
@@ -65,6 +65,23 @@ export async function requireWorldCapability(
     throw new ConflictError(REFUSAL[capability]);
   }
   return world;
+}
+
+/** World ids for the slugs, in order. An unknown slug is a 422 on its index. */
+export async function resolveWorldIds(
+  slugs: string[],
+  db: DbExecutor = getDb(),
+): Promise<string[]> {
+  const ids = new Map((await listWorlds(db)).map((w) => [w.slug, w.id]));
+  return slugs.map((slug, index) => {
+    const id = ids.get(slug);
+    if (!id) {
+      throw new ValidationError([
+        { path: `worlds.${index}`, message: "Unknown Beauty World" },
+      ]);
+    }
+    return id;
+  });
 }
 
 export async function listWorldDtos(): Promise<WorldDto[]> {

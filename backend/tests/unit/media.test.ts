@@ -30,6 +30,17 @@ describe("upload policy", () => {
     expect(allowed("image/png", 0)).toBe(false);
   });
 
+  it("accepts profile photos as an upload purpose and nothing unknown", () => {
+    const purpose = (value: string) =>
+      uploadRequestSchema.safeParse({
+        contentType: "image/jpeg",
+        sizeBytes: 10,
+        purpose: value,
+      }).success;
+    expect(purpose("profile_photo")).toBe(true);
+    expect(purpose("avatar")).toBe(false);
+  });
+
   it("generates server-side keys and rejects path-like owners", () => {
     expect(createObjectKey("user_1", "image/png")).toMatch(
       /^media\/verified\/user_1\/[0-9a-f-]{36}\.png$/,

@@ -37,7 +37,7 @@ previous migrations remain intact. Phase 04B uses the existing Look tables.
 | ----------------- | ------------------------------------------------------------------------------ |
 | Identity and auth | `users`, `sessions`, `accounts`, `verifications`, `rate_limits` (Better Auth)  |
 | Identity (ours)   | `glow_ids`, `client_profiles`, `professional_profiles`                         |
-| Worlds            | `beauty_worlds`, `professional_worlds`, `world_waitlist`                       |
+| Worlds            | `beauty_worlds`, `professional_worlds`, `client_worlds`, `world_waitlist`      |
 | Offering          | `professional_locations`, `services`                                           |
 | Media and Looks   | `media_assets`, `media_usage_counters`, `looks`, `look_media`, `look_services` |
 | Availability      | `working_hours`, `availability_exceptions`                                     |
@@ -296,6 +296,15 @@ On 2026-12-15 the owner applied `0004_rate_limit_cleanup.sql` to Neon. Its
 application counters older than 24 hours. The existing runtime grants cover
 the job. The deployment preserved the 24 tables and verified the new index and
 read-only backend access as `styleup_app`.
+
+On 2026-12-23 the owner applied `0005_waitlist_email_signups.sql` and
+`0006_client_onboarding.sql` to Neon in one transaction, then re-applied
+`scripts/sql/runtime-role.sql` as a single statement batch. The only privilege
+changes were `SELECT, INSERT` on `world_waitlist_emails` and
+`SELECT, INSERT, DELETE` on `client_worlds` for `styleup_runtime`. All seven
+migration hashes match the repository, the 26 tables match a from-scratch
+build, and existing rows were unchanged. A `pre-client-onboarding` Neon branch
+holds the state before the change.
 
 | Command                               | Batch                        | Monitor                                                                                 |
 | ------------------------------------- | ---------------------------- | --------------------------------------------------------------------------------------- |

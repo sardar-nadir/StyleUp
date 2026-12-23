@@ -17,6 +17,26 @@
   --world-skin: #36765c;
   --world-eyes: #6551b3;
   --world-body: #986323;
+  /* Vivid World colours for fills, dots and colour fields. Each pairs with the
+     text colour that passes WCAG AA on it; the deeper tones above carry text on white. */
+  --world-hair-vivid: #4270de;
+  --world-nails-vivid: #ad519d;
+  --world-makeup-vivid: #de5f6d;
+  --world-skin-vivid: #55a97f;
+  --world-eyes-vivid: #7a5ade;
+  --world-body-vivid: #dfa84b;
+  /* Deep shades for large headings on their own vivid colour or tint (3:1+ on
+     the vivid, 10:1+ on the tint). Large text only: body text stays ink or white. */
+  --world-hair-shade: #091a50;
+  --world-nails-shade: #3a0c33;
+  --world-makeup-shade: #551320;
+  --world-skin-shade: #0e3a25;
+  --world-eyes-shade: #1a1145;
+  --world-body-shade: #4a2a00;
+  /* Soft section tints; ink and muted text pass AA on all three. */
+  --world-eyes-tint: #ebe5ff;
+  --world-makeup-tint: #ffd5cb;
+  --world-skin-tint: #d6f0e1;
   --display: var(--font-bodoni-moda), Georgia, serif;
   /* Bodoni at a low optical size and weight 700 keeps its contrast but stays readable. */
   --gradient-signature: linear-gradient(
@@ -53,26 +73,44 @@
 
 [data-world="hair"] {
   --world-accent: var(--world-hair);
+  --world-vivid: var(--world-hair-vivid);
+  --world-shade: var(--world-hair-shade);
+  --world-on: var(--color-white);
 }
 
 [data-world="nails"] {
   --world-accent: var(--world-nails);
+  --world-vivid: var(--world-nails-vivid);
+  --world-shade: var(--world-nails-shade);
+  --world-on: var(--color-white);
 }
 
 [data-world="makeup"] {
   --world-accent: var(--world-makeup);
+  --world-vivid: var(--world-makeup-vivid);
+  --world-shade: var(--world-makeup-shade);
+  --world-on: var(--color-ink);
 }
 
 [data-world="skin"] {
   --world-accent: var(--world-skin);
+  --world-vivid: var(--world-skin-vivid);
+  --world-shade: var(--world-skin-shade);
+  --world-on: var(--color-ink);
 }
 
 [data-world="eyes"] {
   --world-accent: var(--world-eyes);
+  --world-vivid: var(--world-eyes-vivid);
+  --world-shade: var(--world-eyes-shade);
+  --world-on: var(--color-white);
 }
 
 [data-world="body"] {
   --world-accent: var(--world-body);
+  --world-vivid: var(--world-body-vivid);
+  --world-shade: var(--world-body-shade);
+  --world-on: var(--color-ink);
 }
 
 *,
@@ -142,6 +180,85 @@ h3 {
 
 p {
   text-wrap: pretty;
+}
+
+/* The six World colours as equal, slowly drifting fields. Opens (hero) and
+   closes (final call) the landing page. */
+.world-blend {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: linear-gradient(
+    120deg,
+    var(--world-hair-vivid),
+    var(--world-nails-vivid),
+    var(--world-makeup-vivid),
+    var(--world-body-vivid),
+    var(--world-skin-vivid),
+    var(--world-eyes-vivid)
+  );
+}
+
+.world-blend::before {
+  position: absolute;
+  z-index: -1;
+  inset: -20%;
+  background:
+    radial-gradient(
+      ellipse 32% 38% at 25% 32%,
+      var(--world-hair-vivid) 30%,
+      transparent
+    ),
+    radial-gradient(
+      ellipse 32% 38% at 50% 30%,
+      var(--world-nails-vivid) 30%,
+      transparent
+    ),
+    radial-gradient(
+      ellipse 32% 38% at 75% 32%,
+      var(--world-makeup-vivid) 30%,
+      transparent
+    ),
+    radial-gradient(
+      ellipse 32% 38% at 75% 68%,
+      var(--world-body-vivid) 30%,
+      transparent
+    ),
+    radial-gradient(
+      ellipse 32% 38% at 50% 70%,
+      var(--world-skin-vivid) 30%,
+      transparent
+    ),
+    radial-gradient(
+      ellipse 32% 38% at 25% 68%,
+      var(--world-eyes-vivid) 30%,
+      transparent
+    );
+  content: "";
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .world-blend::before {
+    animation: world-blend 22s var(--ease-in-out) infinite alternate;
+  }
+}
+
+@keyframes world-blend {
+  0% {
+    rotate: -8deg;
+    scale: 1;
+    translate: -4% 2%;
+  }
+  50% {
+    rotate: 6deg;
+    scale: 1.08;
+    translate: 4% -3%;
+  }
+  100% {
+    rotate: 12deg;
+    scale: 1.02;
+    translate: -2% 3%;
+  }
 }
 
 :focus-visible {

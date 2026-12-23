@@ -18,7 +18,7 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 
 # StyleUp backend
 
-The backend MVP is implemented through Phase 07. Neon has migrations 0000–0004 and
+The backend MVP is implemented through Phase 07. Neon has migrations 0000–0006 and
 the restricted runtime grants.
 Coordinate booking and schedule edits through the
 professional profile lock and preserve appointment snapshots and media references.

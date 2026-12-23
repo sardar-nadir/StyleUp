@@ -15,7 +15,7 @@ import {
 import { users } from "./auth";
 import { createdAt, timestamptz, updatedAt } from "./columns";
 import { waitlistParticipantType } from "./enums";
-import { professionalProfiles } from "./identity";
+import { clientProfiles, professionalProfiles } from "./identity";
 
 /**
  * Beauty Worlds are data, not code. Every world always exists; "coming soon"
@@ -66,6 +66,29 @@ export const professionalWorlds = pgTable(
     }),
     // "Professionals in world X" for discovery.
     index("professional_worlds_world_idx").on(t.worldId, t.professionalId),
+  ],
+);
+
+/**
+ * The worlds a client follows, chosen at onboarding. Interest only: it shapes
+ * the feed and profile, never what the client may book.
+ */
+export const clientWorlds = pgTable(
+  "client_worlds",
+  {
+    clientId: uuid()
+      .notNull()
+      .references(() => clientProfiles.id, { onDelete: "cascade" }),
+    worldId: uuid()
+      .notNull()
+      .references(() => beautyWorlds.id, { onDelete: "restrict" }),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    primaryKey({
+      name: "client_worlds_pkey",
+      columns: [t.clientId, t.worldId],
+    }),
   ],
 );
 

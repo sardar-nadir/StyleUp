@@ -157,6 +157,70 @@ describe.skipIf(!dbEnabled)("managed media on PostgreSQL", () => {
     },
   );
 
+  it("deletes the original upload once completion commits, with cleanup as the fallback", async () => {
+    const user = await actor("CLIENT");
+    const h = harness();
+    const original = (url: string) => new URL(url).pathname.slice(1);
+    const row = async (id: string) =>
+      (
+        await getPool().query<{
+          staging_bytes: number;
+          reserved_bytes: string;
+          cleanup_after: Date;
+        }>(
+          "SELECT staging_bytes, reserved_bytes, cleanup_after FROM media_assets WHERE id = $1",
+          [id],
+        )
+      ).rows[0]!;
+
+    // Verified: the original goes at once; the reservation and cleanup time stay
+    // until the signed upload URL has expired.
+    const ok = await h.authorizeUpload(user, request(user), requestId);
+    put(h, ok.upload.url, jpeg);
+    const reserved = await row(ok.asset.id);
+    expect(await h.completeUpload(user, ok.asset.id, requestId)).toMatchObject({
+      status: "verified",
+    });
+    expect(h.objects.objects.has(original(ok.upload.url))).toBe(false);
+    const verified = await row(ok.asset.id);
+    expect(verified.staging_bytes).toBe(jpeg.length);
+    expect(verified.cleanup_after).toEqual(reserved.cleanup_after);
+    // A retried completion changes nothing.
+    expect(await h.completeUpload(user, ok.asset.id, requestId)).toMatchObject({
+      status: "verified",
+    });
+    expect(h.objects.verifiedWrites).toHaveLength(1);
+
+    // Rejected: the invalid original is deleted too.
+    const bad = await h.authorizeUpload(user, request(user), requestId);
+    put(h, bad.upload.url, Buffer.alloc(jpeg.length));
+    expect(await h.completeUpload(user, bad.asset.id, requestId)).toMatchObject(
+      { status: "rejected" },
+    );
+    expect(h.objects.objects.has(original(bad.upload.url))).toBe(false);
+
+    // A failed deletion still completes; the scheduled cleanup removes it later.
+    const kept = await h.authorizeUpload(user, request(user), requestId);
+    put(h, kept.upload.url, jpeg);
+    h.objects.failDelete = true;
+    expect(
+      await h.completeUpload(user, kept.asset.id, requestId),
+    ).toMatchObject({ status: "verified" });
+    expect(h.objects.objects.has(original(kept.upload.url))).toBe(true);
+    h.objects.failDelete = false;
+
+    h.advance(21);
+    expect(await h.cleanup()).toMatchObject({ failed: 0 });
+    expect(h.objects.objects.has(original(kept.upload.url))).toBe(false);
+    for (const key of h.objects.verifiedWrites)
+      expect(h.objects.objects.has(key)).toBe(true);
+    for (const id of [ok.asset.id, kept.asset.id]) {
+      const settled = await row(id);
+      expect(settled.staging_bytes).toBe(0);
+      expect(settled.cleanup_after).toBeNull();
+    }
+  });
+
   it("keeps client references private and denies non-owners or unverified writes", async () => {
     const client = await actor("CLIENT");
     const other = await actor("CLIENT");
@@ -200,7 +264,8 @@ describe.skipIf(!dbEnabled)("managed media on PostgreSQL", () => {
       download: null,
     });
     expect(h.objects.objects.has(h.objects.verifiedWrites[0]!)).toBe(false);
-    expect(h.objects.objects.size).toBe(1);
+    // The original upload was already deleted when completion committed.
+    expect(h.objects.objects.size).toBe(0);
     h.advance(21);
     expect(await h.cleanup()).toMatchObject({ cleaned: 1 });
     expect(h.objects.objects.size).toBe(0);
@@ -302,7 +367,8 @@ describe.skipIf(!dbEnabled)("managed media on PostgreSQL", () => {
         { key: "media:2030-01:verification-attempts", count: 2 },
         { key: "media:2030-01:backend-get", count: 2 },
         { key: "media:2030-01:backend-put", count: 1 },
-        { key: "media:2030-01:backend-delete", count: 1 },
+        // The original upload after completion, then the deleted image.
+        { key: "media:2030-01:backend-delete", count: 2 },
       ]),
     );
   });

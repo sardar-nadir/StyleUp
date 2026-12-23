@@ -68,6 +68,15 @@ describe.skipIf(!dbEnabled)("least-privilege runtime role", () => {
     expect(rows[0]).toEqual({ s: true, i: true, d: true, u: false, t: false });
   });
 
+  it("grants client worlds exactly: select, insert, delete (no update)", async () => {
+    const { rows } = await app.query(
+      `SELECT has_table_privilege('client_worlds','SELECT') s, has_table_privilege('client_worlds','INSERT') i,
+              has_table_privilege('client_worlds','DELETE') d, has_table_privilege('client_worlds','UPDATE') u,
+              has_table_privilege('client_worlds','TRUNCATE') t`,
+    );
+    expect(rows[0]).toEqual({ s: true, i: true, d: true, u: false, t: false });
+  });
+
   it("allows Phase 03B membership and location writes with history-safe grants", async () => {
     await seedBeautyWorlds(getTestDb());
     const { api, json, markVerified, register } = await import("./app");

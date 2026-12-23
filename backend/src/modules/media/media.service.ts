@@ -165,6 +165,29 @@ async function trackStorage<T>(
   }
 }
 
+/**
+ * Deletes the original upload once its outcome is committed, so unprocessed
+ * bytes (with any metadata) do not wait for the scheduled cleanup. The row keeps
+ * its staging reservation and cleanup time: the signed upload URL stays valid
+ * until it expires, and the cleanup still deletes the staging key then. A
+ * failure here is only logged; that cleanup is the fallback.
+ */
+async function discardStaging(
+  objects: MediaStorage,
+  key: string,
+  record: (operation: StorageOperation) => void,
+) {
+  record("backend-delete");
+  try {
+    await objects.delete(stagingKey(key));
+  } catch {
+    getLogger().warn(
+      { job: "media.complete" },
+      "Could not delete the original upload; cleanup will retry",
+    );
+  }
+}
+
 export function createMediaService({
   database = getDb,
   storage = getMediaStorage,
@@ -183,10 +206,11 @@ export function createMediaService({
   ) {
     authorizeWrite(user);
     const isProfessional = user.role === "PROFESSIONAL";
+    // Portfolio images are Professional-only; appointment references and
+    // profile photos are Client-only and always private.
     if (
       (input.purpose === "portfolio") !== isProfessional ||
-      (input.purpose === "appointment_reference" &&
-        input.visibility !== "private")
+      (input.purpose !== "portfolio" && input.visibility !== "private")
     ) {
       throw new ForbiddenError();
     }
@@ -287,10 +311,10 @@ export function createMediaService({
     if (!prepared.objects) return ownerDto(prepared.row);
     const { objects, limits } = prepared;
 
-    return trackStorage(db, clock, (record) =>
-      db.transaction(async (tx) => {
+    return trackStorage(db, clock, async (record) => {
+      const outcome = await db.transaction(async (tx) => {
         const row = await owned(tx, id, user);
-        if (row.status !== "pending") return ownerDto(row);
+        if (row.status !== "pending") return { asset: ownerDto(row) };
         checkCompletionTime(row, clock());
         record("backend-get");
         const input = await objects.readStaging(
@@ -319,7 +343,7 @@ export function createMediaService({
             rejectionReason: "invalid_image",
           });
           await audit(tx, "media.rejected", rejected, user, requestId);
-          return ownerDto(rejected);
+          return { asset: ownerDto(rejected), settled: row.storageKey };
         }
         const { bytes, width, height } = optimized;
         record("backend-put");
@@ -334,9 +358,13 @@ export function createMediaService({
           checksumSha256: createHash("sha256").update(bytes).digest("hex"),
         });
         await audit(tx, "media.verified", verified, user, requestId);
-        return ownerDto(verified);
-      }),
-    );
+        return { asset: ownerDto(verified), settled: row.storageKey };
+      });
+      // The outcome is committed, so the original upload is no longer needed.
+      if (outcome.settled)
+        await discardStaging(objects, outcome.settled, record);
+      return outcome.asset;
+    });
   }
 
   async function getMedia(
@@ -487,3 +515,58 @@ export function createMediaService({
 }
 
 export const mediaService = createMediaService();
+
+/**
+ * True when the asset is the user's own verified profile photo, so it may be
+ * set as their avatar. Any other asset, including another user's, is refused
+ * without saying why. Pass `lock` inside a transaction so a concurrent delete
+ * cannot slip between this check and the write that depends on it.
+ */
+export async function isOwnVerifiedProfilePhoto(
+  db: DbExecutor,
+  ownerId: string,
+  id: string,
+  lock = false,
+) {
+  const row = await findMedia(db, id, lock);
+  return (
+    row?.ownerId === ownerId &&
+    row.purpose === "profile_photo" &&
+    row.status === "verified"
+  );
+}
+
+/**
+ * Marks a profile photo the owner has replaced or removed as deleted, inside the
+ * caller's transaction. The maintenance cleanup then removes the object and
+ * releases its storage quota. Anything that is not the owner's verified profile
+ * photo is left alone.
+ */
+export async function retireProfilePhoto(
+  tx: DbExecutor,
+  ownerId: string,
+  id: string,
+) {
+  const row = await findMedia(tx, id, true);
+  if (
+    row?.ownerId !== ownerId ||
+    row.purpose !== "profile_photo" ||
+    row.status !== "verified"
+  ) {
+    return;
+  }
+  const now = new Date();
+  const updated = await updateMedia(tx, id, {
+    status: "deleted",
+    deletedAt: now,
+    cleanupAfter: row.cleanupAfter ?? now,
+  });
+  await recordAudit(tx, {
+    action: "media.deleted",
+    actorUserId: ownerId,
+    actorRole: "CLIENT",
+    resourceType: "media_asset",
+    resourceId: updated.id,
+    metadata: { sizeBytes: updated.sizeBytes, status: updated.status },
+  });
+}

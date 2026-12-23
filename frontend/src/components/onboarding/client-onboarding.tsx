@@ -1,0 +1,549 @@
+"use client";
+
+import Image from "next/image";
+import { useRouter } from "next/navigation";
+import {
+  useEffect,
+  useId,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
+
+import { Feedback, useSubmit } from "@/components/auth/auth-controls";
+import { WORLDS } from "@/components/landing/content";
+import { request, write, type Account } from "@/lib/styleup-api";
+
+import { uploadProfilePhoto } from "./profile-photo";
+import styles from "./client-onboarding.module.css";
+
+/** Step 1 of 4 is creating the account; onboarding covers steps 2 to 4. */
+type Step = 2 | 3 | 4 | 5;
+const TOTAL_STEPS = 4;
+
+/** Launch areas offered as you type. Any city or ZIP code can still be saved. */
+const AREAS = [
+  "Williamsburg, Brooklyn",
+  "Harlem, Manhattan",
+  "Astoria, Queens",
+  "Bushwick, Brooklyn",
+  "Bed-Stuy, Brooklyn",
+  "Crown Heights, Brooklyn",
+  "Park Slope, Brooklyn",
+  "Fort Greene, Brooklyn",
+  "East Village, Manhattan",
+  "Lower East Side, Manhattan",
+  "SoHo, Manhattan",
+  "Chelsea, Manhattan",
+  "Upper West Side, Manhattan",
+  "Washington Heights, Manhattan",
+  "Long Island City, Queens",
+  "Jackson Heights, Queens",
+  "Flushing, Queens",
+  "Mott Haven, Bronx",
+  "Fordham, Bronx",
+  "St. George, Staten Island",
+];
+
+/** The same category image for every client. */
+const WORLD_IMAGES: Record<string, string> = {
+  hair: "/styleup/hero-hair.webp",
+  nails: "/styleup/tile-nails.webp",
+  makeup: "/styleup/hero-makeup.webp",
+  skin: "/styleup/tile-skin.webp",
+  eyes: "/styleup/hero-eyes.webp",
+  body: "/styleup/hero-body.webp",
+};
+
+const FALLBACK_PORTRAIT = "/styleup/auth/client.webp";
+
+/**
+ * The furthest step reached, kept in this browser so a refresh resumes there.
+ * Saved answers come back from the profile; skipping a step is only known here.
+ */
+const progressKey = (account: Account) =>
+  `styleup.onboarding.${account.glowId ?? "client"}`;
+
+function savedStep(account: Account): Step {
+  try {
+    const step = Number(window.localStorage.getItem(progressKey(account)));
+    return step === 3 || step === 4 || step === 5 ? step : 2;
+  } catch {
+    return 2;
+  }
+}
+
+export function ClientOnboarding({ account }: { account: Account }) {
+  const [step, setStep] = useState<Step>(() => savedStep(account));
+  const [photo, setPhoto] = useState<{ file: Blob; url: string }>();
+  const [savedPhoto, setSavedPhoto] = useState(false);
+  const [city, setCity] = useState("");
+  const [worlds, setWorlds] = useState<string[]>([]);
+  const [saved, setSaved] = useState<{ city: string; worlds: string[] }>({
+    city: "",
+    worlds: [],
+  });
+
+  // Prefill from the profile, so a returning client sees their choices.
+  useEffect(() => {
+    const controller = new AbortController();
+    request<{ data: { city: string | null; worlds?: string[] } }>(
+      "/api/v1/clients/me",
+      { signal: controller.signal },
+    ).then(
+      ({ data }) => {
+        if (controller.signal.aborted) return;
+        setSaved({ city: data.city ?? "", worlds: data.worlds ?? [] });
+        setCity((value) => value || (data.city ?? ""));
+        setWorlds((value) => (value.length ? value : (data.worlds ?? [])));
+      },
+      () => undefined,
+    );
+    return () => controller.abort();
+  }, []);
+
+  useEffect(() => () => photo && URL.revokeObjectURL(photo.url), [photo]);
+
+  function go(next: Step) {
+    setStep(next);
+    try {
+      window.localStorage.setItem(progressKey(account), String(next));
+    } catch {
+      // Storage can be unavailable (private mode); the flow still works.
+    }
+    window.scrollTo({ top: 0, behavior: "instant" });
+    requestAnimationFrame(() =>
+      document
+        .getElementById("onboarding-heading")
+        ?.focus({ preventScroll: true }),
+    );
+  }
+
+  if (step === 5) {
+    return (
+      <Welcome
+        name={account.name}
+        portrait={savedPhoto && photo ? photo.url : FALLBACK_PORTRAIT}
+      />
+    );
+  }
+
+  return (
+    <main className={styles.screen}>
+      <div className={styles.column} key={step}>
+        <Progress step={step} />
+        {step === 2 && (
+          <PhotoStep
+            photo={photo}
+            onPhoto={(file) =>
+              setPhoto({ file, url: URL.createObjectURL(file) })
+            }
+            onSaved={() => {
+              setSavedPhoto(true);
+              go(3);
+            }}
+            onSkip={() => go(3)}
+          />
+        )}
+        {step === 3 && (
+          <LocationStep
+            city={city}
+            onCity={setCity}
+            savedCity={saved.city}
+            onSaved={(value) => {
+              setSaved((current) => ({ ...current, city: value }));
+              go(4);
+            }}
+          />
+        )}
+        {step === 4 && (
+          <WorldsStep
+            worlds={worlds}
+            onWorlds={setWorlds}
+            savedWorlds={saved.worlds}
+            onSaved={(value) => {
+              setSaved((current) => ({ ...current, worlds: value }));
+              go(5);
+            }}
+          />
+        )}
+      </div>
+    </main>
+  );
+}
+
+function Progress({ step }: { step: number }) {
+  return (
+    <div className={styles.progress}>
+      <div className={styles.bars} aria-hidden="true">
+        {Array.from({ length: TOTAL_STEPS }, (_, index) => (
+          <span key={index} data-done={index < step} />
+        ))}
+      </div>
+      <p>
+        Step {step} of {TOTAL_STEPS}
+      </p>
+    </div>
+  );
+}
+
+function Heading({ children }: { children: ReactNode }) {
+  return (
+    <h1 id="onboarding-heading" className={styles.title} tabIndex={-1}>
+      {children}
+    </h1>
+  );
+}
+
+function PrimaryButton({
+  children,
+  pending,
+  disabled,
+  onClick,
+  type = "button",
+}: {
+  children: ReactNode;
+  pending?: boolean;
+  disabled?: boolean;
+  onClick?: () => void;
+  type?: "button" | "submit";
+}) {
+  return (
+    <button
+      className={styles.primary}
+      type={type}
+      disabled={disabled || pending}
+      aria-busy={pending || undefined}
+      onClick={onClick}
+    >
+      {children}
+    </button>
+  );
+}
+
+/* ------------------------------------------------------------- Step 2 */
+
+const PHOTO_TYPES = "image/jpeg,image/png,image/webp,image/heic,image/heif";
+
+function PhotoStep({
+  photo,
+  onPhoto,
+  onSaved,
+  onSkip,
+}: {
+  photo?: { file: Blob; url: string };
+  onPhoto: (file: Blob) => void;
+  onSaved: () => void;
+  onSkip: () => void;
+}) {
+  const task = useSubmit(true);
+  const camera = useRef<HTMLInputElement>(null);
+  const library = useRef<HTMLInputElement>(null);
+
+  function pick(files: FileList | null) {
+    const file = files?.[0];
+    if (!file) return;
+    if (!file.type.startsWith("image/")) {
+      task.setError("Choose a photo: JPG, PNG, WebP or HEIC.");
+      return;
+    }
+    task.setError("");
+    onPhoto(file);
+  }
+
+  return (
+    <>
+      <Heading>Put a face to the name</Heading>
+      <div className={styles.portrait}>
+        {photo ? (
+          <Image
+            src={photo.url}
+            alt="Your chosen profile photo"
+            fill
+            unoptimized
+            sizes="240px"
+          />
+        ) : (
+          <span className={styles.portraitEmpty} aria-hidden="true">
+            <svg viewBox="0 0 48 48" width="56" height="56">
+              <circle cx="24" cy="17" r="8" />
+              <path d="M8 42c2-9 8.5-13 16-13s14 4 16 13" />
+            </svg>
+          </span>
+        )}
+      </div>
+      <div className={styles.photoActions}>
+        <button
+          className={styles.outline}
+          type="button"
+          onClick={() => camera.current?.click()}
+        >
+          Take photo
+        </button>
+        <button
+          className={styles.outline}
+          type="button"
+          onClick={() => library.current?.click()}
+        >
+          Choose photo
+        </button>
+        <input
+          ref={camera}
+          className="sr-only"
+          type="file"
+          accept={PHOTO_TYPES}
+          capture="user"
+          tabIndex={-1}
+          aria-hidden="true"
+          onChange={(event) => pick(event.currentTarget.files)}
+        />
+        <input
+          ref={library}
+          className="sr-only"
+          type="file"
+          accept={PHOTO_TYPES}
+          tabIndex={-1}
+          aria-hidden="true"
+          onChange={(event) => pick(event.currentTarget.files)}
+        />
+      </div>
+      <div className={styles.footer}>
+        <Feedback error={task.error} />
+        <PrimaryButton
+          pending={task.pending}
+          disabled={!photo}
+          onClick={() =>
+            photo &&
+            void task.run(async () => {
+              await uploadProfilePhoto(photo.file);
+              onSaved();
+            }, "We couldn’t save your photo. Try again, or skip for now.")
+          }
+        >
+          {task.pending ? "Saving your photo…" : "Use this photo"}
+        </PrimaryButton>
+        <button
+          className={styles.skip}
+          type="button"
+          disabled={task.pending}
+          onClick={onSkip}
+        >
+          Skip for now
+        </button>
+      </div>
+    </>
+  );
+}
+
+/* ------------------------------------------------------------- Step 3 */
+
+function LocationStep({
+  city,
+  onCity,
+  savedCity,
+  onSaved,
+}: {
+  city: string;
+  onCity: (value: string) => void;
+  savedCity: string;
+  onSaved: (value: string) => void;
+}) {
+  const task = useSubmit(true);
+  const inputId = useId();
+  const listId = useId();
+  const query = city.trim().toLowerCase();
+  const suggestions = useMemo(
+    () =>
+      (query
+        ? AREAS.filter((area) => area.toLowerCase().includes(query))
+        : AREAS
+      ).slice(0, 3),
+    [query],
+  );
+
+  return (
+    <form
+      className={styles.form}
+      onSubmit={(event) => {
+        event.preventDefault();
+        const value = city.trim();
+        void task.run(async () => {
+          if (value && value !== savedCity) {
+            await write("/api/v1/clients/me", { city: value }, "PATCH");
+          }
+          onSaved(value);
+        }, "We couldn’t save your location. Try again.");
+      }}
+    >
+      <Heading>Where are you?</Heading>
+      <label className={styles.label} htmlFor={inputId}>
+        City or ZIP code
+      </label>
+      <input
+        id={inputId}
+        className={styles.input}
+        value={city}
+        maxLength={80}
+        autoComplete="address-level2"
+        placeholder="Williamsburg, Brooklyn"
+        aria-controls={listId}
+        onChange={(event) => onCity(event.currentTarget.value)}
+      />
+      <ul id={listId} className={styles.suggestions} aria-label="Suggestions">
+        {suggestions.map((area) => (
+          <li key={area}>
+            <button
+              type="button"
+              aria-pressed={city === area}
+              onClick={() => onCity(area)}
+            >
+              {area}
+              <svg
+                viewBox="0 0 16 16"
+                width="16"
+                height="16"
+                aria-hidden="true"
+              >
+                <path d="M3 8h10M9 4l4 4-4 4" />
+              </svg>
+            </button>
+          </li>
+        ))}
+      </ul>
+      <div className={styles.footer}>
+        <Feedback error={task.error} />
+        <PrimaryButton type="submit" pending={task.pending}>
+          Continue
+        </PrimaryButton>
+      </div>
+    </form>
+  );
+}
+
+/* ------------------------------------------------------------- Step 4 */
+
+function WorldsStep({
+  worlds,
+  onWorlds,
+  savedWorlds,
+  onSaved,
+}: {
+  worlds: string[];
+  onWorlds: (value: string[]) => void;
+  savedWorlds: string[];
+  onSaved: (value: string[]) => void;
+}) {
+  const task = useSubmit(true);
+  const same =
+    worlds.length === savedWorlds.length &&
+    worlds.every((slug) => savedWorlds.includes(slug));
+
+  return (
+    <>
+      <Heading>Which Worlds are yours?</Heading>
+      <p className={styles.description}>
+        Pick any. This shapes your feed, not what you can book.
+      </p>
+      <ul className={styles.worlds} aria-label="Beauty Worlds">
+        {WORLDS.map(({ slug, name }) => {
+          const chosen = worlds.includes(slug);
+          return (
+            <li key={slug} data-world={slug}>
+              <button
+                type="button"
+                aria-pressed={chosen}
+                onClick={() =>
+                  onWorlds(
+                    chosen
+                      ? worlds.filter((value) => value !== slug)
+                      : [...worlds, slug],
+                  )
+                }
+              >
+                <span className={styles.worldImage}>
+                  <Image
+                    src={WORLD_IMAGES[slug]}
+                    alt=""
+                    fill
+                    sizes="(min-width: 480px) 220px, 50vw"
+                  />
+                </span>
+                <span className={styles.worldLabel}>
+                  {name}
+                  <svg
+                    viewBox="0 0 16 16"
+                    width="12"
+                    height="12"
+                    aria-hidden="true"
+                  >
+                    {chosen ? (
+                      <path d="M3 8.5l3.2 3L13 4.5" />
+                    ) : (
+                      <path d="M8 3v10M3 8h10" />
+                    )}
+                  </svg>
+                </span>
+              </button>
+            </li>
+          );
+        })}
+      </ul>
+      <div className={styles.footer}>
+        <Feedback error={task.error} />
+        <PrimaryButton
+          pending={task.pending}
+          onClick={() =>
+            void task.run(async () => {
+              if (!same) {
+                await write("/api/v1/clients/me", { worlds }, "PATCH");
+              }
+              onSaved(worlds);
+            }, "We couldn’t save your Worlds. Try again.")
+          }
+        >
+          Continue
+        </PrimaryButton>
+      </div>
+    </>
+  );
+}
+
+/* ------------------------------------------------------------- Step 5 */
+
+function Welcome({ name, portrait }: { name: string; portrait: string }) {
+  const router = useRouter();
+  const first = name.trim().split(/\s+/)[0];
+  return (
+    <main className={styles.welcome}>
+      <div className={styles.welcomePhoto}>
+        <Image
+          src={portrait}
+          alt=""
+          fill
+          priority
+          unoptimized={portrait.startsWith("blob:")}
+          sizes="(min-width: 480px) 440px, 100vw"
+        />
+      </div>
+      <div className={styles.welcomePanel}>
+        <h1 id="onboarding-heading" className={styles.title} tabIndex={-1}>
+          {first ? (
+            <>
+              You’re in,
+              <br />
+              {first}.
+            </>
+          ) : (
+            "You’re in."
+          )}
+        </h1>
+        <div className={styles.footer}>
+          <PrimaryButton onClick={() => router.push("/account")}>
+            Open GlowFeed
+          </PrimaryButton>
+        </div>
+      </div>
+    </main>
+  );
+}
