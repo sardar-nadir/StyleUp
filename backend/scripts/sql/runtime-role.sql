@@ -63,6 +63,8 @@ GRANT SELECT, INSERT, DELETE ON world_waitlist TO styleup_runtime;
 GRANT SELECT, INSERT ON world_waitlist_emails TO styleup_runtime;
 -- Phase 03B: manage memberships and locations. Location rows retain history.
 GRANT SELECT, INSERT, DELETE ON professional_worlds TO styleup_runtime;
+-- Client onboarding: the worlds a client follows (replaced as a set).
+GRANT SELECT, INSERT, DELETE ON client_worlds TO styleup_runtime;
 GRANT SELECT, INSERT, UPDATE ON professional_locations TO styleup_runtime;
 -- Phase 03C and 03D: services retain references. Schedule rules are replaceable.
 GRANT SELECT, INSERT, UPDATE ON services TO styleup_runtime;

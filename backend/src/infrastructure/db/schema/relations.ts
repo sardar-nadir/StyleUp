@@ -13,7 +13,12 @@ import { lookMedia, looks, lookServices } from "./looks";
 import { mediaAssets } from "./media";
 import { availabilityExceptions, workingHours } from "./scheduling";
 import { professionalLocations, services } from "./services";
-import { beautyWorlds, professionalWorlds, worldWaitlist } from "./worlds";
+import {
+  beautyWorlds,
+  clientWorlds,
+  professionalWorlds,
+  worldWaitlist,
+} from "./worlds";
 
 export const usersRelations = relations(users, ({ one, many }) => ({
   sessions: many(sessions),
@@ -44,11 +49,29 @@ export const glowIdsRelations = relations(glowIds, ({ one }) => ({
   user: one(users, { fields: [glowIds.userId], references: [users.id] }),
 }));
 
-export const clientProfilesRelations = relations(clientProfiles, ({ one }) => ({
-  user: one(users, { fields: [clientProfiles.userId], references: [users.id] }),
-  avatar: one(mediaAssets, {
-    fields: [clientProfiles.avatarMediaId],
-    references: [mediaAssets.id],
+export const clientProfilesRelations = relations(
+  clientProfiles,
+  ({ one, many }) => ({
+    user: one(users, {
+      fields: [clientProfiles.userId],
+      references: [users.id],
+    }),
+    avatar: one(mediaAssets, {
+      fields: [clientProfiles.avatarMediaId],
+      references: [mediaAssets.id],
+    }),
+    worlds: many(clientWorlds),
+  }),
+);
+
+export const clientWorldsRelations = relations(clientWorlds, ({ one }) => ({
+  client: one(clientProfiles, {
+    fields: [clientWorlds.clientId],
+    references: [clientProfiles.id],
+  }),
+  world: one(beautyWorlds, {
+    fields: [clientWorlds.worldId],
+    references: [beautyWorlds.id],
   }),
 }));
 
@@ -75,6 +98,7 @@ export const professionalProfilesRelations = relations(
 
 export const beautyWorldsRelations = relations(beautyWorlds, ({ many }) => ({
   professionals: many(professionalWorlds),
+  clients: many(clientWorlds),
   waitlist: many(worldWaitlist),
 }));
 

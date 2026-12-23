@@ -183,10 +183,11 @@ export function createMediaService({
   ) {
     authorizeWrite(user);
     const isProfessional = user.role === "PROFESSIONAL";
+    // Portfolio images are Professional-only; appointment references and
+    // profile photos are Client-only and always private.
     if (
       (input.purpose === "portfolio") !== isProfessional ||
-      (input.purpose === "appointment_reference" &&
-        input.visibility !== "private")
+      (input.purpose !== "portfolio" && input.visibility !== "private")
     ) {
       throw new ForbiddenError();
     }
@@ -487,3 +488,58 @@ export function createMediaService({
 }
 
 export const mediaService = createMediaService();
+
+/**
+ * True when the asset is the user's own verified profile photo, so it may be
+ * set as their avatar. Any other asset, including another user's, is refused
+ * without saying why. Pass `lock` inside a transaction so a concurrent delete
+ * cannot slip between this check and the write that depends on it.
+ */
+export async function isOwnVerifiedProfilePhoto(
+  db: DbExecutor,
+  ownerId: string,
+  id: string,
+  lock = false,
+) {
+  const row = await findMedia(db, id, lock);
+  return (
+    row?.ownerId === ownerId &&
+    row.purpose === "profile_photo" &&
+    row.status === "verified"
+  );
+}
+
+/**
+ * Marks a profile photo the owner has replaced or removed as deleted, inside the
+ * caller's transaction. The maintenance cleanup then removes the object and
+ * releases its storage quota. Anything that is not the owner's verified profile
+ * photo is left alone.
+ */
+export async function retireProfilePhoto(
+  tx: DbExecutor,
+  ownerId: string,
+  id: string,
+) {
+  const row = await findMedia(tx, id, true);
+  if (
+    row?.ownerId !== ownerId ||
+    row.purpose !== "profile_photo" ||
+    row.status !== "verified"
+  ) {
+    return;
+  }
+  const now = new Date();
+  const updated = await updateMedia(tx, id, {
+    status: "deleted",
+    deletedAt: now,
+    cleanupAfter: row.cleanupAfter ?? now,
+  });
+  await recordAudit(tx, {
+    action: "media.deleted",
+    actorUserId: ownerId,
+    actorRole: "CLIENT",
+    resourceType: "media_asset",
+    resourceId: updated.id,
+    metadata: { sizeBytes: updated.sizeBytes, status: updated.status },
+  });
+}

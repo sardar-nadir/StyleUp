@@ -43,6 +43,13 @@
       "when": 1797930574113,
       "tag": "0005_waitlist_email_signups",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1798004824136,
+      "tag": "0006_client_onboarding",
+      "breakpoints": true
     }
   ]
 }

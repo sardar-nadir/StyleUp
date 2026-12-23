@@ -4,6 +4,7 @@ import {
   api,
   auth,
   json,
+  login,
   mailbox,
   markVerified,
   PASSWORD,
@@ -490,6 +491,143 @@ describe.skipIf(!dbEnabled)("public profiles and GlowID", () => {
       [c.email],
     );
     expect((await publicGlow(c.glowId!)).status).toBe(404);
+  });
+
+  it("saves a client's onboarding photo and worlds, refusing anyone else's photo", async () => {
+    await insertWorld("hair");
+    await insertWorld("skin");
+    const c = await actor("CLIENT");
+    const other = await actor("CLIENT");
+    const photo = async (email: string, purpose: string) => {
+      const { rows } = await getPool().query<{ id: string }>(
+        `INSERT INTO media_assets (owner_id, storage_key, mime_type, size_bytes, status, verified_at,
+                                   purpose, visibility, upload_expires_at, staging_bytes, reserved_bytes)
+         SELECT id, 'media/verified/' || gen_random_uuid() || '.jpg', 'image/jpeg', 10, 'verified', now(),
+                $2, 'private', now(), 0, 10
+         FROM users WHERE email = $1 RETURNING id`,
+        [email, purpose],
+      );
+      return rows[0]!.id;
+    };
+    const mine = await photo(c.email, "profile_photo");
+    const theirs = await photo(other.email, "profile_photo");
+    const reference = await photo(c.email, "appointment_reference");
+
+    for (const avatarMediaId of [theirs, reference]) {
+      const refused = await patch(
+        "client",
+        "/api/v1/clients/me",
+        { avatarMediaId },
+        c.cookie,
+      );
+      expect(refused.status).toBe(422);
+    }
+    const unknownWorld = await patch(
+      "client",
+      "/api/v1/clients/me",
+      { worlds: ["hair", "nowhere"] },
+      c.cookie,
+    );
+    expect(unknownWorld.status).toBe(422);
+
+    const saved = await patch(
+      "client",
+      "/api/v1/clients/me",
+      { avatarMediaId: mine, worlds: ["skin", "hair"], city: "Harlem" },
+      c.cookie,
+    );
+    expect(saved.status).toBe(200);
+    const { data } = await json(saved);
+    expect(data).toMatchObject({
+      city: "Harlem",
+      avatar: { mediaId: mine, accessUrl: `/api/v1/media/${mine}` },
+    });
+    expect([...data.worlds].sort()).toEqual(["hair", "skin"]);
+
+    const cleared = await json(
+      await patch(
+        "client",
+        "/api/v1/clients/me",
+        { avatarMediaId: null, worlds: [] },
+        c.cookie,
+      ),
+    );
+    expect(cleared.data).toMatchObject({ avatar: null, worlds: [] });
+  });
+
+  it("retires replaced and removed photos and keeps worlds across sessions", async () => {
+    await insertWorld("hair");
+    await insertWorld("nails");
+    const c = await actor("CLIENT");
+    const other = await actor("CLIENT");
+    const photo = async (email: string) => {
+      const { rows } = await getPool().query<{ id: string }>(
+        `INSERT INTO media_assets (owner_id, storage_key, mime_type, size_bytes, status, verified_at,
+                                   purpose, visibility, upload_expires_at, staging_bytes, reserved_bytes)
+         SELECT id, 'media/verified/' || gen_random_uuid() || '.jpg', 'image/jpeg', 10, 'verified', now(),
+                'profile_photo', 'private', now(), 0, 10
+         FROM users WHERE email = $1 RETURNING id`,
+        [email],
+      );
+      return rows[0]!.id;
+    };
+    const status = async (id: string) =>
+      (
+        await getPool().query<{ status: string; due: boolean }>(
+          `SELECT status, cleanup_after <= now() AS due FROM media_assets WHERE id = $1`,
+          [id],
+        )
+      ).rows[0];
+    const first = await photo(c.email);
+    const second = await photo(c.email);
+    const theirs = await photo(other.email);
+    const save = (body: Record<string, unknown>) =>
+      patch("client", "/api/v1/clients/me", body, c.cookie);
+
+    expect(
+      (await save({ avatarMediaId: first, worlds: ["nails", "hair"] })).status,
+    ).toBe(200);
+    // Saving the same photo again keeps it.
+    expect((await save({ avatarMediaId: first })).status).toBe(200);
+    expect(await status(first)).toMatchObject({ status: "verified" });
+
+    // Replacing retires the old photo for the cleanup worker.
+    const replaced = await json(await save({ avatarMediaId: second }));
+    expect(replaced.data.avatar).toMatchObject({ mediaId: second });
+    expect(await status(first)).toEqual({ status: "deleted", due: true });
+    // The retired photo cannot be set again.
+    expect((await save({ avatarMediaId: first })).status).toBe(422);
+
+    // A city-only edit leaves the photo alone.
+    expect((await save({ city: "Astoria" })).status).toBe(200);
+    expect(await status(second)).toMatchObject({ status: "verified" });
+
+    // A fresh session reads the same worlds and photo.
+    const again = await login(c.email);
+    const reread = await json(
+      await get("client", "/api/v1/clients/me", again.cookie),
+    );
+    expect(reread.data).toMatchObject({
+      avatar: { mediaId: second },
+      worlds: ["hair", "nails"],
+    });
+
+    // Removing the photo retires it too; another client's photo is untouched.
+    expect((await save({ avatarMediaId: null })).status).toBe(200);
+    expect(await status(second)).toEqual({ status: "deleted", due: true });
+    expect(await status(theirs)).toMatchObject({ status: "verified" });
+
+    // A photo deleted after it was set is no longer shown.
+    const third = await photo(c.email);
+    expect((await save({ avatarMediaId: third })).status).toBe(200);
+    await getPool().query(
+      `UPDATE media_assets SET status = 'deleted', deleted_at = now() WHERE id = $1`,
+      [third],
+    );
+    const hidden = await json(
+      await get("client", "/api/v1/clients/me", c.cookie),
+    );
+    expect(hidden.data.avatar).toBeNull();
   });
 
   it("returns an empty private history for a client without completed appointments", async () => {

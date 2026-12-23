@@ -1,0 +1,412 @@
+/* Client onboarding: one mobile column (390px design frame), centred on wider
+   screens, over a white canvas with three soft World-colour glows. */
+
+.screen {
+  min-height: 100svh;
+  background:
+    radial-gradient(
+      70% 34% at 0% 0%,
+      rgb(57 117 239 / 20%),
+      rgb(57 117 239 / 0%)
+    ),
+    radial-gradient(
+      62% 30% at 100% 2%,
+      rgb(235 165 43 / 16%),
+      rgb(235 165 43 / 0%)
+    ),
+    radial-gradient(
+      72% 34% at 100% 58%,
+      rgb(195 79 168 / 20%),
+      rgb(195 79 168 / 0%)
+    ),
+    var(--color-white);
+  color: var(--color-ink);
+}
+
+.column {
+  display: flex;
+  width: min(100%, 440px);
+  min-height: 100svh;
+  flex-direction: column;
+  margin-inline: auto;
+  padding: 36px 24px max(32px, env(safe-area-inset-bottom));
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .column > :not(.progress) {
+    animation: step-in var(--motion-slow) var(--ease-out) backwards;
+  }
+}
+
+@keyframes step-in {
+  from {
+    opacity: 0;
+    translate: 0 10px;
+  }
+}
+
+/* ------------------------------------------------------------- Progress */
+
+.bars {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 4px;
+}
+
+.bars span {
+  height: 3px;
+  border-radius: 2px;
+  background: #e3e2e6;
+  transition: background-color var(--motion-base) var(--ease-out);
+}
+
+.bars span[data-done="true"] {
+  background: var(--color-ink);
+}
+
+.progress p {
+  margin-top: 18px;
+  color: #5f5f6b;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+/* ------------------------------------------------------------- Type */
+
+.title {
+  margin-top: 22px;
+  font: var(--display-weight) clamp(40px, 11.5vw, 46px) / 1.02 var(--display);
+  font-variation-settings: var(--display-axes);
+  letter-spacing: -0.02em;
+  text-transform: none;
+}
+
+.title:focus {
+  outline: none;
+}
+
+.description {
+  margin-top: 12px;
+  color: #4b4b57;
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+/* ------------------------------------------------------------- Buttons */
+
+.footer {
+  display: grid;
+  gap: 14px;
+  margin-top: auto;
+  padding-top: 28px;
+}
+
+.primary {
+  min-height: 50px;
+  padding: 0 24px;
+  border: 0;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #4a6ae3 0%, #7d58db 48%, #d8566e 100%);
+  box-shadow: 0 14px 26px -16px #6c4fd0;
+  color: var(--color-white);
+  font-size: 15px;
+  font-weight: 700;
+  transition:
+    filter var(--motion-fast) var(--ease-out),
+    opacity var(--motion-fast) var(--ease-out),
+    scale var(--motion-fast) var(--ease-out);
+}
+
+.primary:hover:not(:disabled) {
+  filter: brightness(1.06);
+}
+
+.primary:active:not(:disabled) {
+  scale: 0.98;
+}
+
+.primary:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+
+.primary[aria-busy="true"] {
+  cursor: progress;
+  opacity: 0.8;
+}
+
+.primary:focus-visible,
+.outline:focus-visible,
+.skip:focus-visible,
+.suggestions button:focus-visible,
+.worlds button:focus-visible {
+  outline: 2px solid var(--color-ink);
+  outline-offset: 3px;
+}
+
+.outline {
+  min-height: 48px;
+  flex: 1;
+  border: 1.5px solid transparent;
+  border-radius: 999px;
+  background:
+    linear-gradient(var(--color-white), var(--color-white)) padding-box,
+    linear-gradient(90deg, #4a6ae3, #a656c2) border-box;
+  color: var(--color-ink);
+  font-size: 15px;
+  font-weight: 700;
+  transition: scale var(--motion-fast) var(--ease-out);
+}
+
+.outline:active {
+  scale: 0.98;
+}
+
+.skip {
+  justify-self: center;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 0;
+  background: transparent;
+  color: var(--color-ink);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+/* ------------------------------------------------------------- Step 2 */
+
+.portrait {
+  position: relative;
+  width: min(230px, 62vw);
+  aspect-ratio: 230 / 302;
+  margin: 28px auto 0;
+  overflow: hidden;
+  border-radius: 50% / 38%;
+  background: linear-gradient(160deg, #e9e6fb, #f7e8f1);
+}
+
+.portrait img {
+  object-fit: cover;
+}
+
+.portraitEmpty {
+  display: grid;
+  height: 100%;
+  place-items: center;
+}
+
+.portraitEmpty svg {
+  fill: none;
+  stroke: #8f86c9;
+  stroke-linecap: round;
+  stroke-width: 2.5;
+}
+
+.photoActions {
+  display: flex;
+  gap: 10px;
+  margin-top: 28px;
+}
+
+/* ------------------------------------------------------------- Step 3 */
+
+.form {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+}
+
+.label {
+  margin-top: 26px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.input {
+  min-height: 48px;
+  margin-top: 8px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 14px;
+  background: rgb(17 17 21 / 7%);
+  color: var(--color-ink);
+  font-size: 16px;
+}
+
+.input::placeholder {
+  color: #8a8a95;
+}
+
+.input:focus-visible {
+  outline: 2px solid var(--color-ink);
+  outline-offset: 2px;
+}
+
+.suggestions {
+  margin-top: 4px;
+  padding: 0;
+  list-style: none;
+}
+
+.suggestions li {
+  border-bottom: 1px solid #e4e2e8;
+}
+
+.suggestions button {
+  display: flex;
+  width: 100%;
+  min-height: 54px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-ink);
+  font-size: 15px;
+  text-align: left;
+}
+
+.suggestions button[aria-pressed="true"] {
+  font-weight: 700;
+}
+
+.suggestions svg {
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.6;
+}
+
+/* ------------------------------------------------------------- Step 4 */
+
+/* Edge to edge: the tiles run to the sides of the column. */
+.worlds {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 2px;
+  margin: 22px -24px 0;
+  padding: 0;
+  list-style: none;
+}
+
+.worlds button {
+  display: grid;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-ink);
+  text-align: left;
+}
+
+.worldImage {
+  position: relative;
+  display: block;
+  aspect-ratio: 193 / 100;
+  overflow: hidden;
+}
+
+.worldImage img {
+  object-fit: cover;
+  transition: scale var(--motion-slow) var(--ease-out);
+}
+
+.worlds button[aria-pressed="true"] .worldImage img {
+  scale: 1.04;
+}
+
+.worldLabel {
+  display: flex;
+  min-height: 30px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 12px;
+  background: #f1f0f3;
+  font-size: 13px;
+  font-weight: 700;
+  transition:
+    background-color var(--motion-base) var(--ease-out),
+    color var(--motion-base) var(--ease-out);
+}
+
+.worldLabel svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 2;
+}
+
+.worlds button[aria-pressed="true"] .worldLabel {
+  background: var(--world-vivid);
+  color: var(--world-on);
+}
+
+/* ------------------------------------------------------------- Step 5 */
+
+.welcome {
+  position: relative;
+  display: flex;
+  width: min(100%, 440px);
+  min-height: 100svh;
+  flex-direction: column;
+  margin-inline: auto;
+  background: var(--color-paper);
+  color: var(--color-ink);
+}
+
+.welcomePhoto {
+  position: relative;
+  height: 62svh;
+  flex: none;
+}
+
+.welcomePhoto img {
+  object-fit: cover;
+  object-position: 50% 25%;
+}
+
+/* The panel steps up into the photo on the left, leaving the photo to run
+   down the right edge. */
+.welcomePanel {
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  padding: 0 24px max(32px, env(safe-area-inset-bottom));
+}
+
+.welcomePanel::before {
+  position: absolute;
+  top: -44px;
+  left: 0;
+  width: 86%;
+  height: 44px;
+  background: var(--color-paper);
+  content: "";
+}
+
+.welcomePanel .title {
+  position: relative;
+  margin-top: -26px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .welcomePhoto img {
+    animation: welcome-photo 1.2s var(--ease-out) backwards;
+  }
+
+  .welcomePanel .title {
+    animation: step-in 900ms 250ms var(--ease-out) backwards;
+  }
+}
+
+@keyframes welcome-photo {
+  from {
+    opacity: 0;
+    scale: 1.06;
+  }
+}

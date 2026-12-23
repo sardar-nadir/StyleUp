@@ -46,3 +46,15 @@ supported World memberships or explicit waitlist choices. The account area
 shows the assigned GlowID and the API’s Professional readiness checklist.
 The MVP account and media APIs do not attach profile photos, persist separate
 Client World preferences, or geocode coordinates to an address.
+
+## Client onboarding
+
+After signup, a client goes through `/onboarding` in one mobile column (the
+390 × 844 design frame, centred on wider screens): photo (step 2 of 4), location
+(3), Beauty Worlds (4), then "You're in". The canvas is white with three soft
+glows: blue `#3975EF` at 20% top left, gold `#EBA52B` at 16% top right and
+magenta `#C34FA8` at 20% on the right. Titles use the site display face. The
+primary action is the blue-violet-coral gradient pill; secondary actions are
+white pills with a gradient border. World tiles use one fixed category image
+per World and take the World colour when chosen. Professionals keep the
+existing two-step onboarding.

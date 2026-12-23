@@ -25,6 +25,7 @@ const EXPECTED_TABLES = [
   "booking_status_history",
   "bookings",
   "client_profiles",
+  "client_worlds",
   "glow_ids",
   "look_media",
   "look_services",

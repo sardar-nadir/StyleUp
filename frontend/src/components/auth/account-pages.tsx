@@ -1,5 +1,7 @@
 "use client";
 
+import { ClientOnboarding } from "@/components/onboarding/client-onboarding";
+
 import { AccountHome, Onboarding, ProtectedAccount } from "./glowid-onboarding";
 
 export function AccountPage() {
@@ -16,6 +18,8 @@ export function OnboardingPage() {
       {(account) =>
         account.role === "ADMIN" ? (
           <AccountHome account={account} />
+        ) : account.role === "CLIENT" ? (
+          <ClientOnboarding account={account} />
         ) : (
           <Onboarding account={account} />
         )

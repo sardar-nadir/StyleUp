@@ -75,8 +75,8 @@ export const mediaAssets = pgTable(
     check(
       "media_assets_reservation_valid",
       sql`(${t.purpose} IS NULL AND ${t.uploadExpiresAt} IS NULL AND ${t.reservedBytes} IS NULL AND ${t.cleanupAfter} IS NULL AND ${t.stagingBytes} = 0)
-        OR (${t.purpose} IS NOT NULL AND ${t.purpose} IN ('portfolio', 'appointment_reference')
-          AND (${t.purpose} <> 'appointment_reference' OR ${t.visibility} = 'private')
+        OR (${t.purpose} IS NOT NULL AND ${t.purpose} IN ('portfolio', 'appointment_reference', 'profile_photo')
+          AND (${t.purpose} NOT IN ('appointment_reference', 'profile_photo') OR ${t.visibility} = 'private')
           AND ${t.uploadExpiresAt} IS NOT NULL AND ${t.reservedBytes} IS NOT NULL
           AND ${t.reservedBytes} >= ${t.stagingBytes} AND ${t.stagingBytes} >= 0
           AND (${t.stagingBytes} = 0 OR ${t.cleanupAfter} IS NOT NULL))`,

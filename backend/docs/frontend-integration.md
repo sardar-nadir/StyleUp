@@ -197,9 +197,19 @@ Public payloads are allowlists: they never contain email, internal ids or histor
 ### Client profile
 
 `GET /api/v1/clients/me` → `{ glowId, displayName, bio, city, isPublic, shareUrl,
-history: { available, items } }`.
+avatar, worlds, history: { available, items } }`.
 `PATCH` any of `displayName` (≤80), `bio` (≤500, nullable), `city` (≤80, nullable),
-`isPublic`. Private by default. A verified client sees up to five of their own
+`isPublic`, `avatarMediaId` and `worlds`. Private by default.
+
+Client onboarding uses the last two. For the photo, upload with purpose
+`profile_photo` (Clients only, always private; see image uploads below), then
+`PATCH { avatarMediaId }` with the verified asset's id; `null` clears it. Another
+user's asset, an unverified one or any other purpose is a 422. Replacing or
+clearing the photo deletes the previous one; the maintenance cleanup removes the
+file and frees its quota. `avatar` comes back as `{ mediaId, accessUrl }`, or
+`null` once the photo has been deleted: fetch `accessUrl` as the owner for a
+60-second signed URL. `worlds` is a set of World slugs (`["hair", "skin"]`) that replaces
+the saved set; it records interest and never changes what can be booked. A verified client sees up to five of their own
 completed appointments here and can page through `GET /api/v1/clients/me/history`.
 Public GlowID omits appointment history.
 
@@ -344,8 +354,9 @@ and signup time.
 ## Image uploads (Phase 04A)
 
 1. Send `POST /api/v1/media/uploads` with `{ contentType, sizeBytes, purpose,
-visibility? }`. Use `portfolio` as a verified Professional or
-   `appointment_reference` as a verified Client. Visibility defaults to
+visibility? }`. Use `portfolio` as a verified Professional, or
+   `appointment_reference` or `profile_photo` as a verified Client (both
+   always private). Visibility defaults to
    private. Only a Professional can request a public portfolio image.
 2. Send the original file as the direct PUT body to `data.upload.url` with
    `data.upload.headers`. Use `credentials: "omit"`. The browser derives

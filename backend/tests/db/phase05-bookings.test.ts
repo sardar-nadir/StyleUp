@@ -472,6 +472,12 @@ describe.skipIf(!dbEnabled)(
         }
       } finally {
         await worker.end();
+        // PostgreSQL 16+ only lets a role with that role's privileges run DROP
+        // OWNED. A Neon-style owner created the role but holds ADMIN without
+        // INHERIT, so it grants itself an inheriting membership first.
+        await owner.query(
+          "GRANT styleup_maintenance TO CURRENT_USER WITH INHERIT TRUE",
+        );
         await owner.query(
           "DROP OWNED BY styleup_maintenance; DROP ROLE styleup_maintenance",
         );

@@ -13,7 +13,7 @@ export const MAX_UPLOAD_BYTES = 5_000_000;
 export const uploadRequestSchema = z.strictObject({
   contentType: z.enum(Object.keys(MEDIA_TYPES) as [MediaType, ...MediaType[]]),
   sizeBytes: z.number().int().positive().max(MAX_UPLOAD_BYTES),
-  purpose: z.enum(["portfolio", "appointment_reference"]),
+  purpose: z.enum(["portfolio", "appointment_reference", "profile_photo"]),
   visibility: z.enum(["private", "public"]).default("private"),
 });
 

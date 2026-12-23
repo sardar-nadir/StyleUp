@@ -1304,6 +1304,16 @@ paths:
                 bio: { type: [string, "null"], maxLength: 500 }
                 city: { type: [string, "null"], maxLength: 80 }
                 isPublic: { type: boolean }
+                avatarMediaId:
+                  type: [string, "null"]
+                  format: uuid
+                  description: "The caller's own verified `profile_photo` upload, or null to clear. A replaced or cleared photo is deleted."
+                worlds:
+                  type: array
+                  maxItems: 12
+                  uniqueItems: true
+                  items: { type: string, pattern: "^[a-z][a-z0-9-]{1,30}$" }
+                  description: "Replaces the followed Beauty Worlds (slugs). Unknown slug: 422."
       responses:
         "200":
           {
@@ -3159,7 +3169,11 @@ components:
       properties:
         contentType: { type: string, enum: [image/jpeg, image/png, image/webp] }
         sizeBytes: { type: integer, minimum: 1, maximum: 5000000 }
-        purpose: { type: string, enum: [portfolio, appointment_reference] }
+        purpose:
+          {
+            type: string,
+            enum: [portfolio, appointment_reference, profile_photo],
+          }
         visibility: { type: string, enum: [private, public], default: private }
     MediaAsset:
       type: object
@@ -3167,7 +3181,11 @@ components:
         [id, purpose, status, visibility, contentType, sizeBytes, width, height]
       properties:
         id: { type: string, format: uuid }
-        purpose: { type: string, enum: [portfolio, appointment_reference] }
+        purpose:
+          {
+            type: string,
+            enum: [portfolio, appointment_reference, profile_photo],
+          }
         status: { type: string, enum: [pending, verified, rejected, deleted] }
         visibility: { type: string, enum: [private, public] }
         contentType: { type: string, enum: [image/jpeg, image/png, image/webp] }
@@ -3304,7 +3322,18 @@ components:
           }
     ClientProfile:
       type: object
-      required: [glowId, displayName, bio, city, isPublic, shareUrl, history]
+      required:
+        [
+          glowId,
+          displayName,
+          bio,
+          city,
+          isPublic,
+          shareUrl,
+          avatar,
+          worlds,
+          history,
+        ]
       properties:
         glowId: { type: string }
         displayName: { type: string }
@@ -3312,6 +3341,17 @@ components:
         city: { type: [string, "null"] }
         isPublic: { type: boolean }
         shareUrl: { type: string, format: uri }
+        avatar:
+          type: [object, "null"]
+          description: Private. `accessUrl` is the owner-only media endpoint.
+          required: [mediaId, accessUrl]
+          properties:
+            mediaId: { type: string, format: uuid }
+            accessUrl: { type: string }
+        worlds:
+          type: array
+          description: Slugs of followed Beauty Worlds, in world order.
+          items: { type: string }
         history:
           type: object
           description: Up to five completed appointments. Private to the verified client.

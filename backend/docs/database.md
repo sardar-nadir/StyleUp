@@ -37,7 +37,7 @@ previous migrations remain intact. Phase 04B uses the existing Look tables.
 | ----------------- | ------------------------------------------------------------------------------ |
 | Identity and auth | `users`, `sessions`, `accounts`, `verifications`, `rate_limits` (Better Auth)  |
 | Identity (ours)   | `glow_ids`, `client_profiles`, `professional_profiles`                         |
-| Worlds            | `beauty_worlds`, `professional_worlds`, `world_waitlist`                       |
+| Worlds            | `beauty_worlds`, `professional_worlds`, `client_worlds`, `world_waitlist`      |
 | Offering          | `professional_locations`, `services`                                           |
 | Media and Looks   | `media_assets`, `media_usage_counters`, `looks`, `look_media`, `look_services` |
 | Availability      | `working_hours`, `availability_exceptions`                                     |

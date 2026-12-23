@@ -1,7 +1,7 @@
 # Entity-relationship diagram
 
 Generated from the Drizzle schema by `npm run docs:erd`. Do not edit by hand.
-25 tables. `PK` primary key, `FK` foreign key, `UK` unique.
+26 tables. `PK` primary key, `FK` foreign key, `UK` unique.
 Relationship labels are the foreign-key columns; a composite key shows as
 `a+b`. `|o` on the parent side means the reference is optional.
 
@@ -114,6 +114,11 @@ erDiagram
     boolean is_public
     timestamptz created_at
     timestamptz updated_at
+  }
+  client_worlds {
+    uuid client_id PK,FK
+    uuid world_id PK,FK
+    timestamptz created_at
   }
   glow_ids {
     uuid id PK
@@ -302,6 +307,8 @@ erDiagram
   professional_locations |o--o{ bookings : "location_id+professional_id"
   users ||--o| client_profiles : "user_id"
   media_assets |o--o{ client_profiles : "avatar_media_id"
+  client_profiles ||--o{ client_worlds : "client_id"
+  beauty_worlds ||--o{ client_worlds : "world_id"
   users ||--o| glow_ids : "user_id"
   looks ||--o{ look_media : "look_id"
   media_assets ||--o{ look_media : "media_id"

@@ -128,6 +128,20 @@ describe("input schemas are strict", () => {
     }
   });
 
+  it("accepts a client's photo and a unique set of worlds", () => {
+    const parse = (input: unknown) =>
+      updateClientProfileSchema.safeParse(input).success;
+    expect(
+      parse({ avatarMediaId: "4c3f1a3e-5b52-4f5d-9d6f-2a1c0f3e9b10" }),
+    ).toBe(true);
+    expect(parse({ avatarMediaId: null })).toBe(true);
+    expect(parse({ avatarMediaId: "not-a-uuid" })).toBe(false);
+    expect(parse({ worlds: ["hair", "nails"] })).toBe(true);
+    expect(parse({ worlds: [] })).toBe(true);
+    expect(parse({ worlds: ["hair", "hair"] })).toBe(false);
+    expect(parse({ worlds: ["Hair"] })).toBe(false);
+  });
+
   it("only allows the two public account types", () => {
     expect(onboardingSchema.safeParse({ accountType: "CLIENT" }).success).toBe(
       true,
