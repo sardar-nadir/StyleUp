@@ -15,9 +15,38 @@ export class RequestError extends Error {
   constructor(
     readonly status: number,
     readonly code?: string,
+    /** Field names the server rejected (`details[].path`), never values. */
+    readonly fields: string[] = [],
+    /** The server's own message, matched only for codes whose text we write. */
+    readonly serverMessage?: string,
+    readonly retryAfterSeconds?: number,
   ) {
     super(`Request failed (${status})`);
   }
+}
+
+type ErrorBody = {
+  code?: string;
+  message?: unknown;
+  error?: { code?: string; details?: { path?: unknown }[] };
+};
+
+function requestError(response: Response, body: ErrorBody | undefined) {
+  const retry = Number(response.headers.get("retry-after"));
+  const message = typeof body?.message === "string" ? body.message : undefined;
+  const fields = (body?.error?.details ?? [])
+    .map(({ path }) => (typeof path === "string" ? path : ""))
+    .filter(Boolean);
+  // Sign-up names the rejected fields: "Invalid registration data: name".
+  const listed = /^Invalid registration data: ([\w, ]+)$/.exec(message ?? "");
+  if (listed) fields.push(...listed[1]!.split(", "));
+  return new RequestError(
+    response.status,
+    body?.error?.code ?? body?.code,
+    fields,
+    message,
+    Number.isFinite(retry) && retry > 0 ? retry : undefined,
+  );
 }
 
 export async function request<T>(
@@ -30,9 +59,7 @@ export async function request<T>(
     cache: "no-store",
   });
   const body = await response.json().catch(() => undefined);
-  if (!response.ok || body === undefined) {
-    throw new RequestError(response.status, body?.error?.code ?? body?.code);
-  }
+  if (!response.ok || body === undefined) throw requestError(response, body);
   return body as T;
 }
 
@@ -82,13 +109,61 @@ export function accountDestination(account: Account | null) {
   return "/account";
 }
 
+/**
+ * What the person can do about a rejected field, keyed by the server's field
+ * name (the first segment of `details[].path`). Fields a person cannot fix,
+ * such as an upload's purpose, are left out so the action's own message shows.
+ */
+const FIELD_MESSAGES: Record<string, string> = {
+  name: "Enter your full name, up to 100 characters.",
+  displayName: "Enter your name, up to 80 characters.",
+  email: "Enter a valid email address, like name@example.com.",
+  password: "Use a password of 10 to 128 characters.",
+  glowId:
+    "Choose a GlowID of 4 to 32 letters, numbers, hyphens or underscores. Some names are reserved.",
+  accountType: "Choose whether you’re joining as a client or a professional.",
+  bio: "Your bio is too long. Shorten it and try again.",
+  city: "Enter a place name of 80 characters or fewer.",
+  label: "Give this location a shorter name.",
+  addressLine1: "Check the street address.",
+  addressLine2: "Check the second address line.",
+  region: "Check the state or region.",
+  postalCode: "Check the ZIP or postal code.",
+  countryCode: "Choose a country from the list.",
+  businessName: "Use 120 characters or fewer for your business name.",
+  websiteUrl: "Enter a full website address that starts with https://.",
+  timezone: "Choose a time zone from the list.",
+  worlds: "Choose your Beauty Worlds from the list.",
+  avatarMediaId: "Your photo didn’t finish saving. Choose it again.",
+  contentType: "Choose a JPG, PNG, WebP or HEIC photo.",
+  sizeBytes: "This photo is too large. Choose one under 5 MB.",
+};
+
+/** The server's password rules, in the words the sign-up form uses. */
+const PASSWORD_MESSAGES: [RegExp, string][] = [
+  [/at least/i, "Use at least 10 characters for your password."],
+  [/at most/i, "Use 128 characters or fewer for your password."],
+  [
+    /too common/i,
+    "This password is too common. Choose a longer or less predictable one.",
+  ],
+  [/email/i, "Your password can’t contain your email address."],
+  [/repeated/i, "Your password can’t be one character repeated."],
+];
+
+function waitMessage(seconds?: number) {
+  if (!seconds) return "Too many attempts. Wait a few minutes, then try again.";
+  if (seconds <= 60) return "Too many attempts. Try again in a minute.";
+  const minutes = Math.ceil(seconds / 60);
+  return `Too many attempts. Try again in ${minutes} minutes.`;
+}
+
 export function errorMessage(error: unknown, fallback: string) {
   if (error instanceof TypeError)
     return "We couldn’t connect to StyleUp. Check your connection and try again.";
   if (!(error instanceof RequestError)) return fallback;
 
-  if (error.status === 429)
-    return "Too many attempts. Wait a little before trying again.";
+  if (error.status === 429) return waitMessage(error.retryAfterSeconds);
   if (error.code === "PASSWORD_RECOVERY_UNAVAILABLE")
     return "Password recovery is temporarily unavailable.";
   if (error.status >= 500)
@@ -96,14 +171,24 @@ export function errorMessage(error: unknown, fallback: string) {
 
   switch (error.code) {
     case "WEAK_PASSWORD":
-      return "Choose a less common password that doesn’t contain your email name.";
+      return (
+        PASSWORD_MESSAGES.find(([rule]) =>
+          rule.test(error.serverMessage ?? ""),
+        )?.[1] ?? "Choose a stronger password."
+      );
+    case "PASSWORD_TOO_SHORT":
+      return "Use at least 10 characters for your password.";
+    case "PASSWORD_TOO_LONG":
+      return "Use 128 characters or fewer for your password.";
+    case "INVALID_EMAIL":
+      return FIELD_MESSAGES.email!;
     case "USER_ALREADY_EXISTS":
     case "USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL":
       return "There’s already an account with this email. Sign in or reset your password.";
     case "INVALID_GLOW_ID":
-      return "Choose a valid, unreserved GlowID.";
+      return FIELD_MESSAGES.glowId!;
     case "GLOW_ID_TAKEN":
-      return "This GlowID is already taken.";
+      return "This GlowID is already taken. Try another.";
     case "INVALID_EMAIL_OR_PASSWORD":
       return "The email or password is incorrect.";
     case "INVALID_TOKEN":
@@ -113,7 +198,12 @@ export function errorMessage(error: unknown, fallback: string) {
     case "EMAIL_NOT_VERIFIED":
       return "Verify your email before continuing.";
     case "VALIDATION_ERROR":
-      return "Check the form fields and try again.";
+    case "INVALID_REQUEST": {
+      const field = error.fields
+        .map((path) => path.split(".")[0]!)
+        .find((name) => name in FIELD_MESSAGES);
+      return field ? FIELD_MESSAGES[field]! : fallback;
+    }
     default:
       return fallback;
   }
