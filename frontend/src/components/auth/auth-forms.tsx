@@ -16,6 +16,7 @@ import {
   getAccount,
   RequestError,
   write,
+  type Account,
   type AccountType,
 } from "@/lib/styleup-api";
 
@@ -89,6 +90,18 @@ function AccountChoice({
 
 type ContinueTo = "onboarding" | "account";
 
+/**
+ * Where a signed-in person goes next: an unfinished step first, then the page
+ * they were sent from, else GlowFeed for clients and the account page for
+ * professionals and admins.
+ */
+function signedInHome(account: Account, continueTo?: ContinueTo) {
+  const destination = accountDestination(account);
+  if (destination !== "/account") return destination;
+  if (continueTo) return `/${continueTo}`;
+  return account.role === "CLIENT" ? "/glowfeed" : destination;
+}
+
 export function Credentials({
   mode,
   role,
@@ -120,12 +133,7 @@ export function Credentials({
     if (!session.account) return;
     if (mode === "signup" && session.account.onboarding.accountTypeRequired)
       return;
-    const destination = accountDestination(session.account);
-    router.replace(
-      destination === "/account" && continueTo === "onboarding"
-        ? "/onboarding"
-        : destination,
-    );
+    router.replace(signedInHome(session.account, continueTo));
   }, [continueTo, mode, router, session.account]);
 
   if (session.error) {
@@ -304,12 +312,7 @@ export function Credentials({
               await write("/api/auth/sign-in/email", { email, password });
               const account = await getAccount();
               if (!account) throw new RequestError(401);
-              const destination = accountDestination(account);
-              router.replace(
-                destination === "/account" && continueTo === "onboarding"
-                  ? "/onboarding"
-                  : destination,
-              );
+              router.replace(signedInHome(account, continueTo));
             },
             signup
               ? "We couldn’t create your account. Check your details and try again."
@@ -540,22 +543,27 @@ export function VerifyEmail({
     ? account.emailVerified || account.emailVerificationRequired === false
     : account === null && policy?.emailVerificationRequired === false;
   const destination = accountDestination(account ?? null);
+  // The link in the sign-up email continues to onboarding.
+  const next =
+    account && destination === "/account"
+      ? callback
+        ? "/onboarding"
+        : signedInHome(account)
+      : destination;
   const shouldContinue =
     canContinue &&
     (!failed || !account || account.emailVerificationRequired === false);
 
   useEffect(() => {
     if (!shouldContinue) return;
-    router.replace(
-      destination === "/account" && callback ? "/onboarding" : destination,
-    );
-  }, [callback, destination, router, shouldContinue]);
+    router.replace(next);
+  }, [next, router, shouldContinue]);
 
   if (shouldContinue) {
     return (
       <AuthShell title="Continue to StyleUp">
         <p className={styles.related}>
-          <Link href={destination}>Continue</Link>
+          <Link href={next}>Continue</Link>
         </p>
       </AuthShell>
     );
