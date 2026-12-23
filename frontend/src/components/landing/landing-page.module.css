@@ -312,7 +312,7 @@
   display: grid;
   justify-items: center;
   padding: clamp(96px, 14vw, 168px) 20px;
-  color: var(--color-ink);
+  color: var(--color-white);
   text-align: center;
 }
 .closing h2 {
@@ -336,7 +336,7 @@
   border: 3px solid var(--color-white);
   border-radius: 50%;
   background: var(--world-vivid);
-  box-shadow: 0 6px 14px -6px #1d1a3a66;
+  box-shadow: 0 6px 16px -6px #0a072699;
 }
 @media (prefers-reduced-motion: no-preference) {
   .closingDots span {
@@ -378,32 +378,35 @@
 .closingActions button {
   min-height: 54px;
   padding: 0 28px;
-  border: 0;
+  border: 1px solid transparent;
   border-radius: 999px;
-  background: var(--color-ink);
-  box-shadow: 0 12px 26px -14px #11111599;
-  color: var(--color-white);
+  background: var(--color-white);
+  box-shadow: 0 12px 30px -12px #0a0726a6;
+  color: var(--color-ink);
   font-size: 15px;
   font-weight: 700;
   transition:
     background-color var(--motion-fast) var(--ease-out),
     scale var(--motion-fast) var(--ease-out);
 }
-.closingActions button[data-variant="light"] {
-  background: var(--color-white);
-  color: var(--color-ink);
+/* Frosted glass, so the client action leads. */
+.closingActions button[data-variant="glass"] {
+  border-color: #ffffff4d;
+  background: #ffffff1f;
+  backdrop-filter: blur(14px) saturate(1.4);
+  color: var(--color-white);
 }
 .closingActions button:hover {
-  background: #2a2a33;
+  background: var(--color-lavender);
 }
-.closingActions button[data-variant="light"]:hover {
-  background: #ffffffd9;
+.closingActions button[data-variant="glass"]:hover {
+  background: #ffffff33;
 }
 .closingActions button:active {
   scale: 0.97;
 }
 .closingActions button:focus-visible {
-  outline: 2px solid var(--color-ink);
+  outline: 2px solid var(--color-white);
   outline-offset: 3px;
 }
 

@@ -32,6 +32,7 @@ export function LandingHero({
     <section
       className={`world-blend ${styles.hero}`}
       aria-labelledby="hero-heading"
+      data-dark
     >
       <div className={styles.mark} aria-hidden="true">
         {WORLDS.map(({ slug }, index) => (

@@ -28,7 +28,7 @@
   border: clamp(3px, 0.8vw, 5px) solid var(--color-white);
   border-radius: 50%;
   background: var(--world-vivid);
-  box-shadow: 0 10px 22px -8px #1d1a3a66;
+  box-shadow: 0 10px 24px -8px #0a072699;
   translate: -50% -50%;
 }
 
@@ -91,7 +91,8 @@
 }
 
 .hero h1 {
-  color: var(--color-ink);
+  color: var(--color-white);
+  text-shadow: 0 2px 30px #0a072640;
 }
 
 .hero h1 span {
@@ -102,7 +103,7 @@
 .description {
   max-width: 34ch;
   margin-top: 18px;
-  color: var(--color-ink);
+  color: var(--color-white);
   font-size: 19px;
   font-weight: 700;
   line-height: 1.4;
@@ -115,22 +116,36 @@
   margin-top: 30px;
 }
 
+/* Frosted glass on the blend: the white button carries the emphasis. */
 .request label > span:last-child {
   min-height: 54px;
   padding-inline: 20px;
-  border-color: transparent;
+  border-color: #ffffff4d;
   border-radius: 999px;
-  box-shadow: 0 10px 24px -14px #1d1a3a59;
-  background: var(--color-white);
+  background: #ffffff1f;
+  backdrop-filter: blur(14px) saturate(1.4);
+  color: #ffffffd9;
   font-weight: 650;
+}
+
+.request input {
+  color: var(--color-white);
+}
+
+.request input::placeholder {
+  color: #ffffffb3;
+}
+
+.request label > span:last-child:focus-within {
+  outline-color: var(--color-white);
 }
 
 .hero .primaryAction {
   min-height: 54px;
   border-radius: 999px;
-  background: var(--color-ink);
-  box-shadow: 0 12px 26px -12px #1d1a3a8c;
-  color: var(--color-white);
+  background: var(--color-white);
+  box-shadow: 0 12px 30px -12px #0a0726a6;
+  color: var(--color-ink);
   font-size: 15px;
   font-weight: 650;
   transition:
@@ -140,8 +155,8 @@
 }
 
 .hero .primaryAction:hover:not(:disabled) {
-  background: #2a2a33;
-  box-shadow: 0 16px 30px -12px #1d1a3aa6;
+  background: var(--color-lavender);
+  box-shadow: 0 16px 34px -12px #0a0726bf;
 }
 
 .hero .primaryAction:active {

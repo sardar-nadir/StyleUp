@@ -151,6 +151,7 @@ function Closing({ onJoin }: { onJoin: (role: AccountType) => void }) {
     <section
       className={`world-blend ${styles.closing}`}
       aria-labelledby="closing-heading"
+      data-dark
     >
       <span className={styles.closingDots} aria-hidden="true">
         {WORLDS.map(({ slug }) => (
@@ -165,7 +166,7 @@ function Closing({ onJoin }: { onJoin: (role: AccountType) => void }) {
         </button>
         <button
           type="button"
-          data-variant="light"
+          data-variant="glass"
           onClick={() => onJoin("PROFESSIONAL")}
         >
           Join as a professional

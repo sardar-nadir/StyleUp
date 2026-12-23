@@ -182,58 +182,66 @@ p {
   text-wrap: pretty;
 }
 
-/* The six World colours as equal, slowly drifting fields. Opens (hero) and
-   closes (final call) the landing page. */
+/* The six World colours as soft lights over a deep indigo, slowly drifting.
+   Opens (hero) and closes (final call) the landing page, with white text.
+   The darker Worlds (Hair, Eyes, Nails) light the centre; the lighter ones
+   (Makeup, Body, Skin) stay at the edges, so text keeps WCAG AA contrast.
+   The blur mixes neighbouring lights; the grain keeps the mix from banding. */
 .world-blend {
   position: relative;
   isolation: isolate;
   overflow: hidden;
-  background: linear-gradient(
-    120deg,
-    var(--world-hair-vivid),
-    var(--world-nails-vivid),
-    var(--world-makeup-vivid),
-    var(--world-body-vivid),
-    var(--world-skin-vivid),
-    var(--world-eyes-vivid)
-  );
+  background: #1e1650;
+  color: var(--color-white);
 }
 
 .world-blend::before {
   position: absolute;
-  z-index: -1;
-  inset: -20%;
+  z-index: -2;
+  inset: -30%;
   background:
     radial-gradient(
-      ellipse 32% 38% at 25% 32%,
-      var(--world-hair-vivid) 30%,
-      transparent
+      34% 40% at 30% 36%,
+      var(--world-hair-vivid),
+      transparent 72%
     ),
     radial-gradient(
-      ellipse 32% 38% at 50% 30%,
-      var(--world-nails-vivid) 30%,
-      transparent
+      34% 40% at 70% 36%,
+      var(--world-nails-vivid),
+      transparent 72%
     ),
     radial-gradient(
-      ellipse 32% 38% at 75% 32%,
-      var(--world-makeup-vivid) 30%,
-      transparent
+      28% 32% at 82% 64%,
+      var(--world-makeup-vivid),
+      transparent 72%
     ),
     radial-gradient(
-      ellipse 32% 38% at 75% 68%,
-      var(--world-body-vivid) 30%,
-      transparent
+      24% 26% at 72% 74%,
+      var(--world-body-vivid),
+      transparent 70%
     ),
     radial-gradient(
-      ellipse 32% 38% at 50% 70%,
-      var(--world-skin-vivid) 30%,
-      transparent
+      26% 30% at 22% 72%,
+      var(--world-skin-vivid),
+      transparent 70%
     ),
     radial-gradient(
-      ellipse 32% 38% at 25% 68%,
-      var(--world-eyes-vivid) 30%,
-      transparent
+      44% 46% at 50% 50%,
+      var(--world-eyes-vivid),
+      transparent 78%
     );
+  filter: blur(64px) saturate(1.2);
+  content: "";
+}
+
+.world-blend::after {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  mix-blend-mode: soft-light;
+  opacity: 0.22;
+  pointer-events: none;
   content: "";
 }
 
