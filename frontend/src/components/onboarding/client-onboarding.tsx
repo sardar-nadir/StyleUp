@@ -664,7 +664,7 @@ function Welcome({ name, portrait }: { name: string; portrait: string }) {
           )}
         </h1>
         <div className={styles.footer}>
-          <PrimaryButton onClick={() => router.push("/account")}>
+          <PrimaryButton onClick={() => router.push("/glowfeed")}>
             Open GlowFeed
           </PrimaryButton>
         </div>

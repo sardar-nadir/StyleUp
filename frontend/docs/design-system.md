@@ -23,6 +23,28 @@ The [landing frame](https://www.figma.com/design/1458WP5ZBhhPIg1JK8EjTL/Untitled
 - The people, handles, counts and prices shown are illustrative, and the page carries no "example" labels. Circles, GlowClips, Snips and shopping are previews of the product vision; only Hair is bookable in the MVP.
 - Inline navigation starts at 1024 px. Public discovery and waitlists use the existing gateway paths. Read availability from the World capabilities returned by the API. Contact and legal destinations are pending approved links.
 
+## GlowFeed
+
+`/glowfeed` is the app's home: the onboarding welcome and the client account
+link to it. It reads `GET /api/v1/feed?world=hair` (the MVP feed is Hair only),
+newest first, 12 per page with infinite scroll. Cards are white with a 4:5
+photo, the Look title in the display face, the professional and an advisory
+next opening. Look photos are private R2 objects: each card asks
+`/api/v1/media/{id}` for a short-lived signed link only when it nears the
+screen, and links are reused until they near expiry, since each one is charged
+to the media budget. `/looks/{publicId}` shows a Look with its photos (swipe
+on phones, sticky on desktop), services, prices and openings.
+
+Until Hair professionals publish, and after the last real page, GlowFeed shows
+eight Hair picks from `src/components/glowfeed/hair-picks.ts` (photos in
+`public/styleup/glowfeed/`), each with a page at `/glowfeed/picks/{slug}`.
+Picks name no professional, price or opening and say they are picked by
+StyleUp. Only Hair photos are used.
+
+Real Look photos need `NEXT_PUBLIC_MEDIA_BASE_URL` set to the R2 download
+origin at build time, so the CSP allows them as images. Booking from a Look
+and the public professional profile are not built yet.
+
 ## Interim photographs
 
 The landing sections reference interim photographs in `public/styleup/` through `WORLD_STORIES` in `src/components/landing/content.ts` and `PHOTO` in `src/components/landing/landing-sections.tsx`. Replace them with approved exports per World; Body and Skin currently reuse near-identical crops.

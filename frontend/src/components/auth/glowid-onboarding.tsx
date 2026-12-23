@@ -583,6 +583,11 @@ export function AccountHome({ account }: { account: Account }) {
           </p>
         )}
       </div>
+      {account.role === "CLIENT" && (
+        <Link href="/glowfeed" className={styles.textButton}>
+          Open GlowFeed
+        </Link>
+      )}
       {account.role === "ADMIN" && <AdminWaitlist />}
       {professional && (
         <div className={styles.checklist}>
