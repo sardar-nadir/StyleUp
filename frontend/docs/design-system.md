@@ -56,5 +56,11 @@ glows: blue `#3975EF` at 20% top left, gold `#EBA52B` at 16% top right and
 magenta `#C34FA8` at 20% on the right. Titles use the site display face. The
 primary action is the blue-violet-coral gradient pill; secondary actions are
 white pills with a gradient border. World tiles use one fixed category image
-per World and take the World colour when chosen. Professionals keep the
-existing two-step onboarding.
+per World and take the World colour when chosen. From 960px the steps move to
+the right half and the left half shows the profile being built, on the World
+blend: a frosted card with the photo, name, GlowID, area and chosen Worlds,
+updated as the client answers (hidden from assistive technology, since the
+form says the same). The Worlds grid becomes three columns, shorter on screens
+under 820px tall, and "You're in" splits into the photo and the greeting. The
+greeting uses the whole name, since names do not split reliably. Professionals
+keep the existing two-step onboarding.

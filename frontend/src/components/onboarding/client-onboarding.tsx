@@ -131,6 +131,13 @@ export function ClientOnboarding({ account }: { account: Account }) {
 
   return (
     <main className={styles.screen}>
+      <ProfilePreview
+        name={account.name}
+        glowId={account.glowId}
+        photo={photo?.url}
+        city={city}
+        worlds={worlds}
+      />
       <div className={styles.column} key={step}>
         <Progress step={step} />
         {step === 2 && (
@@ -185,6 +192,73 @@ function Progress({ step }: { step: number }) {
         Step {step} of {TOTAL_STEPS}
       </p>
     </div>
+  );
+}
+
+/**
+ * Wide screens only: the profile taking shape beside the steps, on the World
+ * blend. It repeats what the form already says, so it is hidden from assistive
+ * technology.
+ */
+function ProfilePreview({
+  name,
+  glowId,
+  photo,
+  city,
+  worlds,
+}: {
+  name: string;
+  glowId: string | null;
+  photo?: string;
+  city: string;
+  worlds: string[];
+}) {
+  const chosen = WORLDS.filter(({ slug }) => worlds.includes(slug));
+  const area = city.trim();
+  return (
+    <aside className={`world-blend ${styles.aside}`} aria-hidden="true">
+      <Image
+        className={styles.asideMark}
+        src="/styleup/styleup-footer.svg"
+        alt=""
+        width={120}
+        height={40}
+        unoptimized
+      />
+      <div className={styles.card}>
+        <span className={styles.cardPortrait}>
+          {photo ? (
+            <Image src={photo} alt="" fill unoptimized sizes="132px" />
+          ) : (
+            <svg viewBox="0 0 48 48" width="44" height="44">
+              <circle cx="24" cy="17" r="8" />
+              <path d="M8 42c2-9 8.5-13 16-13s14 4 16 13" />
+            </svg>
+          )}
+        </span>
+        <p className={styles.cardName}>{name}</p>
+        {glowId && <p className={styles.cardHandle}>@{glowId}</p>}
+        <p className={styles.cardArea} data-empty={!area || undefined}>
+          <svg viewBox="0 0 16 16" width="14" height="14">
+            <path d="M8 14.5s5-4.3 5-8.2a5 5 0 0 0-10 0c0 3.9 5 8.2 5 8.2Z" />
+            <circle cx="8" cy="6.3" r="1.8" />
+          </svg>
+          {area || "Your area"}
+        </p>
+        <ul className={styles.cardWorlds}>
+          {chosen.length ? (
+            chosen.map(({ slug, name: world }) => (
+              <li key={slug} data-world={slug}>
+                {world}
+              </li>
+            ))
+          ) : (
+            <li className={styles.cardEmpty}>Your Worlds</li>
+          )}
+        </ul>
+      </div>
+      <p className={styles.asideNote}>Your profile fills in as you go.</p>
+    </aside>
   );
 }
 
@@ -466,7 +540,7 @@ function WorldsStep({
                     src={WORLD_IMAGES[slug]}
                     alt=""
                     fill
-                    sizes="(min-width: 480px) 220px, 50vw"
+                    sizes="(min-width: 960px) 170px, (min-width: 480px) 220px, 50vw"
                   />
                 </span>
                 <span className={styles.worldLabel}>
@@ -513,7 +587,8 @@ function WorldsStep({
 
 function Welcome({ name, portrait }: { name: string; portrait: string }) {
   const router = useRouter();
-  const first = name.trim().split(/\s+/)[0];
+  // The whole name: names do not reliably split into a first and last part.
+  const display = name.trim();
   return (
     <main className={styles.welcome}>
       <div className={styles.welcomePhoto}>
@@ -523,16 +598,16 @@ function Welcome({ name, portrait }: { name: string; portrait: string }) {
           fill
           priority
           unoptimized={portrait.startsWith("blob:")}
-          sizes="(min-width: 480px) 440px, 100vw"
+          sizes="(min-width: 960px) 55vw, (min-width: 480px) 440px, 100vw"
         />
       </div>
       <div className={styles.welcomePanel}>
         <h1 id="onboarding-heading" className={styles.title} tabIndex={-1}>
-          {first ? (
+          {display ? (
             <>
               You’re in,
               <br />
-              {first}.
+              {display}.
             </>
           ) : (
             "You’re in."
