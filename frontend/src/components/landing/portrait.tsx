@@ -6,11 +6,14 @@ export function Portrait({
   sizes,
   alt = "",
   eager = false,
+  preload = false,
 }: {
   src: string;
   sizes: string;
   alt?: string;
   eager?: boolean;
+  /** Load now at normal priority, before the photo is on screen. */
+  preload?: boolean;
 }) {
   return (
     <Image
@@ -19,7 +22,7 @@ export function Portrait({
       fill
       sizes={sizes}
       quality={90}
-      loading={eager ? "eager" : "lazy"}
+      loading={eager || preload ? "eager" : "lazy"}
       fetchPriority={eager ? "high" : undefined}
     />
   );

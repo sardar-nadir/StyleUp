@@ -1,15 +1,37 @@
-/* Full-bleed under the floating header, over the six-colour blend
-   (.world-blend in globals.css). */
+/* Exactly one screen on every device, under the clear header and over the
+   six-colour blend (.world-blend in globals.css). Type and spacing follow the
+   screen height as well as its width, so short laptops fit too. */
 .hero {
-  --clear-header: calc(var(--header-inset) + var(--header-height));
   display: grid;
-  min-height: min(100svh, 980px);
+  min-height: 100svh;
+  padding: calc(var(--header-height) + clamp(12px, 3svh, 40px)) 20px
+    clamp(28px, 6svh, 72px);
+  text-align: center;
+}
+
+.content {
+  display: grid;
   align-content: center;
   justify-items: center;
-  margin-top: calc(-1 * var(--clear-header));
-  padding: calc(var(--clear-header) + clamp(40px, 8vw, 72px)) 20px
-    clamp(56px, 9vw, 104px);
-  text-align: center;
+}
+
+/* Leaving the hero, its content drifts back and fades with the scroll. */
+@supports (animation-timeline: scroll()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .content {
+      animation: hero-leave linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0 85svh;
+    }
+  }
+}
+
+@keyframes hero-leave {
+  to {
+    opacity: 0;
+    scale: 0.94;
+    translate: 0 14svh;
+  }
 }
 
 /* The six-dot arc of the mark, each dot in its World colour. A white ring
@@ -18,7 +40,7 @@
   position: relative;
   width: clamp(150px, 44vw, 260px);
   aspect-ratio: 106 / 18;
-  margin-bottom: clamp(34px, 7vw, 52px);
+  margin-bottom: clamp(22px, min(7vw, 5svh), 52px);
 }
 
 .mark span {
@@ -46,46 +68,52 @@
     translate: -50% -50%;
   }
   50% {
-    translate: -50% -72%;
+    translate: -50% -66%;
   }
 }
 
 @media (prefers-reduced-motion: no-preference) {
   .mark span {
     animation:
-      mark-in 900ms calc(var(--i) * 80ms) var(--ease-out) backwards,
-      mark-float 6s calc(1.2s + var(--i) * 0.35s) var(--ease-in-out) infinite;
+      mark-in 1300ms calc(var(--i) * 70ms) var(--ease-out) backwards,
+      mark-float 7s calc(1.7s + var(--i) * 0.4s) ease-in-out infinite;
   }
 
-  .hero h1,
+  .hero h1 span {
+    animation: focus-in 1300ms calc(220ms + var(--i) * 90ms) var(--ease-out)
+      backwards;
+  }
+
   .description,
   .request {
-    animation: hero-rise 900ms var(--ease-out) backwards;
-  }
-
-  .hero h1 {
-    animation-delay: 260ms;
-  }
-
-  .description {
-    animation-delay: 380ms;
+    animation: hero-rise 1200ms 640ms var(--ease-out) backwards;
   }
 
   .request {
-    animation-delay: 480ms;
+    animation-delay: 760ms;
+  }
+}
+
+/* The headline comes into focus word by word. */
+@keyframes focus-in {
+  from {
+    filter: blur(14px);
+    opacity: 0;
+    translate: 0 0.32em;
   }
 }
 
 @keyframes hero-rise {
   from {
     opacity: 0;
-    translate: 0 16px;
+    translate: 0 24px;
   }
 }
 
 .hero h1 {
   max-width: 11ch;
-  font: var(--display-weight) clamp(46px, 13vw, 104px) / 0.98 var(--display);
+  font: var(--display-weight) clamp(44px, min(13vw, 14.5svh), 128px) / 0.98
+    var(--display);
   font-variation-settings: var(--display-axes);
   letter-spacing: -0.025em;
 }
@@ -96,13 +124,12 @@
 }
 
 .hero h1 span {
-  display: block;
-  padding-bottom: 0.08em;
+  display: inline-block;
 }
 
 .description {
   max-width: 34ch;
-  margin-top: 18px;
+  margin-top: clamp(16px, 3svh, 28px);
   color: var(--color-white);
   font-size: 19px;
   font-weight: 700;
@@ -113,7 +140,7 @@
   display: grid;
   width: min(100%, 420px);
   gap: 10px;
-  margin-top: 30px;
+  margin-top: clamp(20px, 3.6svh, 36px);
 }
 
 /* Frosted glass on the blend: the white button carries the emphasis. */

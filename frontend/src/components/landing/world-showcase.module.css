@@ -1,30 +1,36 @@
-/* ---------- Shared ---------- */
+/* ---------- Photos ---------- */
 
+/* Each World's photo wipes up over the one before while settling into place;
+   scrolling back retracts it. Later Worlds stack on top. */
 .slide {
   position: absolute;
   inset: 0;
-  opacity: 0;
-  transition: opacity 560ms var(--ease-out);
+  overflow: hidden;
+  clip-path: inset(0);
+  transition: clip-path var(--worlds-motion) var(--ease-in-out);
 }
 
-.slide[data-active] {
-  opacity: 1;
+.slide[data-state="next"] {
+  clip-path: inset(100% 0 0);
 }
 
 .slide img {
   object-fit: cover;
+  transition: scale calc(var(--worlds-motion) * 1.3) var(--ease-out);
 }
 
-@keyframes rise {
-  from {
-    opacity: 0;
-    translate: 0 18px;
-  }
+.slide[data-state="next"] img {
+  scale: 1.22;
+}
+
+.slide[data-state="past"] img {
+  scale: 1.08;
 }
 
 /* ---------- Six Worlds colour field ---------- */
 
 .worlds {
+  --worlds-motion: 1000ms;
   position: relative;
   height: calc(100svh + 5 * 72svh);
 }
@@ -43,15 +49,13 @@
   gap: 10px;
   overflow: hidden;
   /* Full-bleed: the floating header sits over the colour field. */
-  --clear-header: calc(
-    var(--header-inset, 12px) + var(--header-height, 64px) + 24px
-  );
+  --clear-header: calc(var(--header-height, 68px) + 24px);
   padding: var(--clear-header) 20px 24px;
   background: var(--world-vivid);
   color: var(--world-on);
   transition:
-    background-color 640ms var(--ease-out),
-    color 640ms var(--ease-out);
+    background-color var(--worlds-motion) var(--ease-out),
+    color var(--worlds-motion) var(--ease-out);
 }
 
 .worldsPanel h2 {
@@ -59,6 +63,42 @@
   font-weight: 650;
   letter-spacing: 0;
   opacity: 0.9;
+}
+
+/* All six copies share one cell; they pass through it in scroll order. */
+.worldsCopy {
+  display: grid;
+}
+
+.copy {
+  grid-area: 1 / 1;
+}
+
+.copy > * {
+  transition:
+    opacity 700ms var(--ease-out),
+    translate var(--worlds-motion) var(--ease-out);
+}
+
+.copy[data-state="active"] > * {
+  transition-delay: 160ms;
+}
+
+.copy[data-state="active"] > .worldLine {
+  transition-delay: 240ms;
+}
+
+.copy:not([data-state="active"]) > * {
+  opacity: 0;
+  transition-duration: 320ms, var(--worlds-motion);
+}
+
+.copy[data-state="next"] > * {
+  translate: 0 56px;
+}
+
+.copy[data-state="past"] > * {
+  translate: 0 -56px;
 }
 
 .worldName {
@@ -103,7 +143,7 @@
   aspect-ratio: 1;
   border: 5px solid var(--world-vivid);
   border-radius: 50%;
-  transition: border-color 640ms var(--ease-out);
+  transition: border-color var(--worlds-motion) var(--ease-out);
 }
 
 .activity {
@@ -202,8 +242,8 @@
   font-weight: 700;
   white-space: nowrap;
   transition:
-    background-color 640ms var(--ease-out),
-    color 640ms var(--ease-out),
+    background-color var(--worlds-motion) var(--ease-out),
+    color var(--worlds-motion) var(--ease-out),
     scale var(--motion-fast) var(--ease-out);
 }
 
@@ -211,39 +251,30 @@
   scale: 0.97;
 }
 
-.example {
-  position: absolute;
-  top: calc(var(--clear-header) + 3px);
-  right: 20px;
-  font-size: 12px;
-  font-weight: 650;
-  opacity: 0.9;
+.activity {
+  transition:
+    opacity 600ms 420ms var(--ease-out),
+    scale 900ms 420ms var(--ease-out),
+    translate 900ms 420ms var(--ease-out);
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  .worldsCopy > * {
-    animation: rise 560ms var(--ease-out) backwards;
-  }
-
-  .worldLine {
-    animation-delay: 80ms;
-  }
-
-  .activity {
-    animation: pop 520ms 260ms var(--ease-out) backwards;
-  }
-
-  .activity[data-slot="1"] {
-    animation-delay: 460ms;
-  }
+.activity[data-slot="1"] {
+  transition-delay: 560ms;
 }
 
-@keyframes pop {
-  from {
-    opacity: 0;
-    scale: 0.85;
-    translate: 0 10px;
-  }
+.activity:not([data-state="active"]) {
+  opacity: 0;
+  scale: 0.92;
+  transition-delay: 0ms;
+  transition-duration: 260ms;
+}
+
+.activity[data-state="next"] {
+  translate: 0 18px;
+}
+
+.activity[data-state="past"] {
+  translate: 0 -18px;
 }
 
 @media (min-width: 900px) {
@@ -290,11 +321,5 @@
     min-height: 52px;
     padding-inline: 24px;
     font-size: 15px;
-  }
-
-  .example {
-    top: auto;
-    right: max(40px, (100vw - 1240px) / 2);
-    bottom: 20px;
   }
 }

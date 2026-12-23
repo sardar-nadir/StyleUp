@@ -193,7 +193,7 @@ function FeedScreen({ tab }: { tab: (typeof FEED_TABS)[number] }) {
         <Avatar src={PHOTO.noor} slug="hair" size={36} />
         <span>
           <strong>Noor Vale</strong>
-          <small>Braids from $120 · example</small>
+          <small>Braids from $120</small>
         </span>
         <span className={styles.clipBook}>Book</span>
       </div>
@@ -226,6 +226,7 @@ export function GlowFeedSection() {
         </SectionHead>
         <div
           className={styles.segmented}
+          style={{ "--tab": tab } as CSSProperties}
           role="group"
           aria-label="Content in GlowFeed"
         >
@@ -255,8 +256,16 @@ export function GlowFeedSection() {
                   ))}
                 </span>
               </div>
-              <div key={tab} className={styles.screenBody}>
-                <FeedScreen tab={FEED_TABS[tab]} />
+              <div className={styles.screenBody}>
+                {FEED_TABS.map((label, index) => (
+                  <div
+                    key={label}
+                    className={styles.screenPane}
+                    data-active={index === tab || undefined}
+                  >
+                    <FeedScreen tab={label} />
+                  </div>
+                ))}
               </div>
             </div>
           </div>
@@ -318,7 +327,7 @@ const CREATE_WORLDS: Slug[] = ["makeup", "eyes"];
 export function CreateSection() {
   const motion = useMotionAllowed();
   const [ref, inView] = useInView<HTMLElement>(0.35);
-  const [cycled] = useCycle(5, 1500, motion && inView);
+  const [cycled] = useCycle(5, 1800, motion && inView);
   const step = motion ? cycled + 1 : 5;
 
   return (
@@ -472,7 +481,7 @@ const CIRCLES: {
 export function CirclesSection() {
   const motion = useMotionAllowed();
   const [ref, inView] = useInView<HTMLDivElement>(0.5);
-  const [cycled] = useCycle(4, 1700, motion && inView);
+  const [cycled] = useCycle(4, 2000, motion && inView);
   const step = motion ? cycled : 3;
 
   return (
@@ -531,8 +540,8 @@ export function CirclesSection() {
           ))}
         </div>
         <p className={styles.footnote}>
-          Example Circles. Circles roll out after launch; public, private,
-          invite-only and paid Circles follow.
+          Circles roll out after launch; public, private, invite-only and paid
+          Circles follow.
         </p>
       </div>
     </section>
@@ -708,7 +717,6 @@ export function GlowIDSection({
               </ul>
             )}
           </div>
-          <p className={styles.profileNote}>Example profile</p>
         </div>
       </div>
     </section>
@@ -867,7 +875,7 @@ export function BookingSection({
             </button>
             <p className={styles.bookingStatus} role="status">
               {status === "idle"
-                ? "Example service. Prices and times are illustrative."
+                ? "Pick a time and send your request."
                 : status === "sent"
                   ? "Noor Vale is reviewing your request."
                   : "Noor Vale accepted. Change or cancel any time."}

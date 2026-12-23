@@ -11,7 +11,7 @@ export function SixWorlds({ onWorld }: { onWorld: (world: World) => void }) {
   const section = useRef<HTMLElement>(null);
   const [active, setActive] = useState(0);
   const world = WORLDS[active];
-  const story = WORLD_STORIES[world.slug];
+  const [near, setNear] = useState(false);
 
   useEffect(() => {
     const element = section.current;
@@ -22,6 +22,8 @@ export function SixWorlds({ onWorld }: { onWorld: (world: World) => void }) {
       frame = 0;
       const box = element.getBoundingClientRect();
       const travel = box.height - window.innerHeight;
+      // Load every World's photos before the wipes reveal them.
+      if (box.top < window.innerHeight * 2) setNear(true);
       const progress =
         travel > 0 ? Math.min(1, Math.max(0, -box.top / travel)) : 0;
       setActive(
@@ -42,6 +44,10 @@ export function SixWorlds({ onWorld }: { onWorld: (world: World) => void }) {
     };
   }, []);
 
+  /** Where a World sits relative to the one on show. */
+  const position = (index: number) =>
+    index === active ? "active" : index < active ? "past" : "next";
+
   function show(index: number) {
     const element = section.current;
     if (!element) return;
@@ -60,53 +66,64 @@ export function SixWorlds({ onWorld }: { onWorld: (world: World) => void }) {
       <div className={styles.worldsStage}>
         <div className={styles.worldsPanel} data-world={world.slug}>
           <h2 id="six-worlds-heading">Six Worlds, one community.</h2>
-          <div
-            key={world.slug}
-            className={styles.worldsCopy}
-            aria-hidden="true"
-          >
-            <p className={styles.worldName}>{world.name}</p>
-            <p className={styles.worldLine}>{story.line}</p>
+          <div className={styles.worldsCopy} aria-hidden="true">
+            {WORLDS.map(({ slug, name }, index) => (
+              <div
+                key={slug}
+                className={styles.copy}
+                data-world={slug}
+                data-state={position(index)}
+              >
+                <p className={styles.worldName}>{name}</p>
+                <p className={styles.worldLine}>{WORLD_STORIES[slug].line}</p>
+              </div>
+            ))}
           </div>
           <div className={styles.collage} aria-hidden="true">
             <div className={styles.collageCover}>
-              {WORLDS.map(({ slug }) => (
+              {WORLDS.map(({ slug }, index) => (
                 <div
                   key={slug}
                   className={styles.slide}
-                  data-active={slug === world.slug || undefined}
+                  data-state={position(index)}
                 >
                   <Portrait
                     src={WORLD_STORIES[slug].cover}
                     sizes="(min-width: 900px) 360px, 64vw"
+                    preload={near}
                   />
                 </div>
               ))}
             </div>
             <div className={styles.collageDetail}>
-              {WORLDS.map(({ slug }) => (
+              {WORLDS.map(({ slug }, index) => (
                 <div
                   key={slug}
                   className={styles.slide}
-                  data-active={slug === world.slug || undefined}
+                  data-state={position(index)}
                 >
                   <Portrait
                     src={WORLD_STORIES[slug].detail}
                     sizes="(min-width: 900px) 200px, 38vw"
+                    preload={near}
                   />
                 </div>
               ))}
             </div>
-            {story.activity.map((text, index) => (
-              <span
-                key={`${world.slug}-${text}`}
-                className={styles.activity}
-                data-slot={index}
-              >
-                <span />
-                {text}
-              </span>
-            ))}
+            {WORLDS.map(({ slug }, index) =>
+              WORLD_STORIES[slug].activity.map((text, slot) => (
+                <span
+                  key={`${slug}-${text}`}
+                  className={styles.activity}
+                  data-world={slug}
+                  data-slot={slot}
+                  data-state={position(index)}
+                >
+                  <span />
+                  {text}
+                </span>
+              )),
+            )}
           </div>
           <div className={styles.worldsNav}>
             <div
@@ -138,7 +155,6 @@ export function SixWorlds({ onWorld }: { onWorld: (world: World) => void }) {
               {world.slug === "hair" ? "Explore Hair" : "Join waitlist"}
             </button>
           </div>
-          <p className={styles.example}>Example activity</p>
         </div>
       </div>
       <ul className="sr-only">

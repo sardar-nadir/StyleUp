@@ -1,11 +1,9 @@
 "use client";
 
 import Image from "next/image";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
-import { ActionButton } from "@/components/ui/action";
 import { signupHref } from "@/lib/glow-id";
 
 import {
@@ -13,12 +11,12 @@ import {
   FAQ,
   FOOTER_LINKS,
   LANDING_MEDIA,
-  SECTION_LINKS,
   WORLDS,
   type World,
 } from "./content";
 import { LandingDialog } from "./landing-dialog";
 import type { AccountType } from "@/lib/styleup-api";
+import { LandingHeader } from "./landing-header";
 import { LandingHero } from "./landing-hero";
 import {
   BookingSection,
@@ -29,88 +27,6 @@ import {
 } from "./landing-sections";
 import { SixWorlds } from "./world-showcase";
 import styles from "./landing-page.module.css";
-
-function Header({ open }: { open: (action: "sign-in" | "register") => void }) {
-  return (
-    <header className={styles.header}>
-      <div className={`site-container ${styles.headerInner}`}>
-        <a
-          href="#top"
-          className={styles.headerLogo}
-          aria-label="StyleUp, top of page"
-        >
-          <picture>
-            <source
-              media="(width < 1024px)"
-              srcSet="/styleup/favicon.svg"
-              width={150}
-              height={200}
-            />
-            <Image
-              src={LANDING_MEDIA.wordmark}
-              alt=""
-              width={128}
-              height={43}
-              loading="eager"
-            />
-          </picture>
-        </a>
-        <div className={styles.mobileActions}>
-          <Link href="/login" className={styles.mobileLogin}>
-            Sign in
-          </Link>
-          <Link href="/signup" className={styles.mobileSignup}>
-            Sign up
-          </Link>
-          <details className={styles.mobileMenu}>
-            <summary aria-label="Menu">
-              <svg
-                width="20"
-                height="20"
-                viewBox="0 0 20 20"
-                aria-hidden="true"
-              >
-                <path d="M3 6h14M3 10h14M3 14h14" stroke="currentColor" />
-              </svg>
-            </summary>
-            <nav aria-label="Main">
-              {SECTION_LINKS.map(({ label, href }) => (
-                <a
-                  key={href}
-                  href={href}
-                  onClick={(event) =>
-                    event.currentTarget
-                      .closest("details")
-                      ?.removeAttribute("open")
-                  }
-                >
-                  {label}
-                </a>
-              ))}
-            </nav>
-          </details>
-        </div>
-        <nav className={styles.desktopNav} aria-label="Main">
-          {SECTION_LINKS.map(({ label, href }) => (
-            <a key={href} href={href}>
-              {label}
-            </a>
-          ))}
-          <button type="button" onClick={() => open("sign-in")}>
-            Sign in
-          </button>
-          <ActionButton
-            variant="ink"
-            className={styles.navAction}
-            onClick={() => open("register")}
-          >
-            Join StyleUp
-          </ActionButton>
-        </nav>
-      </div>
-    </header>
-  );
-}
 
 function Questions() {
   return (
@@ -224,16 +140,12 @@ export function LandingPage() {
   const register = (role: AccountType) =>
     router.push(`/signup?role=${role.toLowerCase()}`);
 
-  function openHeaderAction(next: "sign-in" | "register") {
-    router.push(next === "sign-in" ? "/login" : "/signup");
-  }
-
   return (
     <div id="top" className={styles.landing}>
       <a className={styles.skipLink} href="#main-content">
         Skip to content
       </a>
-      <Header open={openHeaderAction} />
+      <LandingHeader />
       <main id="main-content">
         <LandingHero
           handle={handle}

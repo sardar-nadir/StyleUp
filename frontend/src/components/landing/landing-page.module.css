@@ -1,6 +1,10 @@
 .landing {
-  --header-inset: clamp(12px, 2.5vw, 24px);
-  --header-height: 64px;
+  --header-height: 68px;
+  /* Longer, softer settling than the app screens. */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out: cubic-bezier(0.45, 0, 0.15, 1);
+  --motion-base: 520ms;
+  --motion-slow: 1100ms;
   --corner: 6px;
   --panel-radius: 10px;
   --panel-border: color-mix(in srgb, var(--color-line) 68%, var(--color-paper));
@@ -10,7 +14,13 @@
 
 .landing main[id],
 .landing main [id] {
-  scroll-margin-top: calc(var(--header-inset) + var(--header-height) + 12px);
+  scroll-margin-top: calc(var(--header-height) + 12px);
+}
+
+/* Sections are full-bleed colour with their own top space, so a link lands on
+   the section edge rather than showing a strip of the one before. */
+.landing main > section[id] {
+  scroll-margin-top: 0;
 }
 
 .skipLink {
@@ -25,119 +35,6 @@
 }
 .skipLink:focus {
   transform: none;
-}
-
-.header {
-  position: sticky;
-  z-index: 5;
-  top: 0;
-  padding-top: var(--header-inset);
-}
-.headerInner {
-  display: flex;
-  width: min(100% - 36px, var(--measure));
-  min-height: var(--header-height);
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  padding-inline: clamp(10px, 3vw, 28px);
-  border: 1px solid #fff;
-  border-radius: 999px;
-  background: var(--color-white);
-  box-shadow: 0 6px 24px #2e1c5510;
-}
-.headerLogo {
-  display: grid;
-  min-width: 44px;
-  min-height: 44px;
-  flex-shrink: 0;
-  place-items: center;
-}
-.headerLogo img {
-  width: 30px;
-  height: auto;
-}
-.mobileActions {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-}
-.mobileLogin,
-.mobileSignup {
-  display: inline-flex;
-  min-height: 44px;
-  align-items: center;
-  padding-inline: clamp(8px, 3vw, 16px);
-  border-radius: 999px;
-  background: var(--color-ink);
-  color: var(--color-white);
-  font-size: 14px;
-  font-weight: 600;
-  text-decoration: none;
-  white-space: nowrap;
-  transition:
-    background-color var(--motion-fast) var(--ease-out),
-    transform var(--motion-fast) var(--ease-out);
-}
-.mobileLogin {
-  background: var(--color-lavender);
-  color: var(--color-ink);
-}
-.mobileMenu summary {
-  display: grid;
-  width: 44px;
-  height: 44px;
-  place-items: center;
-  border-radius: 50%;
-  cursor: pointer;
-  list-style: none;
-}
-.mobileMenu summary::-webkit-details-marker {
-  display: none;
-}
-.mobileMenu nav {
-  position: absolute;
-  top: calc(100% + 8px);
-  right: var(--gutter);
-  display: grid;
-  min-width: 190px;
-  padding: 8px 16px;
-  border: 1px solid var(--panel-border);
-  border-radius: 18px;
-  background: var(--color-white);
-  box-shadow: 0 8px 24px #2e1c551a;
-}
-.mobileMenu nav a {
-  display: flex;
-  min-height: 44px;
-  align-items: center;
-  font-size: 14px;
-  font-weight: 600;
-}
-.mobileSignup:hover {
-  background: #2a2a31;
-}
-.mobileSignup:active {
-  transform: scale(0.97);
-}
-.desktopNav > :is(a, button:not(.navAction)) {
-  display: flex;
-  min-height: 44px;
-  align-items: center;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  color: var(--color-muted);
-  font-size: 14px;
-  font-weight: 600;
-  text-decoration: none;
-  transition: color var(--motion-fast) var(--ease-out);
-}
-.desktopNav > :is(a, button:not(.navAction)):hover {
-  color: var(--color-ink);
-}
-.desktopNav {
-  display: none;
 }
 
 .handleField {
@@ -340,7 +237,7 @@
 }
 @media (prefers-reduced-motion: no-preference) {
   .closingDots span {
-    animation: closing-bounce 2.4s var(--ease-in-out) infinite;
+    animation: closing-bounce 3.6s var(--ease-in-out) infinite;
   }
   .closingDots span:nth-child(2) {
     animation-delay: 0.12s;
@@ -481,7 +378,7 @@
   }
   .faqIntro {
     position: sticky;
-    top: calc(var(--header-inset) + var(--header-height) + 32px);
+    top: calc(var(--header-height) + 32px);
   }
   .footer {
     padding-top: 48px;
@@ -505,27 +402,7 @@
 
 @media (min-width: 1024px) {
   .landing {
-    --header-height: 76px;
-  }
-  .headerLogo img {
-    width: 118px;
-  }
-  .mobileActions {
-    display: none;
-  }
-  .headerInner {
-    width: min(100% - 2 * var(--gutter), var(--measure));
-  }
-  .desktopNav {
-    display: flex;
-    align-items: center;
-    gap: clamp(16px, 2.4vw, 32px);
-  }
-  /* Pill, like the header and every other landing button. */
-  .navAction {
-    min-height: 44px;
-    padding-inline: 20px;
-    border-radius: 999px;
+    --header-height: 84px;
   }
   .footerLayout {
     grid-template-columns: 1.1fr 1fr;

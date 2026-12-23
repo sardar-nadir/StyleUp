@@ -190,7 +190,8 @@ p {
 .world-blend {
   position: relative;
   isolation: isolate;
-  overflow: hidden;
+  /* clip, not hidden: hidden would capture scroll-driven animations inside. */
+  overflow: clip;
   background: #1e1650;
   color: var(--color-white);
 }
@@ -247,7 +248,8 @@ p {
 
 @media (prefers-reduced-motion: no-preference) {
   .world-blend::before {
-    animation: world-blend 22s var(--ease-in-out) infinite alternate;
+    animation: world-blend 26s cubic-bezier(0.37, 0, 0.63, 1) infinite alternate;
+    will-change: rotate, scale, translate;
   }
 }
 
@@ -257,15 +259,10 @@ p {
     scale: 1;
     translate: -4% 2%;
   }
-  50% {
-    rotate: 6deg;
-    scale: 1.08;
-    translate: 4% -3%;
-  }
   100% {
     rotate: 12deg;
-    scale: 1.02;
-    translate: -2% 3%;
+    scale: 1.08;
+    translate: 4% -3%;
   }
 }
 
@@ -278,15 +275,13 @@ p {
   outline-color: var(--color-white);
 }
 
-/* Phones and tablets scroll without a visible scrollbar. */
-@media (max-width: 1023px) {
-  html {
-    scrollbar-width: none;
-  }
+/* The page scrolls without a visible scrollbar on every screen size. */
+html {
+  scrollbar-width: none;
+}
 
-  html::-webkit-scrollbar {
-    display: none;
-  }
+html::-webkit-scrollbar {
+  display: none;
 }
 
 .site-container {
