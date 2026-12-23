@@ -189,10 +189,15 @@ Hardening to schedule:
   dedicated to StyleUp. Previously issued requests remain usable until expiry
   if their object is still present.
   [Cloudflare presigned URLs](https://developers.cloudflare.com/r2/api/s3/presigned-urls/)
+- Completion deletes the original upload as soon as the verified or rejected
+  state is committed, so unprocessed bytes and their metadata do not wait for
+  the cleanup. If that deletion fails, the cleanup removes the original later.
+  The row keeps its staging reservation and cleanup time until the signed
+  window plus a 15-minute grace period has passed: the signed URL stays valid
+  until it expires, so a replay in that window can recreate the staging key,
+  and the cleanup deletes it then. Quota stays reserved until then.
 - An owner DELETE hides the asset immediately. Physical deletion is retried if
-  storage fails and quota is held until deletion is confirmed. Staging survives
-  through the signed window plus a 15-minute grace period so replay cannot
-  recreate a just-deleted key during the signed window. Schedule
+  storage fails and quota is held until deletion is confirmed. Schedule
   `npm run media:cleanup -- 25` every five minutes as `styleup_app`.
   Add an R2 lifecycle expiration rule only for `media/staging/` as a backstop
   for abandoned or late uploads. The job also removes orphaned canonical keys

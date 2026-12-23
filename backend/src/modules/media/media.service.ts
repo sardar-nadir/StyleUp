@@ -165,6 +165,29 @@ async function trackStorage<T>(
   }
 }
 
+/**
+ * Deletes the original upload once its outcome is committed, so unprocessed
+ * bytes (with any metadata) do not wait for the scheduled cleanup. The row keeps
+ * its staging reservation and cleanup time: the signed upload URL stays valid
+ * until it expires, and the cleanup still deletes the staging key then. A
+ * failure here is only logged; that cleanup is the fallback.
+ */
+async function discardStaging(
+  objects: MediaStorage,
+  key: string,
+  record: (operation: StorageOperation) => void,
+) {
+  record("backend-delete");
+  try {
+    await objects.delete(stagingKey(key));
+  } catch {
+    getLogger().warn(
+      { job: "media.complete" },
+      "Could not delete the original upload; cleanup will retry",
+    );
+  }
+}
+
 export function createMediaService({
   database = getDb,
   storage = getMediaStorage,
@@ -288,10 +311,10 @@ export function createMediaService({
     if (!prepared.objects) return ownerDto(prepared.row);
     const { objects, limits } = prepared;
 
-    return trackStorage(db, clock, (record) =>
-      db.transaction(async (tx) => {
+    return trackStorage(db, clock, async (record) => {
+      const outcome = await db.transaction(async (tx) => {
         const row = await owned(tx, id, user);
-        if (row.status !== "pending") return ownerDto(row);
+        if (row.status !== "pending") return { asset: ownerDto(row) };
         checkCompletionTime(row, clock());
         record("backend-get");
         const input = await objects.readStaging(
@@ -320,7 +343,7 @@ export function createMediaService({
             rejectionReason: "invalid_image",
           });
           await audit(tx, "media.rejected", rejected, user, requestId);
-          return ownerDto(rejected);
+          return { asset: ownerDto(rejected), settled: row.storageKey };
         }
         const { bytes, width, height } = optimized;
         record("backend-put");
@@ -335,9 +358,13 @@ export function createMediaService({
           checksumSha256: createHash("sha256").update(bytes).digest("hex"),
         });
         await audit(tx, "media.verified", verified, user, requestId);
-        return ownerDto(verified);
-      }),
-    );
+        return { asset: ownerDto(verified), settled: row.storageKey };
+      });
+      // The outcome is committed, so the original upload is no longer needed.
+      if (outcome.settled)
+        await discardStaging(objects, outcome.settled, record);
+      return outcome.asset;
+    });
   }
 
   async function getMedia(
