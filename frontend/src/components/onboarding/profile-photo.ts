@@ -11,20 +11,31 @@ type Authorized = {
 };
 type Asset = { data: { id: string; status: string } };
 
+/** A part of the photo, as fractions of its width and height. */
+export type Area = { x: number; y: number; width: number; height: number };
+const WHOLE: Area = { x: 0, y: 0, width: 1, height: 1 };
+
 /**
- * Re-encodes the photo as a JPEG of at most 1600px a side, so camera formats
- * such as HEIC and oversized files still fit the upload policy. The server
- * verifies and strips it again; this only makes the upload small and accepted.
+ * Re-encodes the framed part of the photo as a JPEG of at most 1600px a side,
+ * so camera formats such as HEIC and oversized files still fit the upload
+ * policy. The server verifies and strips it again; this only makes the upload
+ * small and accepted.
  */
-async function toJpeg(file: Blob): Promise<Blob> {
+async function toJpeg(file: Blob, area: Area): Promise<Blob> {
   const bitmap = await createImageBitmap(file).catch(() => {
     throw new Error("unreadable");
   });
-  const scale = Math.min(1, MAX_SIDE / Math.max(bitmap.width, bitmap.height));
+  const sx = Math.max(0, area.x * bitmap.width);
+  const sy = Math.max(0, area.y * bitmap.height);
+  const sw = Math.min(bitmap.width - sx, area.width * bitmap.width);
+  const sh = Math.min(bitmap.height - sy, area.height * bitmap.height);
+  const scale = Math.min(1, MAX_SIDE / Math.max(sw, sh));
   const canvas = document.createElement("canvas");
-  canvas.width = Math.round(bitmap.width * scale);
-  canvas.height = Math.round(bitmap.height * scale);
-  canvas.getContext("2d")?.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+  canvas.width = Math.max(1, Math.round(sw * scale));
+  canvas.height = Math.max(1, Math.round(sh * scale));
+  canvas
+    .getContext("2d")
+    ?.drawImage(bitmap, sx, sy, sw, sh, 0, 0, canvas.width, canvas.height);
   bitmap.close();
   for (const quality of [0.9, 0.8, 0.7]) {
     const blob = await new Promise<Blob | null>((resolve) =>
@@ -38,11 +49,12 @@ async function toJpeg(file: Blob): Promise<Blob> {
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 /**
- * Uploads a private profile photo and sets it as the client's avatar:
+ * Uploads the framed part of a photo as the client's private avatar:
  * authorize, PUT straight to storage, verify, then attach to the profile.
+ * Returns the uploaded image.
  */
-export async function uploadProfilePhoto(file: Blob) {
-  const image = await toJpeg(file);
+export async function uploadProfilePhoto(file: Blob, area: Area = WHOLE) {
+  const image = await toJpeg(file, area);
   const { data } = await write<Authorized>("/api/v1/media/uploads", {
     contentType: image.type,
     sizeBytes: image.size,
@@ -75,4 +87,5 @@ export async function uploadProfilePhoto(file: Blob) {
   }
   if (asset.data.status !== "verified") throw new Error("rejected");
   await write("/api/v1/clients/me", { avatarMediaId: asset.data.id }, "PATCH");
+  return image;
 }

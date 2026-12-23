@@ -15,6 +15,15 @@ import { Feedback, useSubmit } from "@/components/auth/auth-controls";
 import { WORLDS } from "@/components/landing/content";
 import { request, write, type Account } from "@/lib/styleup-api";
 
+import {
+  CENTERED,
+  clampCrop,
+  cropArea,
+  loadPhoto,
+  type Crop,
+  type Photo,
+} from "./photo-crop";
+import { FramedPhoto, PhotoEditor } from "./photo-frame";
 import { uploadProfilePhoto } from "./profile-photo";
 import styles from "./client-onboarding.module.css";
 
@@ -76,8 +85,10 @@ function savedStep(account: Account): Step {
 
 export function ClientOnboarding({ account }: { account: Account }) {
   const [step, setStep] = useState<Step>(() => savedStep(account));
-  const [photo, setPhoto] = useState<{ file: Blob; url: string }>();
-  const [savedPhoto, setSavedPhoto] = useState(false);
+  const [photo, setPhoto] = useState<Photo>();
+  const [crop, setCrop] = useState<Crop>(CENTERED);
+  // The uploaded (framed) image, shown on the welcome screen.
+  const [savedPortrait, setSavedPortrait] = useState<string>();
   const [city, setCity] = useState("");
   const [worlds, setWorlds] = useState<string[]>([]);
   const [saved, setSaved] = useState<{ city: string; worlds: string[] }>({
@@ -124,7 +135,7 @@ export function ClientOnboarding({ account }: { account: Account }) {
     return (
       <Welcome
         name={account.name}
-        portrait={savedPhoto && photo ? photo.url : FALLBACK_PORTRAIT}
+        portrait={savedPortrait ?? FALLBACK_PORTRAIT}
       />
     );
   }
@@ -134,7 +145,8 @@ export function ClientOnboarding({ account }: { account: Account }) {
       <ProfilePreview
         name={account.name}
         glowId={account.glowId}
-        photo={photo?.url}
+        photo={photo}
+        crop={crop}
         city={city}
         worlds={worlds}
       />
@@ -143,11 +155,16 @@ export function ClientOnboarding({ account }: { account: Account }) {
         {step === 2 && (
           <PhotoStep
             photo={photo}
-            onPhoto={(file) =>
-              setPhoto({ file, url: URL.createObjectURL(file) })
+            crop={crop}
+            onCrop={(update) =>
+              photo && setCrop((value) => clampCrop(photo, update(value)))
             }
-            onSaved={() => {
-              setSavedPhoto(true);
+            onPhoto={(value) => {
+              setPhoto(value);
+              setCrop(CENTERED);
+            }}
+            onSaved={(image) => {
+              setSavedPortrait(URL.createObjectURL(image));
               go(3);
             }}
             onSkip={() => go(3)}
@@ -196,20 +213,22 @@ function Progress({ step }: { step: number }) {
 }
 
 /**
- * Wide screens only: the profile taking shape beside the steps, on the World
- * blend. It repeats what the form already says, so it is hidden from assistive
- * technology.
+ * Wide screens only: the left half, on the World blend, shows the profile
+ * taking shape as the client answers. It repeats what the form already says,
+ * so it is hidden from assistive technology.
  */
 function ProfilePreview({
   name,
   glowId,
   photo,
+  crop,
   city,
   worlds,
 }: {
   name: string;
   glowId: string | null;
-  photo?: string;
+  photo?: Photo;
+  crop: Crop;
   city: string;
   worlds: string[];
 }) {
@@ -221,43 +240,58 @@ function ProfilePreview({
         className={styles.asideMark}
         src="/styleup/styleup-footer.svg"
         alt=""
-        width={120}
-        height={40}
+        width={132}
+        height={44}
         unoptimized
       />
       <div className={styles.card}>
-        <span className={styles.cardPortrait}>
+        <span className={styles.cardRing}>
           {photo ? (
-            <Image src={photo} alt="" fill unoptimized sizes="132px" />
+            <FramedPhoto
+              className={styles.cardPortrait}
+              photo={photo}
+              crop={crop}
+            />
           ) : (
-            <svg viewBox="0 0 48 48" width="44" height="44">
-              <circle cx="24" cy="17" r="8" />
-              <path d="M8 42c2-9 8.5-13 16-13s14 4 16 13" />
-            </svg>
+            <span className={styles.cardPortrait}>
+              <svg viewBox="0 0 48 48" width="44" height="44">
+                <circle cx="24" cy="17" r="8" />
+                <path d="M8 42c2-9 8.5-13 16-13s14 4 16 13" />
+              </svg>
+            </span>
           )}
         </span>
         <p className={styles.cardName}>{name}</p>
         {glowId && <p className={styles.cardHandle}>@{glowId}</p>}
-        <p className={styles.cardArea} data-empty={!area || undefined}>
-          <svg viewBox="0 0 16 16" width="14" height="14">
-            <path d="M8 14.5s5-4.3 5-8.2a5 5 0 0 0-10 0c0 3.9 5 8.2 5 8.2Z" />
-            <circle cx="8" cy="6.3" r="1.8" />
-          </svg>
-          {area || "Your area"}
-        </p>
-        <ul className={styles.cardWorlds}>
-          {chosen.length ? (
-            chosen.map(({ slug, name: world }) => (
-              <li key={slug} data-world={slug}>
-                {world}
-              </li>
-            ))
-          ) : (
-            <li className={styles.cardEmpty}>Your Worlds</li>
-          )}
-        </ul>
+        <div className={styles.cardDetails}>
+          <p className={styles.cardArea} data-empty={!area || undefined}>
+            <svg viewBox="0 0 16 16" width="14" height="14">
+              <path d="M8 14.5s5-4.3 5-8.2a5 5 0 0 0-10 0c0 3.9 5 8.2 5 8.2Z" />
+              <circle cx="8" cy="6.3" r="1.8" />
+            </svg>
+            {area || "Your area"}
+          </p>
+          <ul className={styles.cardWorlds}>
+            {chosen.length ? (
+              chosen.map(({ slug, name: world }) => (
+                <li key={slug} data-world={slug}>
+                  {world}
+                </li>
+              ))
+            ) : (
+              <li className={styles.cardEmpty}>Your Worlds</li>
+            )}
+          </ul>
+        </div>
       </div>
-      <p className={styles.asideNote}>Your profile fills in as you go.</p>
+      <div className={styles.asideFoot}>
+        <p className={styles.asideTitle}>
+          One GlowID.
+          <br />
+          Six Beauty Worlds.
+        </p>
+        <p className={styles.asideNote}>Your profile fills in as you go.</p>
+      </div>
     </aside>
   );
 }
@@ -302,65 +336,80 @@ const PHOTO_TYPES = "image/jpeg,image/png,image/webp,image/heic,image/heif";
 
 function PhotoStep({
   photo,
+  crop,
+  onCrop,
   onPhoto,
   onSaved,
   onSkip,
 }: {
-  photo?: { file: Blob; url: string };
-  onPhoto: (file: Blob) => void;
-  onSaved: () => void;
+  photo?: Photo;
+  crop: Crop;
+  onCrop: (update: (crop: Crop) => Crop) => void;
+  onPhoto: (photo: Photo) => void;
+  onSaved: (image: Blob) => void;
   onSkip: () => void;
 }) {
   const task = useSubmit(true);
   const camera = useRef<HTMLInputElement>(null);
   const library = useRef<HTMLInputElement>(null);
 
-  function pick(files: FileList | null) {
-    const file = files?.[0];
+  function pick(input: HTMLInputElement) {
+    const file = input.files?.[0];
+    // Clear it, so choosing the same file again still triggers a change.
+    input.value = "";
     if (!file) return;
     if (!file.type.startsWith("image/")) {
       task.setError("Choose a photo: JPG, PNG, WebP or HEIC.");
       return;
     }
     task.setError("");
-    onPhoto(file);
+    loadPhoto(file).then(onPhoto, () =>
+      task.setError(
+        "This browser can’t open that photo. Choose a JPG, PNG or WebP.",
+      ),
+    );
   }
 
   return (
     <>
       <Heading>Put a face to the name</Heading>
-      <div className={styles.portrait}>
-        {photo ? (
-          <Image
-            src={photo.url}
-            alt="Your chosen profile photo"
-            fill
-            unoptimized
-            sizes="240px"
+      {photo ? (
+        <>
+          <PhotoEditor
+            photo={photo}
+            crop={crop}
+            onCrop={onCrop}
+            frameClassName={`${styles.portrait} ${styles.portraitEditable}`}
+            zoomClassName={styles.zoom}
           />
-        ) : (
+          <p className={styles.hint}>
+            Drag to reposition. Pinch or slide to zoom.
+          </p>
+        </>
+      ) : (
+        <div className={styles.portrait}>
           <span className={styles.portraitEmpty} aria-hidden="true">
             <svg viewBox="0 0 48 48" width="56" height="56">
               <circle cx="24" cy="17" r="8" />
               <path d="M8 42c2-9 8.5-13 16-13s14 4 16 13" />
             </svg>
           </span>
-        )}
-      </div>
+        </div>
+      )}
       <div className={styles.photoActions}>
         <button
           className={styles.outline}
           type="button"
           onClick={() => camera.current?.click()}
         >
-          Take photo
+          {photo ? "Retake" : "Take photo"}
         </button>
         <button
           className={styles.outline}
           type="button"
           onClick={() => library.current?.click()}
         >
-          Choose photo
+          {photo ? "Choose another" : "Choose photo"}
         </button>
         <input
           ref={camera}
@@ -370,7 +419,7 @@ function PhotoStep({
           capture="user"
           tabIndex={-1}
           aria-hidden="true"
-          onChange={(event) => pick(event.currentTarget.files)}
+          onChange={(event) => pick(event.currentTarget)}
         />
         <input
           ref={library}
@@ -379,7 +428,7 @@ function PhotoStep({
           accept={PHOTO_TYPES}
           tabIndex={-1}
           aria-hidden="true"
-          onChange={(event) => pick(event.currentTarget.files)}
+          onChange={(event) => pick(event.currentTarget)}
         />
       </div>
       <div className={styles.footer}>
@@ -390,8 +439,9 @@ function PhotoStep({
           onClick={() =>
             photo &&
             void task.run(async () => {
-              await uploadProfilePhoto(photo.file);
-              onSaved();
+              onSaved(
+                await uploadProfilePhoto(photo.file, cropArea(photo, crop)),
+              );
             }, "We couldn’t save your photo. Try again, or skip for now.")
           }
         >
