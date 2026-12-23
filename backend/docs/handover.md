@@ -54,8 +54,8 @@ Use the annotated [backend environment](../.env.example) and
 [Render Free deployment guide](render-deployment.md) for dashboard settings,
 runtime limits and rollout checks.
 
-1. Neon has migrations through `0004_rate_limit_cleanup.sql`. The current live
-   grants already cover counter cleanup.
+1. Neon has migrations through `0006_client_onboarding.sql`, and the live
+   runtime grants include `world_waitlist_emails` and `client_worlds`.
 2. Deploy the frontend and backend as separate projects. The production
    verification build command in each app is `npm run build -- --webpack`. Verify the
    [gateway and firewall](security.md#trusted-client-ip-and-backend-ingress) on

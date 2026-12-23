@@ -1,8 +1,8 @@
 -- StyleUp runtime database role (least privilege).
 --
--- STATUS: Grants through Phase 04B were applied to Neon with the owner's
--- approval. Applying future
--- changes to Neon requires explicit approval. Re-running this file resets the
+-- STATUS: Grants through client onboarding (migration 0006) were applied to
+-- Neon with the owner's approval. Applying future changes to Neon requires
+-- explicit approval. Re-running this file resets the
 -- group role's grants to exactly what is below.
 --
 -- The runtime role can only do what the running API needs.
@@ -10,8 +10,9 @@
 -- owner (DATABASE_MIGRATION_URL); the app uses a LOGIN role that is a member of
 -- this group (DATABASE_URL).
 --
--- Usage (run as the database owner; safe to re-run, it is idempotent):
---   psql "$DATABASE_MIGRATION_URL" -v ON_ERROR_STOP=1 -f scripts/sql/runtime-role.sql
+-- Usage (run as the database owner; safe to re-run, it is idempotent). Run it
+-- as one transaction, so a failure cannot leave the grants half revoked:
+--   psql "$DATABASE_MIGRATION_URL" -1 -v ON_ERROR_STOP=1 -f scripts/sql/runtime-role.sql
 -- The login role is created once, outside this file, with a generated password
 -- (never written to the repository), as a member of this group:
 --   CREATE ROLE styleup_app LOGIN INHERIT PASSWORD '<generated>' IN ROLE styleup_runtime;

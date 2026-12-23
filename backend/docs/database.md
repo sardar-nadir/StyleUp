@@ -297,6 +297,15 @@ application counters older than 24 hours. The existing runtime grants cover
 the job. The deployment preserved the 24 tables and verified the new index and
 read-only backend access as `styleup_app`.
 
+On 2026-12-23 the owner applied `0005_waitlist_email_signups.sql` and
+`0006_client_onboarding.sql` to Neon in one transaction, then re-applied
+`scripts/sql/runtime-role.sql` as a single statement batch. The only privilege
+changes were `SELECT, INSERT` on `world_waitlist_emails` and
+`SELECT, INSERT, DELETE` on `client_worlds` for `styleup_runtime`. All seven
+migration hashes match the repository, the 26 tables match a from-scratch
+build, and existing rows were unchanged. A `pre-client-onboarding` Neon branch
+holds the state before the change.
+
 | Command                               | Batch                        | Monitor                                                                                 |
 | ------------------------------------- | ---------------------------- | --------------------------------------------------------------------------------------- |
 | `npm run bookings:expire -- 100`      | Default 100, allowed 1–200   | Nonzero exits and repeated full batches using the `expired` count                       |
