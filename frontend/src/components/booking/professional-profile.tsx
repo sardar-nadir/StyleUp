@@ -3,7 +3,12 @@
 import Link from "next/link";
 import { useId, useState } from "react";
 
-import { formatPrice, type PublicLook } from "@/components/glowfeed/feed-api";
+import { useAccount } from "@/components/auth/auth-controls";
+import {
+  formatPrice,
+  type LookImage,
+  type PublicLook,
+} from "@/components/glowfeed/feed-api";
 import { LookPhoto } from "@/components/glowfeed/feed-media";
 import { ShareButton } from "@/components/glowfeed/share-button";
 
@@ -60,8 +65,21 @@ export function ProfessionalProfile({ identifier }: { identifier: string }) {
 function Profile({ pro }: { pro: Professional }) {
   const [tab, setTab] = useState<Tab>("Portfolio");
   const id = useId();
+  const { account } = useAccount();
+  const owner = account?.glowId === pro.glowId;
   const latest = pro.portfolio.items[0];
-  const photo = latest && cover(latest);
+  // Their own photo first, then the cover of their latest Look.
+  const avatar: LookImage | undefined = pro.avatar
+    ? {
+        id: "avatar",
+        position: 0,
+        width: null,
+        height: null,
+        contentType: "image/jpeg",
+        accessUrl: pro.avatar.accessUrl,
+      }
+    : undefined;
+  const photo = avatar ?? (latest && cover(latest));
   const primary =
     pro.locations.find((location) => location.isPrimary) ?? pro.locations[0];
   const world = pro.worlds.find((item) => item.bookingEnabled) ?? pro.worlds[0];
@@ -75,7 +93,11 @@ function Profile({ pro }: { pro: Professional }) {
         {photo && (
           <LookPhoto
             image={photo}
-            alt={`${latest.title}, by ${pro.displayName}`}
+            alt={
+              avatar || !latest
+                ? `${pro.displayName}’s photo`
+                : `${latest.title}, by ${pro.displayName}`
+            }
             sizes="(min-width: 960px) 50vw, 100vw"
             eager
           />
@@ -98,6 +120,14 @@ function Profile({ pro }: { pro: Professional }) {
             {world && <span className={styles.profileWorld}>{world.name}</span>}
           </div>
         </div>
+
+        {/* After the intro: the name overlaps the photo above it. */}
+        {owner && (
+          <p className={styles.warning}>
+            This is your public page, as clients see it.{" "}
+            <Link href="/account">Manage your studio</Link>
+          </p>
+        )}
 
         <div className={styles.profileTabs} role="tablist" aria-label="Profile">
           {TABS.map((name) => (
@@ -261,6 +291,7 @@ function Profile({ pro }: { pro: Professional }) {
           )}
           <ShareButton
             title={pro.displayName}
+            url={pro.shareUrl}
             label="Share"
             className={styles.outline}
           />

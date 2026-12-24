@@ -1,0 +1,540 @@
+"use client";
+
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useEffect, useRef, useState, type ChangeEvent } from "react";
+
+import { useSubmit } from "@/components/auth/auth-controls";
+import { useRemote } from "@/components/booking/booking-shared";
+import { FEED_WORLD, signedImageUrl } from "@/components/glowfeed/feed-api";
+import { LookPhoto } from "@/components/glowfeed/feed-media";
+
+import {
+  archiveLook,
+  createLook,
+  discardImage,
+  getMemberships,
+  getMyLook,
+  getMyLooks,
+  getServices,
+  joinWorld,
+  updateLook,
+  uploadLookImage,
+  type OwnedLook,
+  type Service,
+} from "./studio-api";
+import {
+  described,
+  ErrorNote,
+  Field,
+  nextSetup,
+  StudioScreen,
+  useSetupMode,
+} from "./studio-shell";
+import styles from "./studio.module.css";
+
+const MAX_IMAGES = 10;
+
+function cover(look: OwnedLook) {
+  return [...look.images].sort((a, b) => a.position - b.position)[0];
+}
+
+/** Your Looks: the portfolio grid, newest first, with drafts marked. */
+export function StudioLooks() {
+  const setup = useSetupMode();
+  const router = useRouter();
+  const [state, retry] = useRemote(
+    "looks",
+    (signal) => getMyLooks(signal),
+    "We couldn’t load your Looks.",
+  );
+  const add = setup ? "/studio/looks/new?setup=1" : "/studio/looks/new";
+
+  return (
+    <StudioScreen
+      title="Your Looks"
+      setup={setup ? "looks" : undefined}
+      action={
+        <Link href={add} className={styles.add}>
+          + Add Look
+        </Link>
+      }
+    >
+      {state.status === "loading" ? (
+        <p className={styles.loading} role="status">
+          Loading your Looks…
+        </p>
+      ) : state.status !== "ready" ? (
+        <ErrorNote
+          message={
+            state.status === "error" ? state.message : "We couldn’t find them."
+          }
+          retry={retry}
+        />
+      ) : state.data.items.length ? (
+        <ul className={styles.lookGrid}>
+          {state.data.items.map((look) => {
+            const image = cover(look);
+            return (
+              <li key={look.id}>
+                <Link
+                  href={`/studio/looks/${look.id}${setup ? "?setup=1" : ""}`}
+                  className={styles.lookCard}
+                  aria-label={`Edit ${look.title}${look.status === "draft" ? ", draft" : ""}`}
+                >
+                  <span className={styles.lookMedia}>
+                    {image && (
+                      <LookPhoto
+                        image={image}
+                        alt=""
+                        sizes="(min-width: 960px) 20vw, (min-width: 768px) 30vw, 50vw"
+                      />
+                    )}
+                    {look.status === "draft" && (
+                      <span className={styles.draft}>Draft</span>
+                    )}
+                  </span>
+                  <span className={styles.lookCaption}>
+                    {look.title} <span>· Edit</span>
+                  </span>
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
+      ) : (
+        <div className={styles.empty}>
+          <p>
+            Add photos of your work. Each Look can link to a service, so clients
+            can book it straight from GlowFeed.
+          </p>
+          <Link href={add} className={styles.primary}>
+            Add your first Look
+          </Link>
+        </div>
+      )}
+      {setup && (
+        <div className={styles.footer}>
+          <button
+            type="button"
+            className={styles.primary}
+            onClick={() => router.push(nextSetup("looks"))}
+          >
+            {state.status === "ready" && state.data.items.length
+              ? "Continue"
+              : "Skip for now"}
+          </button>
+        </div>
+      )}
+    </StudioScreen>
+  );
+}
+
+type Image = { id: string; preview: string | null; accessUrl?: string };
+
+async function loadEditor(lookId: string | null, signal: AbortSignal) {
+  const [look, services, worlds] = await Promise.all([
+    lookId ? getMyLook(lookId, signal) : Promise.resolve(null),
+    getServices(signal),
+    getMemberships(signal),
+  ]);
+  return {
+    look,
+    services: services.items.filter(
+      (service) => service.world.slug === FEED_WORLD,
+    ),
+    member: worlds.some(
+      (world) => world.slug === FEED_WORLD && world.capabilities.content,
+    ),
+  };
+}
+
+/** Add or edit one Look: photos, caption, description and linked services. */
+export function LookEditor({ lookId }: { lookId: string | null }) {
+  const setup = useSetupMode();
+  const [state, retry] = useRemote(
+    lookId ?? "new",
+    (signal) => loadEditor(lookId, signal),
+    "We couldn’t open this Look.",
+  );
+  const back = setup ? "/studio/looks?setup=1" : "/studio/looks";
+  const title = lookId ? "Edit Look" : "New Look";
+
+  if (state.status === "ready")
+    return <Editor {...state.data} back={back} title={title} />;
+  return (
+    <StudioScreen title={title} back={back} backLabel="Back to your Looks">
+      {state.status === "loading" ? (
+        <p className={styles.loading} role="status">
+          Loading…
+        </p>
+      ) : (
+        <ErrorNote
+          message={
+            state.status === "missing"
+              ? "This Look isn’t in your portfolio."
+              : state.message
+          }
+          retry={state.status === "error" ? retry : undefined}
+        />
+      )}
+    </StudioScreen>
+  );
+}
+
+function Editor({
+  look,
+  services,
+  member: initialMember,
+  back,
+  title,
+}: {
+  look: OwnedLook | null;
+  services: Service[];
+  member: boolean;
+  back: string;
+  title: string;
+}) {
+  const router = useRouter();
+  const task = useSubmit(true);
+  const [member, setMember] = useState(initialMember);
+  const [images, setImages] = useState<Image[]>(() =>
+    look
+      ? [...look.images]
+          .sort((a, b) => a.position - b.position)
+          .map((image) => ({
+            id: image.id,
+            preview: null,
+            accessUrl: image.accessUrl,
+          }))
+      : [],
+  );
+  const [caption, setCaption] = useState(look?.title ?? "");
+  const [description, setDescription] = useState(look?.description ?? "");
+  const [linked, setLinked] = useState<string[]>(look?.serviceIds ?? []);
+  const [uploading, setUploading] = useState("");
+  const [errors, setErrors] = useState<{
+    title?: string;
+    images?: string;
+    description?: string;
+  }>({});
+  const fresh = useRef(new Set<string>());
+  const created = useRef<string | null>(null);
+  const snapshot = JSON.stringify([
+    images.map((image) => image.id),
+    caption,
+    description,
+    linked,
+  ]);
+  const [baseline, setBaseline] = useState(snapshot);
+  const dirty = snapshot !== baseline;
+  const live = look?.status === "published";
+  const bookable = services.filter(
+    (service) => service.isActive || linked.includes(service.id),
+  );
+
+  // Uploaded images that never joined a Look are removed when leaving.
+  useEffect(() => {
+    const pending = fresh.current;
+    return () => {
+      for (const id of pending) void discardImage(id);
+    };
+  }, []);
+
+  async function add(event: ChangeEvent<HTMLInputElement>) {
+    const files = [...(event.currentTarget.files ?? [])];
+    event.currentTarget.value = "";
+    const room = MAX_IMAGES - images.length;
+    if (!files.length) return;
+    if (files.length > room)
+      task.setError(
+        `A Look holds up to ${MAX_IMAGES} photos. Added the first ${room}.`,
+      );
+    setErrors((current) => ({ ...current, images: undefined }));
+    for (const [index, file] of files.slice(0, room).entries()) {
+      setUploading(
+        `Uploading ${index + 1} of ${Math.min(files.length, room)}…`,
+      );
+      try {
+        const { id, image } = await uploadLookImage(file);
+        fresh.current.add(id);
+        setImages((current) => [
+          ...current,
+          { id, preview: URL.createObjectURL(image) },
+        ]);
+      } catch {
+        task.setError(
+          `We couldn’t upload ${file.name || "a photo"}. Use a JPG, PNG or WebP under 5 MB.`,
+        );
+      }
+    }
+    setUploading("");
+  }
+
+  function check(publish: boolean) {
+    const found: typeof errors = {};
+    if (!caption.trim()) found.title = "Give this Look a title.";
+    else if (caption.trim().length > 120)
+      found.title = "Use 120 characters or fewer.";
+    if (description.trim().length > 2000)
+      found.description = "Use 2,000 characters or fewer.";
+    if (publish && !images.length)
+      found.images = "Add at least one photo to publish.";
+    setErrors(found);
+    const first = Object.keys(found)[0];
+    if (first) document.getElementById(`look-${first}`)?.focus();
+    return !first;
+  }
+
+  async function save(status: "draft" | "published") {
+    if (!check(status === "published")) return;
+    await task.run(
+      async () => {
+        const fields = {
+          title: caption.trim(),
+          description: description.trim() || null,
+          mediaIds: images.map((image) => image.id),
+          serviceIds: linked,
+        };
+        // A retry after a failed publish updates the draft made the first time.
+        const existing = look?.id ?? created.current;
+        if (existing) {
+          await updateLook(existing, { ...fields, status });
+        } else {
+          const draft = await createLook({ ...fields, world: FEED_WORLD });
+          created.current = draft.id;
+          fresh.current.clear();
+          if (status === "published")
+            await updateLook(draft.id, { status: "published" });
+        }
+        fresh.current.clear();
+        setBaseline(snapshot);
+        router.push(back);
+      },
+      status === "published"
+        ? "We couldn’t publish this Look. Check the title and photos and try again."
+        : "We couldn’t save this Look. Try again.",
+    );
+  }
+
+  if (!member)
+    return (
+      <StudioScreen title={title} back={back} backLabel="Back to your Looks">
+        <div className={styles.notice}>
+          <strong>Join the Hair World to post Looks</strong>
+          <p>Looks appear in the Hair World’s GlowFeed and on your page.</p>
+          <button
+            type="button"
+            className={styles.primary}
+            disabled={task.pending}
+            onClick={() =>
+              void task.run(async () => {
+                await joinWorld(FEED_WORLD);
+                setMember(true);
+              }, "We couldn’t add the Hair World. Try again.")
+            }
+          >
+            Join the Hair World
+          </button>
+        </div>
+        {task.error && <ErrorNote message={task.error} />}
+      </StudioScreen>
+    );
+
+  return (
+    <StudioScreen
+      title={title}
+      back={back}
+      backLabel="Back to your Looks"
+      dirty={dirty}
+      action={
+        live && look ? (
+          <Link href={`/looks/${look.publicId}`} className={styles.quiet}>
+            Preview
+          </Link>
+        ) : undefined
+      }
+    >
+      <form
+        className={styles.form}
+        noValidate
+        onSubmit={(event) => {
+          event.preventDefault();
+          void save("published");
+        }}
+      >
+        <fieldset
+          className={styles.fieldset}
+          aria-describedby={errors.images ? "look-images-error" : undefined}
+        >
+          <legend>Photos</legend>
+          <ul className={styles.uploads}>
+            {images.map((image, index) => (
+              <li key={image.id} className={styles.upload}>
+                <UploadPreview image={image} label={`Photo ${index + 1}`} />
+                <button
+                  type="button"
+                  className={styles.uploadRemove}
+                  aria-label={`Remove photo ${index + 1}`}
+                  onClick={() => {
+                    setImages((current) =>
+                      current.filter((item) => item.id !== image.id),
+                    );
+                    if (fresh.current.delete(image.id))
+                      void discardImage(image.id);
+                  }}
+                >
+                  <span aria-hidden="true">×</span>
+                </button>
+              </li>
+            ))}
+            {images.length < MAX_IMAGES && (
+              <li>
+                <label
+                  className={styles.uploadAdd}
+                  data-disabled={uploading ? "" : undefined}
+                >
+                  {uploading || (images.length ? "Add more" : "Add photos")}
+                  <input
+                    id="look-images"
+                    type="file"
+                    multiple
+                    accept="image/jpeg,image/png,image/webp,image/heic,image/heif"
+                    disabled={Boolean(uploading)}
+                    onChange={(event) => void add(event)}
+                  />
+                </label>
+              </li>
+            )}
+          </ul>
+          {errors.images && (
+            <small id="look-images-error" className={styles.fieldError}>
+              {errors.images}
+            </small>
+          )}
+          <p className={styles.fieldHint}>
+            Photos only, up to {MAX_IMAGES}. The first one is the cover.
+          </p>
+        </fieldset>
+
+        <Field label="Title" id="look-title" error={errors.title}>
+          <input
+            {...described("look-title", errors.title)}
+            value={caption}
+            onChange={(event) => setCaption(event.currentTarget.value)}
+            placeholder="Copper swing"
+            maxLength={120}
+          />
+        </Field>
+        <Field
+          label="Description (optional)"
+          id="look-description"
+          error={errors.description}
+        >
+          <textarea
+            {...described("look-description", errors.description)}
+            value={description}
+            onChange={(event) => setDescription(event.currentTarget.value)}
+            maxLength={2000}
+            placeholder="Products, technique or how long it lasts"
+          />
+        </Field>
+
+        <fieldset className={styles.fieldset}>
+          <legend>Book this Look as</legend>
+          {bookable.length ? (
+            bookable.map((service) => (
+              <label key={service.id} className={styles.check}>
+                <input
+                  type="checkbox"
+                  checked={linked.includes(service.id)}
+                  disabled={!service.isActive && !linked.includes(service.id)}
+                  onChange={(event) => {
+                    const on = event.currentTarget.checked;
+                    setLinked((current) =>
+                      on
+                        ? [...current, service.id]
+                        : current.filter((item) => item !== service.id),
+                    );
+                  }}
+                />
+                {service.name}
+                {!service.isActive && " (hidden from your menu)"}
+              </label>
+            ))
+          ) : (
+            <p className={styles.fieldHint}>
+              Add services to your menu to let clients book this Look.{" "}
+              <Link href="/studio/services">Open your menu</Link>
+            </p>
+          )}
+        </fieldset>
+
+        {task.error && <ErrorNote message={task.error} />}
+        <div className={styles.footer}>
+          <button
+            className={styles.primary}
+            disabled={task.pending || Boolean(uploading)}
+          >
+            {task.pending ? "Saving…" : live ? "Save changes" : "Publish Look"}
+          </button>
+          <button
+            type="button"
+            className={styles.quiet}
+            disabled={task.pending || Boolean(uploading)}
+            onClick={() => void save("draft")}
+          >
+            {live ? "Unpublish" : "Save as draft"}
+          </button>
+        </div>
+      </form>
+
+      {look && (
+        <p className={styles.note}>
+          <button
+            type="button"
+            className={styles.quiet}
+            data-tone="danger"
+            disabled={task.pending}
+            onClick={() =>
+              void task.run(async () => {
+                if (
+                  !window.confirm(
+                    `Remove “${look.title}” from your portfolio? It leaves GlowFeed; past appointments keep their reference.`,
+                  )
+                )
+                  return;
+                await archiveLook(look.id);
+                setBaseline(snapshot);
+                router.push(back);
+              }, "We couldn’t remove this Look. Try again.")
+            }
+          >
+            Remove Look
+          </button>
+        </p>
+      )}
+    </StudioScreen>
+  );
+}
+
+function UploadPreview({ image, label }: { image: Image; label: string }) {
+  const [url, setUrl] = useState<string | null>(image.preview);
+  useEffect(() => {
+    if (image.preview || !image.accessUrl) return;
+    let live = true;
+    signedImageUrl(image.accessUrl).then(
+      (value) => live && setUrl(value?.url ?? null),
+      () => live && setUrl(null),
+    );
+    return () => {
+      live = false;
+    };
+  }, [image.accessUrl, image.preview]);
+  return url ? (
+    // eslint-disable-next-line @next/next/no-img-element -- local previews and short-lived signed links
+    <img src={url} alt={label} />
+  ) : (
+    <span className="sr-only">{label}</span>
+  );
+}

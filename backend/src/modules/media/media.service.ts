@@ -39,6 +39,7 @@ import {
   insertMedia,
   lockMediaBudget,
   mediaHasBookingReference,
+  mediaIsOnLook,
   ownerHasPublicProfile,
   storageUsage,
   updateMedia,
@@ -565,6 +566,56 @@ export async function retireProfilePhoto(
     action: "media.deleted",
     actorUserId: ownerId,
     actorRole: "CLIENT",
+    resourceType: "media_asset",
+    resourceId: updated.id,
+    metadata: { sizeBytes: updated.sizeBytes, status: updated.status },
+  });
+}
+
+/**
+ * True when the asset is the professional's own verified public portfolio
+ * image, the only kind a professional profile photo may be. Discovery and the
+ * public profile read the photo under the same policy.
+ */
+export async function isOwnPublicPortfolioImage(
+  db: DbExecutor,
+  ownerId: string,
+  id: string,
+  lock = false,
+) {
+  const row = await findMedia(db, id, lock);
+  return row?.ownerId === ownerId && isPublicPortfolioMedia(row);
+}
+
+/**
+ * Retires a professional photo the owner replaced or removed, unless a Look
+ * shows it or an appointment keeps it as a reference. Runs inside the
+ * caller's transaction; the maintenance cleanup then frees the storage.
+ */
+export async function retireUnusedPortfolioImage(
+  tx: DbExecutor,
+  ownerId: string,
+  id: string,
+) {
+  const row = await findMedia(tx, id, true);
+  if (
+    row?.ownerId !== ownerId ||
+    !isPublicPortfolioMedia(row) ||
+    (await mediaIsOnLook(tx, id)) ||
+    (await mediaHasBookingReference(tx, id))
+  ) {
+    return;
+  }
+  const now = new Date();
+  const updated = await updateMedia(tx, id, {
+    status: "deleted",
+    deletedAt: now,
+    cleanupAfter: row.cleanupAfter ?? now,
+  });
+  await recordAudit(tx, {
+    action: "media.deleted",
+    actorUserId: ownerId,
+    actorRole: "PROFESSIONAL",
     resourceType: "media_asset",
     resourceId: updated.id,
     metadata: { sizeBytes: updated.sizeBytes, status: updated.status },

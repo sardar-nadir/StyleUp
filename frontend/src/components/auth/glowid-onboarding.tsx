@@ -19,6 +19,9 @@ import {
   useSubmit,
 } from "./auth-controls";
 import { AuthShell } from "./auth-shell";
+import { SETUP } from "@/components/studio/studio-shell";
+import { COUNTRY_OPTIONS } from "@/lib/countries";
+
 import { AdminWaitlist } from "./admin-waitlist";
 import styles from "./auth.module.css";
 
@@ -40,13 +43,6 @@ type Checklist = {
   steps: { key: string; done: boolean }[];
   booking: { ready: boolean };
 };
-
-const REGION_CODES =
-  "AD AE AF AG AI AL AM AO AQ AR AS AT AU AW AX AZ BA BB BD BE BF BG BH BI BJ BL BM BN BO BQ BR BS BT BV BW BY BZ CA CC CD CF CG CH CI CK CL CM CN CO CR CU CV CW CX CY CZ DE DJ DK DM DO DZ EC EE EG EH ER ES ET FI FJ FK FM FO FR GA GB GD GE GF GG GH GI GL GM GN GP GQ GR GS GT GU GW GY HK HM HN HR HT HU ID IE IL IM IN IO IQ IR IS IT JE JM JO JP KE KG KH KI KM KN KP KR KW KY KZ LA LB LC LI LK LR LS LT LU LV LY MA MC MD ME MF MG MH MK ML MM MN MO MP MQ MR MS MT MU MV MW MX MY MZ NA NC NE NF NG NI NL NO NP NR NU NZ OM PA PE PF PG PH PK PL PM PN PR PS PT PW PY QA RE RO RS RU RW SA SB SC SD SE SG SH SI SJ SK SL SM SN SO SR SS ST SV SX SY SZ TC TD TF TG TH TJ TK TL TM TN TO TR TT TV TW TZ UA UG UM US UY UZ VA VC VE VG VI VN VU WF WS YE YT ZA ZM ZW";
-const countries = new Intl.DisplayNames(["en"], { type: "region" });
-const COUNTRY_OPTIONS = REGION_CODES.split(" ")
-  .map((code) => ({ code, label: countries.of(code) ?? code }))
-  .sort((first, second) => first.label.localeCompare(second.label, "en"));
 
 const CHECKLIST_LABELS: Record<string, string> = {
   email_verified: "Verify your email",
@@ -129,25 +125,35 @@ export function Onboarding({ account }: { account: Account }) {
     );
   }
 
+  // Professionals start with their Beauty Worlds, then set up their studio:
+  // details and address, Looks, menu, week and sharing (studio-shell SETUP).
+  if (professional)
+    return (
+      <AuthShell
+        role="PROFESSIONAL"
+        progress={{ current: 1, total: SETUP.length }}
+        title="Find your Beauty Worlds"
+        description="Add an open World to your professional profile, or join a waitlist for future booking."
+      >
+        <WorldStep professional />
+      </AuthShell>
+    );
+
   return (
     <AuthShell
-      role={professional ? "PROFESSIONAL" : "CLIENT"}
+      role="CLIENT"
       progress={{ current: step, total: 2 }}
       title={step === 1 ? "Where are you based?" : "Find your Beauty Worlds"}
       description={
         step === 1
-          ? professional
-            ? "Add the city and country where you offer services. Your street address isn’t needed here."
-            : "Add a city to your GlowID. Your profile is private by default."
-          : professional
-            ? "Add an open World to your professional profile, or join a waitlist for future booking."
-            : "Explore all six Worlds and join the waitlists you’re interested in."
+          ? "Add a city to your GlowID. Your profile is private by default."
+          : "Explore all six Worlds and join the waitlists you’re interested in."
       }
     >
       {step === 1 ? (
-        <LocationStep professional={professional} onNext={() => goToStep(2)} />
+        <LocationStep professional={false} onNext={() => goToStep(2)} />
       ) : (
-        <WorldStep professional={professional} onBack={() => goToStep(1)} />
+        <WorldStep professional={false} onBack={() => goToStep(1)} />
       )}
     </AuthShell>
   );
@@ -383,7 +389,7 @@ function WorldStep({
   onBack,
 }: {
   professional: boolean;
-  onBack: () => void;
+  onBack?: () => void;
 }) {
   const [state, setState] = useState<WorldsState>();
   const [loadError, setLoadError] = useState("");
@@ -510,17 +516,30 @@ function WorldStep({
         </ul>
       )}
       <div className={styles.finish}>
-        <Link className={styles.primaryLink} href="/account">
-          Continue to my account
-        </Link>
-        <button
-          className={styles.textButton}
-          type="button"
-          disabled={task.pending}
-          onClick={onBack}
-        >
-          Back to location
-        </button>
+        {professional ? (
+          <>
+            <Link className={styles.primaryLink} href={SETUP[1].href}>
+              Continue to studio details
+            </Link>
+            <Link className={styles.textButton} href="/account">
+              Set up later
+            </Link>
+          </>
+        ) : (
+          <>
+            <Link className={styles.primaryLink} href="/account">
+              Continue to my account
+            </Link>
+            <button
+              className={styles.textButton}
+              type="button"
+              disabled={task.pending}
+              onClick={onBack}
+            >
+              Back to location
+            </button>
+          </>
+        )}
       </div>
     </>
   );

@@ -5,6 +5,7 @@ import {
   mediaAssets,
   bookings,
   bookingReferences,
+  lookMedia,
   mediaUsageCounters,
   professionalProfiles,
   users,
@@ -21,6 +22,15 @@ export async function mediaHasBookingReference(
     .select({ id: bookingReferences.id })
     .from(bookingReferences)
     .where(eq(bookingReferences.mediaId, mediaId))
+    .limit(1);
+  return Boolean(row);
+}
+
+export async function mediaIsOnLook(db: DbExecutor, mediaId: string) {
+  const [row] = await db
+    .select({ id: lookMedia.mediaId })
+    .from(lookMedia)
+    .where(eq(lookMedia.mediaId, mediaId))
     .limit(1);
   return Boolean(row);
 }

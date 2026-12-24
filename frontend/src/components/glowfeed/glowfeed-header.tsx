@@ -31,6 +31,11 @@ export function GlowFeedHeader() {
                 Bookings
               </Link>
             )}
+            {account.role === "PROFESSIONAL" && (
+              <Link href="/account" className={styles.headerLink}>
+                Your studio
+              </Link>
+            )}
             <Link
               href="/account"
               className={styles.me}

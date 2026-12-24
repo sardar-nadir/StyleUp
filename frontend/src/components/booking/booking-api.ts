@@ -33,6 +33,9 @@ export type Professional = {
   glowId: string;
   slug: string;
   displayName: string;
+  /** The professional's photo; absent from older backends. */
+  avatar?: { accessUrl: string } | null;
+  shareUrl?: string;
   bio: string | null;
   businessName: string | null;
   websiteUrl: string | null;

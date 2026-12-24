@@ -59,6 +59,10 @@ export interface ProfessionalProfileDto {
   timezone: string;
   isPublic: boolean;
   shareUrl: string;
+  /** Vanity link by slug. */
+  slugUrl: string;
+  /** Null when unset or when the image is no longer a public portfolio image. */
+  avatar: { mediaId: string; accessUrl: string } | null;
   onboarding: ProfessionalOnboardingDto;
 }
 
@@ -76,6 +80,7 @@ export interface PublicProfessionalProfileDto {
   shareUrl: string;
   /** Vanity link by slug. */
   slugUrl: string;
+  avatar: { accessUrl: string } | null;
   /** Joined worlds that are open (booking or content enabled). */
   worlds: PublicProfessionalWorldDto[];
   /** Active locations; street level only when the owner made it public. */

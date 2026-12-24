@@ -4,20 +4,22 @@ import { useState } from "react";
 
 import styles from "./glowfeed.module.css";
 
-/** Shares the current page with the system sheet, or copies its link. */
+/** Shares a link (the current page by default) with the system sheet, or copies it. */
 export function ShareButton({
   title,
+  url: link,
   label = "Share this Look",
   className = styles.primary,
 }: {
   title: string;
+  url?: string;
   label?: string;
   className?: string;
 }) {
   const [status, setStatus] = useState("");
 
   async function share() {
-    const url = window.location.href;
+    const url = link ?? window.location.href;
     try {
       if (navigator.share) {
         await navigator.share({ title, url });

@@ -4,10 +4,12 @@ import { and, eq, or, sql } from "drizzle-orm";
 
 import {
   glowIds,
+  mediaAssets,
   professionalProfiles,
   users,
 } from "@/infrastructure/db/schema";
 import type { DbExecutor } from "@/infrastructure/db/types";
+import { publicPortfolioMediaFilter } from "@/modules/media/portfolio-media.service";
 
 export type ProfessionalProfileRow = typeof professionalProfiles.$inferSelect;
 
@@ -49,6 +51,7 @@ export async function updateProfessionalProfile(
       | "websiteUrl"
       | "timezone"
       | "isPublic"
+      | "avatarMediaId"
     >
   >,
 ): Promise<ProfessionalProfileRow | null> {
@@ -160,10 +163,19 @@ export async function findPublicProfessional(
       websiteUrl: professionalProfiles.websiteUrl,
       timezone: professionalProfiles.timezone,
       id: professionalProfiles.id,
+      avatarId: mediaAssets.id,
     })
     .from(professionalProfiles)
     .innerJoin(users, eq(users.id, professionalProfiles.userId))
     .innerJoin(glowIds, eq(glowIds.userId, professionalProfiles.userId))
+    // The photo shows only while it is a verified public portfolio image.
+    .leftJoin(
+      mediaAssets,
+      and(
+        eq(mediaAssets.id, professionalProfiles.avatarMediaId),
+        publicPortfolioMediaFilter(professionalProfiles.userId),
+      ),
+    )
     .where(
       and(
         or(

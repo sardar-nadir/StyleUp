@@ -55,6 +55,15 @@ export function startOfDay(timeZone: string, { year, month, day }: LocalDay) {
   return guess;
 }
 
+/** The instant of a local wall-clock time ("09:30", or "24:00" for midnight after). */
+export function zonedInstant(timeZone: string, day: LocalDay, time: string) {
+  const [hour = 0, minute = 0] = time.split(":").map(Number);
+  const wall = Date.UTC(day.year, day.month - 1, day.day, hour, minute);
+  let guess = wall;
+  for (let i = 0; i < 3; i++) guess = wall - offset(timeZone, guess);
+  return guess;
+}
+
 export function addDays({ year, month, day }: LocalDay, days: number) {
   const date = new Date(Date.UTC(year, month - 1, day + days));
   return {

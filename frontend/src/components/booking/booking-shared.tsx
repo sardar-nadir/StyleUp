@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
 
 import { useAccount } from "@/components/auth/auth-controls";
+import { ProTabs } from "@/components/studio/pro-tabs";
 import { errorMessage, RequestError } from "@/lib/styleup-api";
 
 import styles from "./booking.module.css";
@@ -127,12 +128,14 @@ function TabIcon({ name }: { name: (typeof TABS)[number]["icon"] }) {
 }
 
 /**
- * The client's bottom tabs on phones: GlowFeed, Booking and GlowID. Explore
- * and Create are left out until those screens exist.
+ * The bottom tabs on phones. Clients get GlowFeed, Booking and GlowID (Explore
+ * and Create are left out until those screens exist); professionals get
+ * their own tabs with Create.
  */
 export function ClientTabs() {
   const { account } = useAccount();
   const path = usePathname();
+  if (account?.role === "PROFESSIONAL") return <ProTabs />;
   if (account?.role !== "CLIENT") return null;
   return (
     <>

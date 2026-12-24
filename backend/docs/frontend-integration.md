@@ -218,7 +218,14 @@ Public GlowID omits appointment history.
 `GET /api/v1/professionals/me` → profile plus
 `onboarding: { canPublish, steps: [{ key, done, requiredForPublish }] }`.
 `PATCH` any of `displayName`, `bio` (≤1000), `businessName`, `websiteUrl` (https
-only), `timezone` (IANA name), `isPublic`.
+only), `timezone` (IANA name), `isPublic`, `avatarMediaId`.
+
+The professional photo is one of the caller's own verified public portfolio
+images: upload it with `purpose: "portfolio"` and `visibility: "public"`, then
+PATCH `avatarMediaId` (or `null` to remove it). A replaced photo is deleted
+unless a Look or an appointment uses it. The owner profile returns
+`avatar: { mediaId, accessUrl } | null` and `slugUrl`; the public profile
+returns `avatar: { accessUrl } | null`, the image discovery already shows.
 
 Publishing (`isPublic: true`) needs a display name, a non-empty bio and a verified
 email; otherwise `422 PROFILE_INCOMPLETE` with `details` naming what is missing. The

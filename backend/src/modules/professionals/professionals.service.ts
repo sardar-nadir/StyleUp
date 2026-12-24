@@ -16,7 +16,16 @@ import {
   listPublicServices,
 } from "@/modules/services/services.service";
 import { DEFAULT_PAGE_SIZE } from "@/server/http/pagination";
-import { NotFoundError, ProfileIncompleteError } from "@/shared/errors";
+import {
+  isOwnPublicPortfolioImage,
+  retireUnusedPortfolioImage,
+} from "@/modules/media/media.service";
+import { mediaAccessPath } from "@/modules/media/portfolio-media.service";
+import {
+  NotFoundError,
+  ProfileIncompleteError,
+  ValidationError,
+} from "@/shared/errors";
 
 import { professionalSlugUrl, publicProfileUrl } from "@/server/urls";
 
@@ -89,10 +98,22 @@ function onboardingFor(
   });
 }
 
+/** The owner's photo, shown only while it is still a public portfolio image. */
+async function ownerAvatar(
+  db: DbExecutor,
+  row: ProfessionalProfileRow,
+): Promise<ProfessionalProfileDto["avatar"]> {
+  const id = row.avatarMediaId;
+  if (!id || !(await isOwnPublicPortfolioImage(db, row.userId, id)))
+    return null;
+  return { mediaId: id, accessUrl: mediaAccessPath(id) };
+}
+
 function toDto(
   row: ProfessionalProfileRow,
   glowId: string,
   onboarding: ProfessionalProfileDto["onboarding"],
+  avatar: ProfessionalProfileDto["avatar"],
 ): ProfessionalProfileDto {
   return {
     glowId,
@@ -104,6 +125,8 @@ function toDto(
     timezone: row.timezone,
     isPublic: row.isPublic,
     shareUrl: publicProfileUrl(glowId),
+    slugUrl: professionalSlugUrl(row.slug),
+    avatar,
     onboarding,
   };
 }
@@ -116,7 +139,12 @@ export async function getMyProfessionalProfile(
   const row = await findProfessionalProfile(db, user.id);
   if (!row) throw new NotFoundError();
   const facts = await countOnboardingFacts(db, row.id);
-  return toDto(row, glowId, onboardingFor(row, user.emailVerified, facts));
+  return toDto(
+    row,
+    glowId,
+    onboardingFor(row, user.emailVerified, facts),
+    await ownerAvatar(db, row),
+  );
 }
 
 export async function getMyProfessionalOnboarding(
@@ -158,9 +186,29 @@ export async function updateMyProfessionalProfile(
       );
     }
 
+    if (
+      patch.avatarMediaId &&
+      !(await isOwnPublicPortfolioImage(tx, user.id, patch.avatarMediaId, true))
+    ) {
+      throw new ValidationError([
+        {
+          path: "avatarMediaId",
+          message: "Use a verified public portfolio image you uploaded",
+        },
+      ]);
+    }
+    // A replaced or removed photo is retired unless a Look or booking uses it.
+    if (
+      patch.avatarMediaId !== undefined &&
+      current.avatarMediaId &&
+      current.avatarMediaId !== patch.avatarMediaId
+    ) {
+      await retireUnusedPortfolioImage(tx, user.id, current.avatarMediaId);
+    }
+
     const row = await updateProfessionalProfile(tx, user.id, patch);
     if (!row) throw new NotFoundError();
-    return toDto(row, glowId, onboarding);
+    return toDto(row, glowId, onboarding, await ownerAvatar(tx, row));
   });
 }
 
@@ -214,6 +262,9 @@ export async function getPublicProfessionalProfile(
       timezone: row.timezone,
       shareUrl: publicProfileUrl(row.glowId),
       slugUrl: professionalSlugUrl(row.slug),
+      avatar: row.avatarId
+        ? { accessUrl: mediaAccessPath(row.avatarId) }
+        : null,
       worlds: memberships
         .filter((world) => world.bookingEnabled || world.contentEnabled)
         .map((world) => ({

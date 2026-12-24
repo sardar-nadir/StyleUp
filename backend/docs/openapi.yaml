@@ -1398,6 +1398,12 @@ paths:
                     example: Europe/London,
                   }
                 isPublic: { type: boolean }
+                avatarMediaId:
+                  {
+                    type: [string, "null"],
+                    format: uuid,
+                    description: "One of the caller's verified public portfolio images, or null to remove the photo. A replaced photo is deleted unless a Look or appointment uses it.",
+                  }
       responses:
         "200":
           {
@@ -3386,6 +3392,8 @@ components:
           timezone,
           isPublic,
           shareUrl,
+          slugUrl,
+          avatar,
           onboarding,
         ]
       properties:
@@ -3398,6 +3406,14 @@ components:
         timezone: { type: string }
         isPublic: { type: boolean }
         shareUrl: { type: string, format: uri }
+        slugUrl: { type: string, format: uri }
+        avatar:
+          type: [object, "null"]
+          description: Null when unset or when the image is no longer a verified public portfolio image.
+          required: [mediaId, accessUrl]
+          properties:
+            mediaId: { type: string, format: uuid }
+            accessUrl: { type: string }
         onboarding:
           $ref: "#/components/schemas/ProfessionalOnboarding"
     ProfessionalOnboarding:
@@ -3809,6 +3825,7 @@ components:
           timezone,
           shareUrl,
           slugUrl,
+          avatar,
           worlds,
           locations,
           services,
@@ -3826,6 +3843,11 @@ components:
         timezone: { type: string }
         shareUrl: { type: string, format: uri }
         slugUrl: { type: string, format: uri }
+        avatar:
+          type: [object, "null"]
+          required: [accessUrl]
+          properties:
+            accessUrl: { type: string }
         worlds:
           type: array
           description: Memberships for Worlds with booking or content enabled.

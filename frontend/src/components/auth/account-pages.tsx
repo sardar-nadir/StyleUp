@@ -1,13 +1,20 @@
 "use client";
 
 import { ClientOnboarding } from "@/components/onboarding/client-onboarding";
+import { StudioHome } from "@/components/studio/studio-home";
 
 import { AccountHome, Onboarding, ProtectedAccount } from "./glowid-onboarding";
 
 export function AccountPage() {
   return (
     <ProtectedAccount area="account">
-      {(account) => <AccountHome account={account} />}
+      {(account) =>
+        account.role === "PROFESSIONAL" ? (
+          <StudioHome account={account} />
+        ) : (
+          <AccountHome account={account} />
+        )
+      }
     </ProtectedAccount>
   );
 }

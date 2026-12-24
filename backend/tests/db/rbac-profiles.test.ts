@@ -691,6 +691,7 @@ describe.skipIf(!dbEnabled)("public profiles and GlowID", () => {
       expect(res.status).toBe(200);
       const { data } = await json(res);
       expect(Object.keys(data).sort()).toEqual([
+        "avatar",
         "bio",
         "booking",
         "businessName",

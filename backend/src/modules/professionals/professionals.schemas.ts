@@ -32,6 +32,8 @@ export const updateProfessionalProfileSchema = z
     websiteUrl: httpsUrlOrNull,
     timezone: timezoneSchema,
     isPublic: z.boolean(),
+    /** One of the caller's verified public portfolio images, or null to remove. */
+    avatarMediaId: z.uuid().nullable(),
   })
   .partial()
   .refine((v) => Object.keys(v).length > 0, "Provide at least one field");

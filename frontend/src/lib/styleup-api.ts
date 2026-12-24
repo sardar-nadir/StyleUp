@@ -59,6 +59,8 @@ export async function request<T>(
     credentials: "same-origin",
     cache: "no-store",
   });
+  // 204: done, nothing to read (deleting an availability rule, for example).
+  if (response.status === 204) return undefined as T;
   const body = await response.json().catch(() => undefined);
   if (!response.ok || body === undefined) throw requestError(response, body);
   return body as T;
