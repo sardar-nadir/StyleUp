@@ -22,8 +22,11 @@ import {
   BookingSection,
   CirclesSection,
   CreateSection,
+  ExploreSection,
+  FounderSection,
   GlowFeedSection,
   GlowIDSection,
+  ProfessionalsSection,
 } from "./landing-sections";
 import { SixWorlds } from "./world-showcase";
 import styles from "./landing-page.module.css";
@@ -39,7 +42,7 @@ function Questions() {
             ))}
           </span>
           <h2 id="faq-heading">Questions, answered.</h2>
-          <p>Everything about GlowID, Glow, Circles and booking.</p>
+          <p>GlowID, privacy, booking and what comes later.</p>
         </div>
         <div className={styles.faqItems}>
           {FAQ.map(({ question, answer }, index) => (
@@ -61,10 +64,11 @@ function Questions() {
   );
 }
 
-/** The closing call, on the same six-colour blend as the hero. */
+/** The founding community: one registration for clients and professionals. */
 function Closing({ onJoin }: { onJoin: (role: AccountType) => void }) {
   return (
     <section
+      id="join"
       className={`world-blend ${styles.closing}`}
       aria-labelledby="closing-heading"
       data-dark
@@ -74,18 +78,21 @@ function Closing({ onJoin }: { onJoin: (role: AccountType) => void }) {
           <span key={slug} data-world={slug} />
         ))}
       </span>
-      <h2 id="closing-heading">Claim your GlowID.</h2>
-      <p>One identity across all six Beauty Worlds.</p>
+      <h2 id="closing-heading">Help shape what opens next.</h2>
+      <p>
+        Create your account, then tell us your city and the Beauty Worlds you
+        want. That helps us decide where to go after Hair.
+      </p>
       <div className={styles.closingActions}>
         <button type="button" onClick={() => onJoin("CLIENT")}>
-          Join as a client
+          Request Your GlowID
         </button>
         <button
           type="button"
           data-variant="glass"
           onClick={() => onJoin("PROFESSIONAL")}
         >
-          Join as a professional
+          Join as a Professional
         </button>
       </div>
     </section>
@@ -113,15 +120,10 @@ function Footer() {
                 {label}
               </a>
             ))}
-            {[
-              "Contact",
-              "Privacy Policy",
-              "Terms of Service",
-              "Cookie Policy",
-            ].map((label) => (
-              <span key={label}>{label}</span>
-            ))}
           </nav>
+          <p className={styles.footerNote}>
+            Contact, privacy and terms pages will be published before launch.
+          </p>
         </div>
         <div className={styles.footerBase}>
           <small>© 2026 StyleUp</small>
@@ -137,8 +139,8 @@ export function LandingPage() {
   const router = useRouter();
   const [world, setWorld] = useState<World | null>(null);
   const [handle, setHandle] = useState("");
-  const register = (role: AccountType) =>
-    router.push(`/signup?role=${role.toLowerCase()}`);
+  const register = (role?: AccountType) =>
+    router.push(signupHref(handle, role));
 
   return (
     <div id="top" className={styles.landing}>
@@ -150,20 +152,24 @@ export function LandingPage() {
         <LandingHero
           handle={handle}
           onHandle={setHandle}
-          onRequestGlowId={() => router.push(signupHref(handle))}
+          onRequestGlowId={() => register()}
+          onProfessional={() => register("PROFESSIONAL")}
         />
         <SixWorlds onWorld={setWorld} />
         <GlowFeedSection />
+        <ExploreSection onWorld={setWorld} />
         <CreateSection />
-        <CirclesSection />
         <GlowIDSection
           handle={handle}
-          onRegister={() => router.push(signupHref(handle))}
-          onProfessional={() => register("PROFESSIONAL")}
+          onHandle={setHandle}
+          onRegister={register}
         />
+        <CirclesSection />
         <BookingSection onExploreHair={() => setWorld(WORLDS[0])} />
-        <Questions />
+        <ProfessionalsSection onJoin={() => register("PROFESSIONAL")} />
+        <FounderSection />
         <Closing onJoin={register} />
+        <Questions />
       </main>
       <Footer />
       {world && <LandingDialog world={world} onClose={() => setWorld(null)} />}

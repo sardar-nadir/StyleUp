@@ -1130,7 +1130,7 @@
   left: 12px;
   display: grid;
   max-width: 440px;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(5, 1fr);
   align-items: end;
   margin-inline: auto;
   padding: 6px;
@@ -1180,6 +1180,11 @@
   background: linear-gradient(135deg, #4a6ae3, #b0509a 60%, #d8566e);
   box-shadow: 0 10px 20px -10px #6c4fd0;
   color: var(--color-white);
+}
+
+.tab[aria-disabled] {
+  opacity: 0.45;
+  cursor: not-allowed;
 }
 
 .tab:focus-visible {

@@ -18,17 +18,19 @@ const ARC = [
   [1, 1],
 ] as const;
 
-const HEADLINE = ["Your", "Beauty", "World,", "connected."];
+const HEADLINE = ["Your", "Beauty", "World,", "Connected."];
 
-/** The opening: the six-dot mark, the promise and the GlowID claim. */
+/** The opening: the six-dot mark, the promise and the GlowID request. */
 export function LandingHero({
   handle,
   onHandle,
   onRequestGlowId,
+  onProfessional,
 }: {
   handle: string;
   onHandle: (value: string) => void;
   onRequestGlowId: () => void;
+  onProfessional: () => void;
 }) {
   return (
     <section
@@ -60,7 +62,8 @@ export function LandingHero({
           ))}
         </h1>
         <p className={styles.description}>
-          Discover, create, connect and book across six Beauty Worlds.
+          Discover the looks you love. Connect with the talent behind them. Turn
+          inspiration into real experiences.
         </p>
         <form
           className={styles.request}
@@ -79,6 +82,13 @@ export function LandingHero({
             Request Your GlowID
           </ActionButton>
         </form>
+        <button
+          type="button"
+          className={styles.secondaryAction}
+          onClick={onProfessional}
+        >
+          Join as a Professional
+        </button>
       </div>
     </section>
   );

@@ -401,7 +401,7 @@ function Details({
         <p className={styles.fieldHint}>
           {form.isAddressPublic
             ? "Clients see your street and postal code."
-            : "Clients see only your city until they book."}
+            : "Clients see only your city until you confirm their visit."}
         </p>
         <div>
           <button

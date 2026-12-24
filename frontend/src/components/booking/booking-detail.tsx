@@ -195,6 +195,11 @@ function Appointment({
                 ]
                   .filter(Boolean)
                   .join(", ")}
+                {booking.status === "pending" && !isExpired(booking) && (
+                  <small className={styles.addressNote}>
+                    The full address is shared once your visit is confirmed.
+                  </small>
+                )}
               </dd>
             </>
           )}

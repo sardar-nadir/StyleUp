@@ -4,7 +4,7 @@ import { normalizeGlowId } from "@/lib/glow-id";
 
 import handleStyles from "./landing-page.module.css";
 
-/** Entering a handle here leaves the claim for registration. */
+/** Entering a handle here is a preference; registration checks and saves it. */
 export function HandleField({
   id,
   handle,

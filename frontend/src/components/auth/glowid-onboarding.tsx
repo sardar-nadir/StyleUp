@@ -449,7 +449,7 @@ function WorldStep({
                   <span>
                     {capabilities.booking
                       ? "Booking open"
-                      : "Booking coming soon"}
+                      : "Booking not open yet"}
                   </span>
                 </div>
                 <div className={styles.worldActions}>

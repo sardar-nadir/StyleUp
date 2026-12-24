@@ -46,119 +46,106 @@ export const WORLDS = [
 
 export type World = (typeof WORLDS)[number];
 
-/**
- * Example content for the animated World previews. Handles, Looks and activity
- * are illustrative; only Hair is bookable in the MVP.
- */
+/** What each World covers, for the animated World previews. */
 export const WORLD_STORIES: Record<
   World["slug"],
   {
     line: string;
-    look: string;
-    pro: string;
     cover: string;
     detail: string;
-    activity: readonly [string, string];
+    topics: readonly [string, string];
   }
 > = {
   hair: {
     line: "Cuts, colour and the stylists behind them.",
-    look: "Copper Swing",
-    pro: "noorvale",
     cover: "/styleup/hero-hair.webp",
     detail: "/styleup/step-discover.webp",
-    activity: ["Saved to Fade Ideas", "Booked with Noor Vale"],
+    topics: ["Cuts and fades", "Braids and colour"],
   },
   nails: {
     line: "Sets, shapes and the artists who paint them.",
-    look: "Soft Blush Set",
-    pro: "studio.arc",
     cover: "/styleup/hero-nails.webp",
     detail: "/styleup/tile-nails.webp",
-    activity: ["Ama joined the Nails Circle", "New GlowClip"],
+    topics: ["Gel and acrylic", "Hand-painted art"],
   },
   makeup: {
     line: "Everyday looks to red-carpet artistry.",
-    look: "Crimson Lift",
-    pro: "lumen.artistry",
     cover: "/styleup/hero-makeup.webp",
     detail: "/styleup/tile-makeup.webp",
-    activity: ["Liked by 3 in your Circle", "New Snip"],
+    topics: ["Everyday", "Bridal and events"],
   },
   skin: {
     line: "Routines and the experts who guide them.",
-    look: "Glass Skin Reset",
-    pro: "dermabar",
     cover: "/styleup/tile-skin.webp",
     detail: "/styleup/hero-skin.webp",
-    activity: ["New routine from @dermabar", "Leo followed you back"],
+    topics: ["Facials", "Daily routines"],
   },
   eyes: {
     line: "Lashes, brows and the artists who shape them.",
-    look: "Smoked Plum Liner",
-    pro: "lashlab",
     cover: "/styleup/tile-eyes.webp",
     detail: "/styleup/hero-eyes.webp",
-    activity: ["Saved to Lash Ideas", "New GlowClip"],
+    topics: ["Lash sets", "Brow shaping"],
   },
   body: {
     line: "Treatments and rituals for how you feel.",
-    look: "Amber Glow Ritual",
-    pro: "sunroom.spa",
     cover: "/styleup/hero-body.webp",
     detail: "/styleup/tile-body.webp",
-    activity: ["Joined the Body Circle", "New Look"],
+    topics: ["Massage", "Body care"],
   },
 };
 
 export const SECTION_LINKS = [
   { label: "Beauty Worlds", href: "#beauty-worlds" },
   { label: "GlowFeed", href: "#glowfeed" },
-  { label: "Circles", href: "#circles" },
   { label: "Booking", href: "#booking" },
+  { label: "Professionals", href: "#professionals" },
   { label: "FAQ", href: "#faq" },
 ];
 
 export const FOOTER_LINKS = [
-  ...SECTION_LINKS.slice(0, 3),
+  { label: "Beauty Worlds", href: "#beauty-worlds" },
+  { label: "GlowFeed", href: "#glowfeed" },
   { label: "GlowID", href: "#glow-id" },
-  ...SECTION_LINKS.slice(3),
+  { label: "Circles", href: "#circles" },
+  { label: "Booking", href: "#booking" },
+  { label: "Professionals", href: "#professionals" },
+  { label: "FAQ", href: "#faq" },
 ];
 
 export const FAQ = [
   {
     question: "What is StyleUp?",
     answer:
-      "One place to discover beauty, share your own, connect with the people behind it and book them, across six Beauty Worlds.",
+      "One connected place for beauty: find Looks you love, see who made them and request an appointment. It covers six Beauty Worlds, starting with Hair.",
   },
   {
     question: "What is a GlowID?",
     answer:
-      "Your unique @handle on StyleUp. It holds your profile, Worlds, Looks, Circles and visit history, for clients and professionals alike.",
+      "Your @handle and profile on StyleUp, for clients and professionals. You request a handle here, and it becomes yours when you create your account, if nobody else has it.",
   },
   {
-    question: "What does Glow mean?",
+    question: "Who can see my profile and visits?",
     answer:
-      "Glow a Look, GlowClip or Snip to show appreciation. Glow a profile to follow it. When they Glow you back, you are in each other's Circle.",
-  },
-  {
-    question: "What are Circles?",
-    answer:
-      "Groups of people you trust. Build a beauty team of your professionals, share Looks with friends, or, as a professional, grow a network across Worlds. Circles roll out after launch.",
-  },
-  {
-    question: "Who can post?",
-    answer:
-      "Everyone. Clients and professionals post Looks, GlowClips and Snips and tag the Worlds and professionals involved.",
+      "Your visits are only visible to you and the professional you booked. A client profile is private until you make it public, and even then your photo and visits stay private. Professionals choose when to publish their page.",
   },
   {
     question: "Can I book an appointment?",
     answer:
-      "Hair is the first bookable World. Availability depends on the professional and location. Join the waitlist for the other Worlds to hear when booking opens.",
+      "Hair comes first, with a pilot planned in Brooklyn. Only services a professional has opened for booking can be requested, and you pay at the shop. For the other Worlds, join the waitlist to hear when booking opens.",
+  },
+  {
+    question: "Who can post?",
+    answer:
+      "Professionals can publish photo Looks in Hair. GlowClips, Snips and posts from clients are planned for later.",
+  },
+  {
+    question: "What are Glow and Circles?",
+    answer:
+      "Both are planned for after launch. A Glow shows you appreciate a Look. A connection between two people counts once both agree, and a named Circle needs its own invitation.",
   },
   {
     question: "How can professionals join?",
     answer:
-      "Choose Join as a Professional, verify your email and set up your profile, services and the Worlds you work in.",
+      "Choose Join as a Professional, create your account, then add your services, hours and Looks. You decide when your page goes live, and you can keep using your current tools.",
   },
 ];

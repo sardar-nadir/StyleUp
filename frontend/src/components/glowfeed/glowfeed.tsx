@@ -197,7 +197,7 @@ export function GlowFeed() {
             <span className={styles.worldTag} data-world="hair">
               Hair
             </span>
-            Five more Beauty Worlds open soon.
+            Hair comes first. Five more Beauty Worlds follow.
           </p>
         </div>
 

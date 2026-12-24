@@ -7,21 +7,26 @@ The [landing frame](https://www.figma.com/design/1458WP5ZBhhPIg1JK8EjTL/Untitled
 - Use the semantic and Beauty World tokens in `src/app/globals.css`. The header shows the dark-surface wordmark over the hero and the light-surface one once it is frosted; the footer uses the dark-surface wordmark. Bodoni Moda is the display face. DM Sans supports body copy and controls. Both fonts are served locally. The landing hero has its own fluid scale, while page, section, and card headings use the shared typography tokens.
 - Keep Hair, Nails, Makeup, Skin, Eyes and Body in that order. Use `data-world` to apply a World's tokens. Each World has a deep tone (`--world-*`) for text on white and a vivid tone (`--world-*-vivid`) for fills, dots and colour fields, with `--world-on` as the text colour that passes WCAG AA on the vivid tone. The page canvas is pure white.
 - The landing page tells one story, and each section has its own visual so nothing repeats:
-  1. Hero: exactly one screen tall (100svh) on every device, with type that follows screen height as well as width, under the clear header and over a slowly drifting blend of the six World colours as soft, blurred lights on deep indigo (#1e1650), with a fine grain against banding. The darker Worlds light the centre and the lighter ones stay at the edges, so white text keeps WCAG AA contrast. The six-dot mark drawn large, each dot in its World colour with a white ring, floating; white headline, a frosted handle field and a white GlowID claim button. The handle typed here flows into signup and the example GlowID profile.
+  1. Hero: exactly one screen tall (100svh) on every device, with type that follows screen height as well as width, under the clear header and over a slowly drifting blend of the six World colours as soft, blurred lights on deep indigo (#1e1650), with a fine grain against banding. The darker Worlds light the centre and the lighter ones stay at the edges, so white text keeps WCAG AA contrast. The six-dot mark drawn large, each dot in its World colour with a white ring, floating; white headline, a frosted handle field, a white Request Your GlowID button and Join as a Professional. The handle typed here flows into signup and the example GlowID profile.
   2. Six Worlds: one full-bleed sticky colour field that changes World as the page scrolls. Each World's photos wipe up over the last while its name passes through; nothing remounts, so scrolling back reverses it. Its action explores Hair or joins the chosen World's waitlist.
-  3. GlowFeed: a phone switching between Looks, GlowClips and Snips from every World. The GlowClip shows a Glow, then the professional with Book.
-  4. Create: a composer that picks a photo, a type, Worlds and a tag, then posts. Client and professional cards sit beside it.
-  5. Glow, GlowBack, Circle: two profiles Glow each other into a Circle, followed by example Circles (private, invite-only, professional, paid).
-  6. GlowID: the dark panel with an example profile holding Looks, visits and Circles.
-  7. Booking: a full-bleed Hair-blue section with a photo-led example request card and five frosted, numbered steps. A connector runs from the centre of each step number to the next and fills as the page scrolls; the step cards share one height.
-  8. FAQ: colour-coded question cards that tint to their World when open, then a gradient call to claim a GlowID as a client or professional, and the footer.
-- Section colour alternates vivid and soft: the six-colour hero, the vivid Six Worlds field, GlowFeed on a lilac tint, Create on Makeup coral, Circles and GlowID on a peach tint (GlowID keeps its dark profile panel), Booking on Hair blue, the FAQ on a mint tint, then a full-bleed closing call on the same six-colour blend as the hero (`.world-blend` in globals.css), so the page opens and closes on one signature. The footer is deep indigo (#241a5c), not black.
+  3. GlowFeed: a phone switching between Looks, GlowClips and Snips, then one Hair example followed from the Look to the professional, the request and the next visit.
+  4. Explore: six World buttons that open Hair's professionals or a waitlist. The Explore screen itself is not built.
+  5. Create: a composer that picks a photo, a type, a World and a linked service, then publishes. Client and professional cards sit beside it.
+  6. GlowID: the dark panel with the handle field and an example profile that switches between client and professional. The handle and the chosen type carry into signup.
+  7. Beauty Circles: two people agree to connect, followed by example Circles.
+  8. Booking: a full-bleed Hair-blue section with a photo-led example request card, its professional side, and five frosted, numbered steps. A connector runs from the centre of each step number to the next and fills as the page scrolls; the step cards share one height.
+  9. Professionals: photo, four benefits and Join as a Professional, on white.
+  10. Founder: the founder's words, large, on the lilac tint.
+  11. Founding community: "Help shape what opens next." on the World blend, leading to the one registration.
+  12. FAQ: colour-coded question cards that tint to their World when open, then the footer.
+- Section colour alternates vivid, soft and white: the six-colour hero, the vivid Six Worlds field, GlowFeed on a lilac tint, Explore on white, Create on Makeup coral, GlowID and Circles on a peach tint (GlowID keeps its dark profile panel), Booking on Hair blue, Professionals on white, the founder on lilac, the founding community on the hero's blend (`.world-blend` in globals.css), and the FAQ on a mint tint. The footer is deep indigo (#241a5c), not black.
 - Large section headings take the deep shade of their section's colour (`--world-*-shade`): 3:1 or more on the vivid, 10:1 or more on the tint. Body text stays ink or white. Section headings keep their source casing, in title case with minor words lowercase.
 - The header is a full-width bar, not a pill: clear with white text over the hero, hidden while scrolling down, and back as frosted white with ink text when scrolling up. Below 1024 px its links move to a full-screen menu on the World blend.
 - The page has no visible scrollbar at any size.
 - Motion is one orchestrated moment per section and starts when the section is on screen. Movement uses `translate`, `scale`, `opacity` and `clip-path` rather than layout properties, with the longer easing tokens set on `.landing`. Section headings and lead visuals settle in with the scroll (`animation-timeline: view()`); browsers without it show them in place. Use `overflow: clip`, not `hidden`, on section wrappers, or those animations stop. With reduced motion, every section shows its finished state and nothing cycles.
-- The people, handles, counts and prices shown are illustrative, and the page carries no "example" labels. Circles, GlowClips, Snips and shopping are previews of the product vision; only Hair is bookable in the MVP.
-- Inline navigation starts at 1024 px. Public discovery and waitlists use the existing gateway paths. Read availability from the World capabilities returned by the API. Contact and legal destinations are pending approved links.
+- Example people, prices, times and states are labelled as examples, and nothing shows invented follower counts or activity. Write "Request Your GlowID", never "Claim", because a handle is only saved when an account is created. Describe Hair booking as a pilot planned in Brooklyn until a live pilot is approved. Say plainly that GlowClips, Snips, Glow, Circles, client posts, MoodBoards, shopping, rescheduling, walk-ins and feedback come later.
+- Glow means appreciating a Look. A connection between people counts once both agree, and a named Circle needs its own invitation. Do not use "GlowBack" or "Glowing" until the founder settles those terms.
+- Inline navigation starts at 1024 px. Public discovery and waitlists use the existing gateway paths. Read availability from the World capabilities returned by the API. The footer says contact, privacy and terms pages are still to come; replace that line with links once approved.
 
 ## GlowFeed
 
@@ -73,11 +78,11 @@ The booking screens follow the "Book an appointment" Figma flow. Code is in
   `/bookings` ("Your chair time") lists Upcoming, with cancelled future visits
   below, and Past with Book again. `/bookings/{id}` shows one appointment, its
   references and Cancel visit.
-- Signed-in clients get bottom tabs on phones (GlowFeed, Booking, GlowID) and
+- Signed-in clients get bottom tabs on phones (GlowFeed, Explore, Booking, GlowID) and
   the same places in the header on desktop. The header puts the wordmark left,
   links in the middle, and the person's username and profile photo right, as
   one link to their GlowID. Professionals get GlowFeed, Appointments and Add a
-  Look. Explore and Create are left out until they exist.
+  Look. Explore is shown but disabled in the bottom tabs until it is built.
 
 Not built, because the backend has no support yet: feedback after a visit,
 rescheduling, instant booking and Connect/Circles on the profile.

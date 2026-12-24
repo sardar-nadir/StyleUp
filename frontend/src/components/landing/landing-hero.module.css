@@ -85,11 +85,13 @@
   }
 
   .description,
-  .request {
+  .request,
+  .secondaryAction {
     animation: hero-rise 1200ms 640ms var(--ease-out) backwards;
   }
 
-  .request {
+  .request,
+  .secondaryAction {
     animation-delay: 760ms;
   }
 }
@@ -128,8 +130,8 @@
 }
 
 .description {
-  max-width: 34ch;
-  margin-top: clamp(16px, 3svh, 28px);
+  max-width: 40ch;
+  margin-top: clamp(14px, 2.6svh, 28px);
   color: var(--color-white);
   font-size: 19px;
   font-weight: 700;
@@ -141,6 +143,24 @@
   width: min(100%, 420px);
   gap: 10px;
   margin-top: clamp(20px, 3.6svh, 36px);
+}
+
+.secondaryAction {
+  min-height: 44px;
+  margin-top: 8px;
+  padding: 0 12px;
+  border: 0;
+  background: none;
+  color: var(--color-white);
+  font-size: 15px;
+  font-weight: 650;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.secondaryAction:focus-visible {
+  outline: 2px solid var(--color-white);
+  outline-offset: 2px;
 }
 
 /* Frosted glass on the blend: the white button carries the emphasis. */
@@ -198,5 +218,21 @@
 
   .hero .primaryAction {
     padding-inline: 26px;
+  }
+}
+
+/* The smallest phones: tighter controls keep both actions on the first screen. */
+@media (max-width: 899px) and (max-height: 600px) {
+  .request label > span:last-child,
+  .hero .primaryAction {
+    min-height: 48px;
+  }
+
+  .description {
+    font-size: 17px;
+  }
+
+  .secondaryAction {
+    margin-top: 0;
   }
 }

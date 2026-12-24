@@ -3008,7 +3008,7 @@ components:
             currency: { type: string }
         location:
           type: [object, "null"]
-          description: Participant-only location snapshot. Legacy rows may only have an ID.
+          description: Participant-only location snapshot. Legacy rows may only have an ID. For the client, addressLine1, addressLine2 and postalCode are null until the professional confirms, and again if the booking is cancelled.
           required: [id]
           properties:
             id: { type: string, format: uuid }

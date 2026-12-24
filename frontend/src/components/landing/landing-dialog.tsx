@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 
 import { useSubmit } from "@/components/auth/auth-controls";
@@ -11,6 +12,7 @@ import styles from "./landing-dialog.module.css";
 
 type Capabilities = { booking: boolean; content: boolean; waitlist: boolean };
 type Professional = {
+  slug: string;
   glowId: string;
   displayName: string;
   businessName: string | null;
@@ -128,9 +130,11 @@ export function LandingDialog({
       )}
       {!loading && !loadError && capabilities && (
         <div className={styles.stack}>
-          {!capabilities.booking && (
-            <p className={styles.status}>Booking coming soon</p>
-          )}
+          <p className={styles.status}>
+            {capabilities.booking
+              ? "Hair comes first, with a pilot planned in Brooklyn"
+              : "Booking isn’t open yet"}
+          </p>
           {capabilities.waitlist && !joined && (
             <form
               method="post"
@@ -148,7 +152,10 @@ export function LandingDialog({
                 )
               }
             >
-              <p>Leave your email for booking updates.</p>
+              <p>
+                Leave your email and we’ll use it only to tell you when{" "}
+                {world.name} booking opens. We don’t have a date yet.
+              </p>
               <label>
                 Email
                 <input
@@ -174,7 +181,9 @@ export function LandingDialog({
               <ul className={styles.results}>
                 {professionals.map((professional) => (
                   <li key={professional.glowId}>
-                    <strong>{professional.displayName}</strong>
+                    <Link href={`/p/${professional.slug}`}>
+                      <strong>{professional.displayName}</strong>
+                    </Link>
                     {professional.businessName && (
                       <p>{professional.businessName}</p>
                     )}

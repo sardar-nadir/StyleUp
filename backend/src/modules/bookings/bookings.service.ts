@@ -92,7 +92,22 @@ async function peopleOf(db: DbExecutor, rows: BookingRow[]): Promise<People> {
   };
 }
 
-function dto(row: BookingRow, people: People) {
+/** A client gets the street address only once the visit is confirmed. */
+const ADDRESS_STATUSES: BookingRow["status"][] = [
+  "confirmed",
+  "completed",
+  "no_show",
+];
+
+function locationFor(row: BookingRow, viewer: AuthUser) {
+  if (!row.locationId) return null;
+  const location = { id: row.locationId, ...row.locationSnapshot };
+  return viewer.role === "PROFESSIONAL" || ADDRESS_STATUSES.includes(row.status)
+    ? location
+    : { ...location, addressLine1: null, addressLine2: null, postalCode: null };
+}
+
+function dto(row: BookingRow, people: People, viewer: AuthUser) {
   const booking = {
     id: row.id,
     status: row.status,
@@ -107,9 +122,7 @@ function dto(row: BookingRow, people: People) {
       priceMinor: row.priceMinor,
       currency: row.currency,
     },
-    location: row.locationId
-      ? { id: row.locationId, ...row.locationSnapshot }
-      : null,
+    location: locationFor(row, viewer),
     startsAt: row.startsAt.toISOString(),
     endsAt: row.endsAt.toISOString(),
   };
@@ -137,11 +150,11 @@ function deadline(row: BookingRow) {
   );
 }
 
-async function detail(tx: DbExecutor, row: BookingRow) {
+async function detail(tx: DbExecutor, row: BookingRow, viewer: AuthUser) {
   const images = await bookingImages(tx, row.id);
   const history = await bookingHistory(tx, row.id);
   return {
-    ...dto(row, await peopleOf(tx, [row])),
+    ...dto(row, await peopleOf(tx, [row]), viewer),
     references: images.map(
       ({ mediaId, position, lookId, lookTitleSnapshot }) => ({
         mediaId,
@@ -350,7 +363,7 @@ export async function createBooking(
           throw new ConflictError(
             "Idempotency-Key was already used for a different booking",
           );
-        return { created: false, booking: await detail(tx, prior) };
+        return { created: false, booking: await detail(tx, prior, user) };
       }
       const professionalId = await findServiceOwner(tx, input.serviceId);
       if (!professionalId) throw new NotFoundError();
@@ -465,7 +478,7 @@ export async function createBooking(
         })),
       );
       await event(tx, row, null, user, requestId);
-      return { created: true, booking: await detail(tx, row) };
+      return { created: true, booking: await detail(tx, row, user) };
     });
   } catch (error) {
     if (classifyDbError(error).constraint === "bookings_no_overlap") {
@@ -522,7 +535,7 @@ export async function changeBooking(
       cancellationReason: action === "cancel" ? reason : null,
     });
     await event(tx, updated, current.status, user, requestId);
-    return detail(tx, updated);
+    return detail(tx, updated, user);
   });
   if (!result) throw new ConflictError("The pending reservation expired");
   return result;
@@ -533,7 +546,7 @@ export async function getBooking(user: AuthUser, id: string) {
   return getDb().transaction(async (tx) => {
     const row = await findParticipantBooking(tx, user, id, false);
     if (!row) throw new NotFoundError();
-    return detail(tx, row);
+    return detail(tx, row, user);
   }, snapshot);
 }
 
@@ -569,7 +582,7 @@ async function listBookingPage(
     page.items.map(({ booking }) => booking),
   );
   return {
-    items: page.items.map(({ booking }) => dto(booking, people)),
+    items: page.items.map(({ booking }) => dto(booking, people, user)),
     nextCursor: page.nextCursor,
   };
 }

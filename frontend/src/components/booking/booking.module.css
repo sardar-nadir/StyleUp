@@ -227,7 +227,7 @@
   left: 12px;
   display: grid;
   max-width: 420px;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(4, 1fr);
   margin-inline: auto;
   padding: 6px;
   border-radius: 24px;
@@ -266,6 +266,11 @@
 .tab[aria-current="page"] .tabIcon {
   background: linear-gradient(90deg, #4a6ae3, #b0509a);
   color: var(--color-white);
+}
+
+.tab[aria-disabled] {
+  opacity: 0.45;
+  cursor: not-allowed;
 }
 
 .tab:focus-visible {
@@ -1667,6 +1672,13 @@
 .detailFacts dt {
   color: var(--color-muted);
   font-weight: 600;
+}
+
+.addressNote {
+  display: block;
+  margin-top: 4px;
+  color: var(--color-muted);
+  font-size: 13px;
 }
 
 .detailRefs {

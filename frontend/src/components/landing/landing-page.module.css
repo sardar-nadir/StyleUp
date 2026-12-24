@@ -213,12 +213,14 @@
   text-align: center;
 }
 .closing h2 {
-  font: var(--display-weight) clamp(48px, 10vw, 112px) / 1 var(--display);
+  font: var(--display-weight) clamp(48px, 8vw, 96px) / 1 var(--display);
   font-variation-settings: var(--display-axes);
   letter-spacing: -0.03em;
 }
 .closing > p {
-  margin-top: 16px;
+  max-width: 44ch;
+  margin-top: 20px;
+  line-height: 1.45;
   font-size: 19px;
   font-weight: 700;
 }
@@ -342,6 +344,12 @@
 
 .footer :is(a:hover, a:focus-visible) {
   text-decoration: underline;
+}
+.footerNote {
+  margin-top: 14px;
+  color: var(--color-on-dark);
+  font-size: 13px;
+  line-height: 1.5;
 }
 .footerBase {
   display: flex;

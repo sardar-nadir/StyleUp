@@ -65,7 +65,9 @@ export function SixWorlds({ onWorld }: { onWorld: (world: World) => void }) {
     >
       <div className={styles.worldsStage}>
         <div className={styles.worldsPanel} data-world={world.slug}>
-          <h2 id="six-worlds-heading">Six Worlds, one community.</h2>
+          <h2 id="six-worlds-heading">
+            Six Beauty Worlds. One connected ecosystem.
+          </h2>
           <div className={styles.worldsCopy} aria-hidden="true">
             {WORLDS.map(({ slug, name }, index) => (
               <div
@@ -111,7 +113,7 @@ export function SixWorlds({ onWorld }: { onWorld: (world: World) => void }) {
               ))}
             </div>
             {WORLDS.map(({ slug }, index) =>
-              WORLD_STORIES[slug].activity.map((text, slot) => (
+              WORLD_STORIES[slug].topics.map((text, slot) => (
                 <span
                   key={`${slug}-${text}`}
                   className={styles.activity}

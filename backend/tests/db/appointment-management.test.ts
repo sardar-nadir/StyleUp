@@ -168,6 +168,38 @@ describe.skipIf(!dbEnabled)("Professional appointment management", () => {
     );
   });
 
+  it("gives the client the street address only once confirmed", async () => {
+    const f = await setup();
+    await getPool().query(
+      "UPDATE professional_locations SET address_line1='12 Bedford Ave', address_line2='Floor 2', postal_code='11211' WHERE id=$1",
+      [f.locationId],
+    );
+    const street = {
+      addressLine1: "12 Bedford Ave",
+      addressLine2: "Floor 2",
+      postalCode: "11211",
+    };
+    const hidden = { addressLine1: null, addressLine2: null, postalCode: null };
+    const location = async (cookie: string, id: string) =>
+      (await json(await read(cookie, id))).data.location;
+
+    const created = (await json(await create(f))).data;
+    expect(created.location).toMatchObject({ city: "London", ...hidden });
+    expect(await location(f.client.cookie, created.id)).toMatchObject(hidden);
+    const pending = await json(await list(f.client.cookie, "view=upcoming"));
+    expect(pending.data[0].location).toMatchObject(hidden);
+    // The professional always sees their own address.
+    expect(await location(f.pro.cookie, created.id)).toMatchObject(street);
+
+    expect((await act(f.pro.cookie, created.id, "confirm")).status).toBe(200);
+    expect(await location(f.client.cookie, created.id)).toMatchObject(street);
+    const confirmed = await json(await list(f.client.cookie, "view=upcoming"));
+    expect(confirmed.data[0].location).toMatchObject(street);
+
+    const cancelled = await act(f.client.cookie, created.id, "cancel");
+    expect((await json(cancelled)).data.location).toMatchObject(hidden);
+  });
+
   it("declines a request, records the reason and frees the time", async () => {
     const f = await setup();
     const { id } = (await json(await create(f))).data;

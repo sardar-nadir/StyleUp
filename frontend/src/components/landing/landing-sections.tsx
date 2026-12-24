@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import {
   useEffect,
   useRef,
@@ -8,9 +9,12 @@ import {
   type ReactNode,
 } from "react";
 
+import type { AccountType } from "@/lib/styleup-api";
+
 import { WORLDS, type World } from "./content";
 import { useCycle, useInView, useMotionAllowed } from "./landing-motion";
 import styles from "./landing-sections.module.css";
+import { HandleField } from "./landing-previews";
 import { Portrait } from "./portrait";
 
 const PHOTO = {
@@ -195,8 +199,67 @@ function FeedScreen({ tab }: { tab: (typeof FEED_TABS)[number] }) {
           <strong>Noor Vale</strong>
           <small>Braids from $120</small>
         </span>
-        <span className={styles.clipBook}>Book</span>
+        <span className={styles.clipBook}>Request</span>
       </div>
+    </div>
+  );
+}
+
+/** One example, followed from the Look to the next visit. */
+function Journey() {
+  return (
+    <div className={styles.journey}>
+      <h3 id="journey-heading">From a Look to the chair</h3>
+      <ol aria-labelledby="journey-heading">
+        <li>
+          <span className={styles.journeyPhoto}>
+            <Portrait
+              src={PHOTO.braids}
+              sizes="(min-width: 1000px) 270px, (min-width: 620px) 44vw, 90vw"
+            />
+          </span>
+          <h4>Discover</h4>
+          <p>Crown braids by @noorvale, in Hair.</p>
+        </li>
+        <li>
+          <span className={styles.journeyPanel}>
+            <Avatar src={PHOTO.noor} slug="hair" size={64} />
+            <strong>Noor Vale</strong>
+            <span>Crown braids</span>
+            <span>120 min · $120</span>
+          </span>
+          <h4>Connect</h4>
+          <p>See the service, its price and how long it takes.</p>
+        </li>
+        <li>
+          <span className={styles.journeyPanel}>
+            <strong>Friday</strong>
+            <span className={styles.journeyTimes}>
+              <span>10 AM</span>
+              <span data-on="true">11 AM</span>
+              <span>2 PM</span>
+            </span>
+            <span>Noor confirms or declines</span>
+          </span>
+          <h4>Request</h4>
+          <p>Pick an open time. You need a GlowID here, not before.</p>
+        </li>
+        <li>
+          <span className={styles.journeyPanel}>
+            <span className={styles.journeyDone}>
+              <Icon d={ICON.check} size={22} />
+            </span>
+            <strong>Visit completed</strong>
+            <span>Private to you and Noor</span>
+          </span>
+          <h4>Return</h4>
+          <p>Book the same service again from your visits.</p>
+        </li>
+      </ol>
+      <p className={styles.exampleNote}>
+        Example people, prices and times. Photo Looks come first; GlowClips,
+        Snips and Glow come later.
+      </p>
     </div>
   );
 }
@@ -220,9 +283,9 @@ export function GlowFeedSection() {
       aria-labelledby="glowfeed-heading"
     >
       <div className={styles.feedLayout}>
-        <SectionHead id="glowfeed-heading" title="GlowFeed">
-          Every World in one feed. Glow what inspires you, meet who made it and
-          book them.
+        <SectionHead id="glowfeed-heading" title="Inspiration You Can Act On.">
+          GlowFeed shows you Looks, the talent behind them and the services that
+          bring your inspiration to life.
         </SectionHead>
         <div
           className={styles.segmented}
@@ -271,49 +334,96 @@ export function GlowFeedSection() {
           </div>
           <div className={styles.floater} data-pos="look" aria-hidden="true">
             <span className={styles.floaterPhoto}>
-              <Portrait src={PHOTO.makeup} sizes="170px" />
+              <Portrait src={PHOTO.braids} sizes="170px" />
             </span>
             <span className={styles.floaterMeta}>
-              <WorldDot slug="makeup" />
-              Makeup Look
+              <WorldDot slug="hair" />
+              Crown braids
             </span>
           </div>
           <div className={styles.floater} data-pos="pro" aria-hidden="true">
             <Avatar src={PHOTO.noor} slug="hair" size={40} />
             <span>
               <strong>Noor Vale</strong>
-              <small>Hair · from this Look</small>
+              <small>Hair · made this Look</small>
             </span>
             <span className={styles.floaterBook} data-world="hair">
-              Book
+              Request
             </span>
           </div>
           <div className={styles.floater} data-pos="glow" aria-hidden="true">
             <span className={styles.floaterSpark}>
-              <Icon d={ICON.glow} size={14} />
+              <Icon d={ICON.calendar} size={14} />
             </span>
-            Amara Glowed your Look
+            Next opening Fri 11 AM
           </div>
         </div>
         <ul className={styles.feedPoints}>
           <li>
             <span data-world="makeup">
-              <Icon d={ICON.glow} />
+              <Icon d={ICON.image} />
             </span>
-            Glow a Look, GlowClip or Snip
+            Browse without an account
           </li>
           <li>
             <span data-world="hair">
               <Icon d={ICON.calendar} />
             </span>
-            Book straight from the post
+            Request a service when the Look has one linked
           </li>
           <li>
             <span data-world="body">
               <Icon d={ICON.bag} />
             </span>
-            Shop the products, coming later
+            Shopping comes later
           </li>
+          <li className={styles.feedAction}>
+            <Link href="/glowfeed">Open GlowFeed</Link>
+          </li>
+        </ul>
+      </div>
+      <Journey />
+    </section>
+  );
+}
+
+/* ----------------------------------------------------------------- Explore */
+
+export function ExploreSection({
+  onWorld,
+}: {
+  onWorld: (world: World) => void;
+}) {
+  return (
+    <section
+      id="explore"
+      className={`${styles.section} ${styles.explore}`}
+      aria-labelledby="explore-heading"
+    >
+      <div className={styles.exploreLayout}>
+        <SectionHead id="explore-heading" title="Find What You’re After">
+          GlowFeed is for inspiration. Explore will be for finding a Look, a
+          professional or a service on purpose. Search is still being built, so
+          start with a World.
+        </SectionHead>
+        <ul className={styles.exploreWorlds}>
+          {WORLDS.map((world) => (
+            <li key={world.slug}>
+              <button
+                type="button"
+                data-world={world.slug}
+                aria-haspopup="dialog"
+                onClick={() => onWorld(world)}
+              >
+                <strong>{world.name}</strong>
+                <span>
+                  {world.slug === "hair"
+                    ? "See professionals"
+                    : "Join the waitlist"}
+                </span>
+              </button>
+            </li>
+          ))}
         </ul>
       </div>
     </section>
@@ -322,7 +432,7 @@ export function GlowFeedSection() {
 
 /* ------------------------------------------------------------------ Create */
 
-const CREATE_WORLDS: Slug[] = ["makeup", "eyes"];
+const CREATE_WORLDS: Slug[] = ["hair"];
 
 export function CreateSection() {
   const motion = useMotionAllowed();
@@ -339,8 +449,8 @@ export function CreateSection() {
     >
       <div className={styles.createLayout}>
         <SectionHead id="create-heading" title="Create for Every World">
-          Clients and professionals post Looks, GlowClips and Snips, tagged to
-          the Worlds and people behind them.
+          Professionals publish photo Looks and link the services people can
+          request. Hair is open first.
         </SectionHead>
         <div className={styles.composer} data-step={step} aria-hidden="true">
           <div className={styles.composerMedia}>
@@ -349,7 +459,7 @@ export function CreateSection() {
             </span>
             <div className={styles.composerPhoto}>
               <Portrait
-                src={PHOTO.makeup}
+                src={PHOTO.braids}
                 sizes="(min-width: 900px) 220px, 40vw"
               />
             </div>
@@ -366,7 +476,7 @@ export function CreateSection() {
               </span>
             </div>
             <div className={styles.composerRow}>
-              <small>Worlds</small>
+              <small>World</small>
               <span className={styles.chips}>
                 {WORLDS.map(({ slug, name }) => (
                   <span
@@ -381,21 +491,21 @@ export function CreateSection() {
               </span>
             </div>
             <div className={styles.composerRow}>
-              <small>Tag</small>
+              <small>Service</small>
               <span className={styles.chips}>
                 <span className={styles.tag} data-on={step >= 4}>
-                  <Avatar src={PHOTO.crimson} slug="makeup" size={20} />
-                  @lumen.artistry
+                  <WorldDot slug="hair" />
+                  Crown braids · $120
                 </span>
               </span>
             </div>
             <span className={styles.postButton} data-on={step >= 5}>
-              {step >= 5 ? "Posted" : "Post"}
+              {step >= 5 ? "Published" : "Publish Look"}
             </span>
           </div>
           <span className={styles.toast} data-on={step >= 5}>
             <Icon d={ICON.check} size={14} />
-            Live in Makeup and Eyes
+            Live in Hair
           </span>
         </div>
         <div className={styles.roles}>
@@ -403,16 +513,19 @@ export function CreateSection() {
             <Avatar src={PHOTO.nails} slug="nails" size={44} />
             <div>
               <h3>Clients</h3>
-              <p>Share Looks, keep MoodBoards and ask your Circle.</p>
+              <p>Browse Looks today. Posting and MoodBoards come later.</p>
             </div>
           </article>
-          <article data-world="hair" id="professionals">
+          <article data-world="hair">
             <Avatar src={PHOTO.noor} slug="hair" size={44} />
             <div>
               <h3>Professionals</h3>
-              <p>Show your work. Every post can lead to a booking.</p>
+              <p>Publish your work and link it to a service you offer.</p>
             </div>
           </article>
+          <p className={styles.exampleNote}>
+            Example Look. GlowClips and Snips come later.
+          </p>
         </div>
       </div>
     </section>
@@ -421,7 +534,7 @@ export function CreateSection() {
 
 /* ----------------------------------------------------------------- Circles */
 
-const CIRCLE_STEPS = ["Glow", "GlowBack", "Circle"] as const;
+const CIRCLE_STEPS = ["Ask", "Accept", "Connected"] as const;
 
 const CIRCLES: {
   name: string;
@@ -440,7 +553,7 @@ const CIRCLES: {
       { src: PHOTO.nailArt, slug: "nails" },
       { src: PHOTO.skin, slug: "skin" },
     ],
-    chip: "Rebook in one tap",
+    chip: "Your trusted pros",
   },
   {
     name: "Wedding glam",
@@ -463,7 +576,7 @@ const CIRCLES: {
       { src: PHOTO.liner, slug: "eyes" },
       { src: PHOTO.body, slug: "body" },
     ],
-    chip: "Referred to @lashlab",
+    chip: "Shared referrals",
   },
   {
     name: "Lash academy",
@@ -491,9 +604,9 @@ export function CirclesSection() {
       aria-labelledby="circles-heading"
     >
       <div className={styles.circlesLayout}>
-        <SectionHead id="circles-heading" title="Glow, GlowBack, Circle">
-          Glow a profile to follow it. When they Glow you back, you are in each
-          other&apos;s Circle.
+        <SectionHead id="circles-heading" title="Beauty Circles">
+          A connection counts once both people agree. From there you can invite
+          each other into a Circle, and every invitation is a separate yes.
         </SectionHead>
         <div ref={ref} className={styles.bond} data-step={step}>
           <div className={styles.bondStage} aria-hidden="true">
@@ -540,8 +653,9 @@ export function CirclesSection() {
           ))}
         </div>
         <p className={styles.footnote}>
-          Circles roll out after launch; public, private, invite-only and paid
-          Circles follow.
+          Example people. Circles roll out after launch, and private,
+          professional and paid Circles follow. Joining one never shares your
+          visits, books for you or links you to a shop.
         </p>
       </div>
     </section>
@@ -550,19 +664,48 @@ export function CirclesSection() {
 
 /* ------------------------------------------------------------------ GlowID */
 
-const PROFILE_TABS = ["Looks", "Visits", "Circles"] as const;
+const PREVIEWS = [
+  {
+    role: "CLIENT",
+    label: "Client",
+    name: "Amara Reyes",
+    handle: "amara",
+    photo: PHOTO.braids,
+    worlds: ["hair", "nails", "skin"],
+    rows: [
+      { slug: "hair", title: "Your visits", note: "Private to you" },
+      { slug: "eyes", title: "Book again", note: "From past visits" },
+      { slug: "nails", title: "Your city and Worlds", note: "You choose" },
+      { slug: "skin", title: "MoodBoards, beauty team", note: "Later" },
+    ],
+  },
+  {
+    role: "PROFESSIONAL",
+    label: "Professional",
+    name: "Noor Vale",
+    handle: "noorvale",
+    photo: PHOTO.noor,
+    worlds: ["hair"],
+    rows: [
+      { slug: "hair", title: "Services and prices", note: "Public" },
+      { slug: "eyes", title: "Open times", note: "From your hours" },
+      { slug: "nails", title: "Share link and QR code", note: "Yours" },
+    ],
+  },
+] as const;
 
 export function GlowIDSection({
   handle,
+  onHandle,
   onRegister,
-  onProfessional,
 }: {
   handle: string;
-  onRegister: () => void;
-  onProfessional: () => void;
+  onHandle: (value: string) => void;
+  onRegister: (role: AccountType) => void;
 }) {
   const [ref, inView] = useInView<HTMLDivElement>(0.3);
   const [tab, setTab] = useState(0);
+  const preview = PREVIEWS[tab];
 
   return (
     <section
@@ -573,37 +716,60 @@ export function GlowIDSection({
     >
       <div className={styles.glowIdPanel}>
         <div className={styles.glowIdCopy}>
-          <SectionHead id="glowid-heading" title="One GlowID, Your Whole Story">
-            A unique @handle that keeps your profile, Looks, Circles and visit
-            history together.
+          <SectionHead
+            id="glowid-heading"
+            title="Your Beauty Identity. Everywhere You Go."
+          >
+            One GlowID for your interests, your work and your visits. A
+            professional’s page stays theirs if they change shops.
           </SectionHead>
-          <div className={styles.glowIdActions}>
-            <button
-              type="button"
-              className={styles.lightButton}
-              onClick={onRegister}
-            >
+          <form
+            className={styles.glowIdForm}
+            onSubmit={(event) => {
+              event.preventDefault();
+              onRegister(preview.role);
+            }}
+          >
+            <HandleField
+              id="glowid-handle"
+              handle={handle}
+              onHandle={onHandle}
+            />
+            <button type="submit" className={styles.lightButton}>
               Request Your GlowID
             </button>
-            <button
-              type="button"
-              className={styles.textButton}
-              onClick={onProfessional}
-            >
-              Join as a professional
-            </button>
-          </div>
+          </form>
+          <p className={styles.glowIdNote}>
+            This is a request, not a reservation. We check the handle and save
+            it when you create your account.
+          </p>
         </div>
         <div ref={ref} className={styles.profile} data-play={inView}>
+          <div
+            className={styles.profileTabs}
+            role="group"
+            aria-label="Preview a GlowID as"
+          >
+            {PREVIEWS.map(({ label }, index) => (
+              <button
+                key={label}
+                type="button"
+                aria-pressed={index === tab}
+                onClick={() => setTab(index)}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
           <div className={styles.profileHead}>
             <span className={styles.profileRing}>
-              <Avatar src={PHOTO.braids} size={76} />
+              <Avatar src={preview.photo} size={76} />
             </span>
             <div>
-              <strong>Amara Reyes</strong>
-              <span className={styles.handle}>@{handle || "amara"}</span>
+              <strong>{preview.name}</strong>
+              <span className={styles.handle}>@{handle || preview.handle}</span>
               <span className={styles.profileWorlds}>
-                {(["hair", "nails", "skin"] as const).map((slug) => (
+                {preview.worlds.map((slug) => (
                   <span key={slug} data-world={slug}>
                     {WORLDS.find((world) => world.slug === slug)?.name}
                   </span>
@@ -611,112 +777,31 @@ export function GlowIDSection({
               </span>
             </div>
           </div>
-          <dl className={styles.stats}>
-            <div>
-              <dt>Glow</dt>
-              <dd>1.2k</dd>
-            </div>
-            <div>
-              <dt>Glowing</dt>
-              <dd>318</dd>
-            </div>
-            <div>
-              <dt>Circles</dt>
-              <dd>4</dd>
-            </div>
-          </dl>
-          <div
-            className={styles.profileTabs}
-            role="tablist"
-            aria-label="Profile"
-          >
-            {PROFILE_TABS.map((label, index) => (
-              <button
-                key={label}
-                type="button"
-                role="tab"
-                id={`profile-tab-${index}`}
-                aria-selected={index === tab}
-                aria-controls="profile-panel"
-                onClick={() => setTab(index)}
-              >
-                {label}
-              </button>
-            ))}
-          </div>
-          <div
-            key={tab}
-            id="profile-panel"
-            role="tabpanel"
-            aria-labelledby={`profile-tab-${tab}`}
-            className={styles.profilePanel}
-          >
-            {tab === 0 && (
+          <div key={tab} className={styles.profilePanel}>
+            {preview.role === "PROFESSIONAL" && (
               <div className={styles.profileLooks}>
-                {[
-                  PHOTO.braids,
-                  PHOTO.nails,
-                  PHOTO.skin,
-                  PHOTO.fade,
-                  PHOTO.nailArt,
-                  PHOTO.glow,
-                ].map((src) => (
+                {[PHOTO.braids, PHOTO.fade, PHOTO.barber].map((src) => (
                   <span key={src}>
                     <Portrait src={src} sizes="110px" />
                   </span>
                 ))}
               </div>
             )}
-            {tab === 1 && (
-              <ul className={styles.visits}>
-                <li>
-                  <WorldDot slug="hair" />
+            <ul className={styles.visits}>
+              {preview.rows.map(({ slug, title, note }) => (
+                <li key={title}>
+                  <WorldDot slug={slug} />
                   <span>
-                    <strong>Silk press</strong>
-                    <small>@noorvale · Completed</small>
-                  </span>
-                  <span className={styles.visitState}>Rebook</span>
-                </li>
-                <li>
-                  <WorldDot slug="hair" />
-                  <span>
-                    <strong>Cut and styling</strong>
-                    <small>@noorvale · Confirmed</small>
+                    <strong>{title}</strong>
                   </span>
                   <span className={styles.visitState} data-tone="soft">
-                    Fri 11 AM
+                    {note}
                   </span>
                 </li>
-                <li>
-                  <WorldDot slug="nails" />
-                  <span>
-                    <strong>Gel manicure</strong>
-                    <small>@studio.arc · Waitlist</small>
-                  </span>
-                  <span className={styles.visitState} data-tone="soft">
-                    Soon
-                  </span>
-                </li>
-              </ul>
-            )}
-            {tab === 2 && (
-              <ul className={styles.visits}>
-                {CIRCLES.slice(0, 3).map(({ name, access, people }) => (
-                  <li key={name}>
-                    <span className={styles.stack}>
-                      {people.slice(0, 3).map(({ src, slug }) => (
-                        <Avatar key={src} src={src} slug={slug} size={26} />
-                      ))}
-                    </span>
-                    <span>
-                      <strong>{name}</strong>
-                      <small>{access}</small>
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            )}
+              ))}
+            </ul>
           </div>
+          <p className={styles.exampleNote}>Example profile</p>
         </div>
       </div>
     </section>
@@ -730,14 +815,17 @@ const BOOKING_STEPS = [
   {
     title: "Confirmed",
     description:
-      "The professional accepts. Reschedule or cancel if plans change.",
+      "The professional accepts and you get the address. Cancel any time before it starts.",
   },
   { title: "Completed", description: "The visit joins your private history." },
   {
     title: "Verified Feedback",
-    description: "Only completed visits can be reviewed.",
+    description: "Planned for later, for completed visits only.",
   },
-  { title: "Rebook", description: "Same service, same person, a few taps." },
+  {
+    title: "Rebook",
+    description: "Start again with the same service and person.",
+  },
 ] as const;
 
 /** Each step takes the next World colour, as the mark's dots do. */
@@ -797,6 +885,41 @@ function useScrollTimeline() {
   return steps;
 }
 
+/** The same Booking tab from the professional's side. */
+function ProfessionalDay() {
+  return (
+    <div className={styles.bookingDay}>
+      <strong>Friday</strong>
+      <ul className={styles.visits}>
+        {[
+          { time: "10 AM", what: "Cut and styling", state: "Confirmed" },
+          { time: "11 AM", what: "Crown braids", state: "New request" },
+          { time: "2 PM", what: "Open", state: "" },
+        ].map(({ time, what, state }) => (
+          <li key={time}>
+            <small>{time}</small>
+            <span>
+              <strong>{what}</strong>
+            </span>
+            {state && (
+              <span
+                className={styles.visitState}
+                data-tone={state === "Confirmed" ? "soft" : undefined}
+              >
+                {state}
+              </span>
+            )}
+          </li>
+        ))}
+      </ul>
+      <p>
+        Set your services, prices and hours. Confirm or decline each request,
+        then mark visits completed. Walk-ins come later.
+      </p>
+    </div>
+  );
+}
+
 export function BookingSection({
   onExploreHair,
 }: {
@@ -805,6 +928,7 @@ export function BookingSection({
   const steps = useScrollTimeline();
   const [time, setTime] = useState("11 AM");
   const [status, setStatus] = useState<"idle" | "sent" | "confirmed">("idle");
+  const [view, setView] = useState(0);
 
   useEffect(() => {
     if (status !== "sent") return;
@@ -822,8 +946,26 @@ export function BookingSection({
       <div className={styles.bookingLayout}>
         <div className={styles.bookingLead}>
           <SectionHead id="booking-heading" title="Book in a Few Taps">
-            Request a time from a Look or a profile. Hair is bookable now.
+            Request a time from a Look or a profile and pay at the shop. Hair
+            comes first, with a pilot planned in Brooklyn.
           </SectionHead>
+          <div
+            className={`${styles.segmented} ${styles.bookingViews}`}
+            style={{ "--tab": view, "--count": 2 } as CSSProperties}
+            role="group"
+            aria-label="Show booking as"
+          >
+            {["Client", "Professional"].map((label, index) => (
+              <button
+                key={label}
+                type="button"
+                aria-pressed={index === view}
+                onClick={() => setView(index)}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
           <div className={styles.bookingCard}>
             <div className={styles.bookingPhoto}>
               <Portrait
@@ -832,54 +974,60 @@ export function BookingSection({
               />
               <span className={styles.bookingBadge}>
                 <WorldDot slug="hair" />
-                Hair · bookable now
+                Example
               </span>
             </div>
-            <div className={styles.bookingPro}>
-              <Avatar src={PHOTO.noor} slug="hair" size={48} />
-              <span>
-                <strong>Cut and styling</strong>
-                <small>Noor Vale · 60 min · $85</small>
-              </span>
-            </div>
-            <fieldset className={styles.times}>
-              <legend>Pick a time</legend>
-              {TIMES.map((option) => (
-                <label key={option}>
-                  <input
-                    type="radio"
-                    name="example-time"
-                    value={option}
-                    checked={time === option}
-                    onChange={() => {
-                      setTime(option);
-                      setStatus("idle");
-                    }}
-                  />
-                  <span>{option}</span>
-                </label>
-              ))}
-            </fieldset>
-            <button
-              type="button"
-              className={styles.requestButton}
-              data-status={status}
-              onClick={() => setStatus(status === "idle" ? "sent" : "idle")}
-            >
-              <span className={styles.requestCheck} aria-hidden="true">
-                <Icon d={ICON.check} size={16} />
-              </span>
-              {status === "idle" && `Request ${time}`}
-              {status === "sent" && "Request sent"}
-              {status === "confirmed" && `Confirmed for ${time}`}
-            </button>
-            <p className={styles.bookingStatus} role="status">
-              {status === "idle"
-                ? "Pick a time and send your request."
-                : status === "sent"
-                  ? "Noor Vale is reviewing your request."
-                  : "Noor Vale accepted. Change or cancel any time."}
-            </p>
+            {view === 1 ? (
+              <ProfessionalDay />
+            ) : (
+              <div className={styles.bookingClient}>
+                <div className={styles.bookingPro}>
+                  <Avatar src={PHOTO.noor} slug="hair" size={48} />
+                  <span>
+                    <strong>Cut and styling</strong>
+                    <small>Noor Vale · 60 min · $85</small>
+                  </span>
+                </div>
+                <fieldset className={styles.times}>
+                  <legend>Pick a time</legend>
+                  {TIMES.map((option) => (
+                    <label key={option}>
+                      <input
+                        type="radio"
+                        name="example-time"
+                        value={option}
+                        checked={time === option}
+                        onChange={() => {
+                          setTime(option);
+                          setStatus("idle");
+                        }}
+                      />
+                      <span>{option}</span>
+                    </label>
+                  ))}
+                </fieldset>
+                <button
+                  type="button"
+                  className={styles.requestButton}
+                  data-status={status}
+                  onClick={() => setStatus(status === "idle" ? "sent" : "idle")}
+                >
+                  <span className={styles.requestCheck} aria-hidden="true">
+                    <Icon d={ICON.check} size={16} />
+                  </span>
+                  {status === "idle" && `Request ${time}`}
+                  {status === "sent" && "Request sent"}
+                  {status === "confirmed" && `Confirmed for ${time}`}
+                </button>
+                <p className={styles.bookingStatus} role="status">
+                  {status === "idle"
+                    ? "Pick a time and send your request."
+                    : status === "sent"
+                      ? "Noor Vale is reviewing your request."
+                      : "Noor Vale accepted. Cancel any time before it starts."}
+                </p>
+              </div>
+            )}
           </div>
           <button
             type="button"
@@ -913,6 +1061,88 @@ export function BookingSection({
           ))}
         </ol>
       </div>
+    </section>
+  );
+}
+
+/* ----------------------------------------------------------- Professionals */
+
+const BENEFITS = [
+  {
+    title: "A page that stays yours",
+    text: "Your GlowID, Looks and services belong to you, whichever shop you work in.",
+  },
+  {
+    title: "Looks that lead somewhere",
+    text: "Link a Look to a service so people can request what they just saw.",
+  },
+  {
+    title: "Clients who come back",
+    text: "Your past clients can book the same service again from their visits.",
+  },
+  {
+    title: "Room to grow",
+    text: "More ways to earn come later, once professionals show us what helps.",
+  },
+] as const;
+
+export function ProfessionalsSection({ onJoin }: { onJoin: () => void }) {
+  return (
+    <section
+      id="professionals"
+      className={`${styles.section} ${styles.pros}`}
+      aria-labelledby="professionals-heading"
+    >
+      <div className={styles.prosLayout}>
+        <div className={styles.prosPhoto}>
+          <Portrait src={PHOTO.noor} sizes="(min-width: 900px) 460px, 92vw" />
+        </div>
+        <div>
+          <SectionHead
+            id="professionals-heading"
+            title="Your Craft. Your Business. Your World."
+          >
+            Showcase your talent, manage your bookings, build trusted
+            relationships and grow your beauty business.
+          </SectionHead>
+          <dl className={styles.benefits}>
+            {BENEFITS.map(({ title, text }) => (
+              <div key={title}>
+                <dt>{title}</dt>
+                <dd>{text}</dd>
+              </div>
+            ))}
+          </dl>
+          <button type="button" className={styles.inkButton} onClick={onJoin}>
+            Join as a Professional
+          </button>
+          <p className={styles.prosNote}>
+            You can join without giving up the tools you already use.
+          </p>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ----------------------------------------------------------------- Founder */
+
+export function FounderSection() {
+  return (
+    <section
+      id="founder"
+      className={`${styles.section} ${styles.founder}`}
+      aria-labelledby="founder-heading"
+    >
+      <figure className={styles.founderLayout}>
+        <h2 id="founder-heading">Built from Behind the Chair</h2>
+        <blockquote>
+          I started StyleUp because beauty deserves more than fragmented tools.
+          We’re starting with real relationships, listening to professionals and
+          clients, and building a more connected beauty world together.
+        </blockquote>
+        <figcaption>The founder of StyleUp</figcaption>
+      </figure>
     </section>
   );
 }

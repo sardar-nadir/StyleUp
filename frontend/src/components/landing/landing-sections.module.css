@@ -5,9 +5,11 @@
 }
 
 .feedLayout,
+.exploreLayout,
 .createLayout,
 .circlesLayout,
-.bookingLayout {
+.bookingLayout,
+.prosLayout {
   display: grid;
   width: min(100% - 40px, 1180px);
   margin-inline: auto;
@@ -340,7 +342,7 @@
 .segmented {
   position: relative;
   display: inline-grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(var(--count, 3), 1fr);
   padding: 4px;
   border-radius: 999px;
   background: #f1f1f5;
@@ -352,7 +354,7 @@
   top: 4px;
   bottom: 4px;
   left: 4px;
-  width: calc((100% - 8px) / 3);
+  width: calc((100% - 8px) / var(--count, 3));
   border-radius: 999px;
   background: var(--color-white);
   box-shadow: 0 2px 8px -2px #11111529;
@@ -772,7 +774,7 @@
   }
 
   .feedLayout > .head h2 {
-    font-size: clamp(64px, 6.4vw, 104px);
+    font-size: clamp(48px, 5vw, 76px);
   }
 
   .feedLayout > .segmented {
@@ -809,6 +811,218 @@
 
   .floater[data-pos="pro"] {
     left: 2%;
+  }
+}
+
+.feedPoints a,
+.exampleNote {
+  font-size: 14px;
+}
+
+.feedPoints a {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  color: inherit;
+  font-size: 16px;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.exampleNote {
+  color: var(--color-muted);
+  line-height: 1.5;
+}
+
+/* One example followed through four moments. */
+.journey {
+  width: min(100% - 40px, 1180px);
+  margin: clamp(56px, 8vw, 96px) auto 0;
+}
+
+.journey h3 {
+  color: var(--world-eyes-shade);
+  text-transform: none;
+  font: var(--display-weight) clamp(30px, 4vw, 44px) / 1.05 var(--display);
+  font-variation-settings: var(--display-axes);
+}
+
+/* A swipeable row on phones, so the story stays one screen tall. */
+.journey ol {
+  display: grid;
+  gap: 32px 14px;
+  grid-auto-columns: min(74vw, 280px);
+  grid-auto-flow: column;
+  margin: 24px -20px 0;
+  padding: 0 20px;
+  overflow-x: auto;
+  list-style: none;
+  scroll-padding-inline: 20px;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+
+.journey li {
+  scroll-snap-align: start;
+}
+
+.journeyPhoto,
+.journeyPanel {
+  position: relative;
+  display: grid;
+  height: 250px;
+  overflow: hidden;
+  border-radius: 24px;
+  background: var(--color-white);
+}
+
+.journeyPhoto img {
+  object-fit: cover;
+  object-position: 50% 20%;
+}
+
+.journeyPanel {
+  align-content: center;
+  justify-items: center;
+  gap: 6px;
+  padding: 20px;
+  color: var(--color-muted);
+  font-size: 15px;
+  text-align: center;
+}
+
+.journeyPanel strong {
+  margin-top: 6px;
+  color: var(--color-ink);
+  font-size: 18px;
+}
+
+.journeyTimes {
+  display: flex;
+  gap: 6px;
+  margin-block: 8px;
+}
+
+.journeyTimes span {
+  padding: 9px 12px;
+  border: 1px solid #e3e3ea;
+  border-radius: 999px;
+  color: var(--color-ink);
+  font-size: 14px;
+  font-weight: 650;
+  white-space: nowrap;
+}
+
+.journeyTimes span[data-on] {
+  border-color: var(--world-hair);
+  background: var(--world-hair);
+  color: var(--color-white);
+}
+
+.journeyDone {
+  display: grid;
+  width: 52px;
+  height: 52px;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--color-ink);
+  color: var(--color-white);
+}
+
+.journey h4 {
+  margin-top: 16px;
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.journey li > p {
+  max-width: 34ch;
+  margin-top: 4px;
+  font-size: 15px;
+  line-height: 1.45;
+}
+
+.journey .exampleNote {
+  margin-top: 28px;
+}
+
+@media (min-width: 620px) {
+  .journey ol {
+    grid-template-columns: 1fr 1fr;
+    grid-auto-flow: row;
+    margin-inline: 0;
+    padding: 0;
+    column-gap: 20px;
+    overflow: visible;
+  }
+}
+
+@media (min-width: 1000px) {
+  .journey ol {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+/* ============================================================ Explore */
+
+.explore {
+  background: var(--color-white);
+}
+
+.exploreWorlds {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  padding: 0;
+  list-style: none;
+}
+
+.exploreWorlds button {
+  display: grid;
+  width: 100%;
+  min-height: 128px;
+  align-content: space-between;
+  padding: 18px;
+  border: 0;
+  border-radius: 24px;
+  background: var(--world-accent);
+  color: var(--color-white);
+  text-align: left;
+  transition: scale var(--motion-fast) var(--ease-out);
+}
+
+.exploreWorlds button:active {
+  scale: 0.98;
+}
+
+.exploreWorlds button:focus-visible {
+  outline: 2px solid var(--color-ink);
+  outline-offset: 3px;
+}
+
+.exploreWorlds strong {
+  font: var(--display-weight) clamp(26px, 3vw, 34px) / 1 var(--display);
+  font-variation-settings: var(--display-axes);
+}
+
+.exploreWorlds span {
+  font-size: 14px;
+  font-weight: 650;
+}
+
+@media (min-width: 900px) {
+  .exploreLayout {
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+    align-items: center;
+    column-gap: clamp(40px, 6vw, 100px);
+  }
+
+  .exploreWorlds {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .exploreWorlds button {
+    min-height: 170px;
   }
 }
 
@@ -940,8 +1154,8 @@
 }
 
 .postButton[data-on="true"] {
-  background: var(--world-makeup-vivid);
-  color: var(--color-ink);
+  background: var(--world-hair);
+  color: var(--color-white);
 }
 
 .toast {
@@ -992,7 +1206,12 @@
   font-weight: 700;
 }
 
-.roles p {
+.roles .exampleNote {
+  margin: 0;
+  color: var(--color-ink);
+}
+
+.roles article p {
   margin-top: 2px;
   color: var(--color-muted);
   font-size: 14.5px;
@@ -1342,9 +1561,9 @@
 
 /* ============================================================ GlowID */
 
-/* GlowID continues the peach field from Circles. */
+/* Circles continues the peach field from GlowID. */
 .glowId {
-  padding-top: clamp(24px, 4vw, 48px);
+  padding-bottom: clamp(24px, 4vw, 48px);
   padding-inline: 10px;
 }
 
@@ -1371,12 +1590,29 @@
   color: var(--color-white);
 }
 
-.glowIdActions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px 20px;
+.glowIdForm {
+  display: grid;
+  max-width: 420px;
+  gap: 12px;
   margin-top: 28px;
+}
+
+.glowIdForm label {
+  color: var(--color-white);
+}
+
+.glowIdForm label > span:last-child {
+  min-height: 52px;
+  border-radius: 999px;
+  padding-inline: 20px;
+}
+
+.glowIdNote {
+  max-width: 44ch;
+  margin-top: 14px;
+  color: #ffffffc7;
+  font-size: 14px;
+  line-height: 1.5;
 }
 
 .lightButton {
@@ -1395,20 +1631,7 @@
   scale: 0.97;
 }
 
-.textButton {
-  min-height: 44px;
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--color-white);
-  font-size: 15px;
-  font-weight: 650;
-  text-decoration: underline;
-  text-underline-offset: 4px;
-}
-
-.lightButton:focus-visible,
-.textButton:focus-visible {
+.lightButton:focus-visible {
   outline: 2px solid var(--color-white);
   outline-offset: 3px;
 }
@@ -1502,40 +1725,14 @@
   font-weight: 700;
 }
 
-.stats {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  margin: 18px 0 0;
-  padding: 14px 0;
-  border-block: 1px solid #ececf1;
-  text-align: center;
-}
-
-.stats div {
-  display: flex;
-  flex-direction: column-reverse;
-}
-
-.stats dt {
-  color: var(--color-muted);
-  font-size: 12px;
-  font-weight: 600;
-}
-
-.stats dd {
-  margin: 0;
-  font-size: 20px;
-  font-weight: 750;
-}
-
 .profileTabs {
   display: flex;
   gap: 20px;
-  margin-top: 14px;
+  margin-bottom: 16px;
 }
 
 .profileTabs button {
-  min-height: 36px;
+  min-height: 44px;
   padding: 0;
   border: 0;
   background: none;
@@ -1549,7 +1746,7 @@
     text-decoration-color var(--motion-base) var(--ease-out);
 }
 
-.profileTabs button[aria-selected="true"] {
+.profileTabs button[aria-pressed="true"] {
   color: var(--color-ink);
   text-decoration-color: var(--world-eyes-vivid);
 }
@@ -1560,8 +1757,12 @@
 }
 
 .profilePanel {
-  min-height: 198px;
-  margin-top: 12px;
+  min-height: 292px;
+  margin-top: 18px;
+}
+
+.profileLooks + .visits {
+  margin-top: 8px;
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -1695,6 +1896,23 @@
 
 .booking .head p {
   color: var(--color-white);
+}
+
+.bookingViews {
+  justify-self: start;
+  color: var(--color-ink);
+}
+
+.bookingClient,
+.bookingDay {
+  display: grid;
+  gap: 16px;
+}
+
+.bookingDay p {
+  color: var(--color-muted);
+  font-size: 14px;
+  line-height: 1.5;
 }
 
 .bookingLead {
@@ -2001,4 +2219,109 @@
   .bookingPhoto {
     height: 200px;
   }
+}
+
+/* ====================================================== Professionals */
+
+.pros {
+  background: var(--color-white);
+}
+
+.prosPhoto {
+  position: relative;
+  aspect-ratio: 4 / 5;
+  max-height: 640px;
+  overflow: hidden;
+  border-radius: 32px;
+}
+
+.prosPhoto img {
+  object-fit: cover;
+}
+
+.benefits {
+  display: grid;
+  gap: 22px 32px;
+  margin: 32px 0 0;
+}
+
+.benefits dt {
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.benefits dd {
+  max-width: 38ch;
+  margin: 4px 0 0;
+  color: var(--color-muted);
+  font-size: 15.5px;
+  line-height: 1.5;
+}
+
+.inkButton {
+  min-height: 54px;
+  margin-top: 32px;
+  padding: 0 28px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--color-ink);
+  color: var(--color-white);
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.inkButton:focus-visible {
+  outline: 2px solid var(--color-ink);
+  outline-offset: 3px;
+}
+
+.prosNote {
+  margin-top: 12px;
+  color: var(--color-muted);
+  font-size: 14px;
+}
+
+@media (min-width: 620px) {
+  .benefits {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+@media (min-width: 900px) {
+  .prosLayout {
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+    align-items: center;
+    column-gap: clamp(40px, 6vw, 100px);
+  }
+}
+
+/* ============================================================ Founder */
+
+.founder {
+  background: var(--world-eyes-tint);
+  color: var(--world-eyes-shade);
+}
+
+.founderLayout {
+  width: min(100% - 40px, 900px);
+  margin-inline: auto;
+}
+
+.founder h2 {
+  text-transform: none;
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.founder blockquote {
+  margin: 20px 0 0;
+  font: var(--display-weight) clamp(30px, 4.4vw, 54px) / 1.14 var(--display);
+  font-variation-settings: var(--display-axes);
+  letter-spacing: -0.015em;
+}
+
+.founder figcaption {
+  margin-top: 24px;
+  font-size: 16px;
+  font-weight: 600;
 }
