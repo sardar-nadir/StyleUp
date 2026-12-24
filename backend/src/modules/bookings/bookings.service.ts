@@ -39,6 +39,7 @@ import {
   bookingImages,
   expiredBookings,
   findBookingByKey,
+  findBookingClients,
   findBookingProfessionals,
   findParticipantBooking,
   findReferenceLook,
@@ -69,21 +70,35 @@ type BookingProfessional = {
   displayName: string;
 };
 
-async function professionalsOf(db: DbExecutor, rows: BookingRow[]) {
-  const found = await findBookingProfessionals(db, [
+type BookingClient = { glowId: string; displayName: string };
+type People = {
+  professionals: Map<string, BookingProfessional>;
+  clients: Map<string, BookingClient>;
+};
+
+/** Both participants' public identity, so each side sees who the visit is with. */
+async function peopleOf(db: DbExecutor, rows: BookingRow[]): Promise<People> {
+  const professionals = await findBookingProfessionals(db, [
     ...new Set(rows.map((row) => row.professionalId)),
   ]);
-  return new Map(
-    found.map(({ id, ...professional }) => [id, professional] as const),
-  );
+  const clients = await findBookingClients(db, [
+    ...new Set(rows.map((row) => row.clientUserId)),
+  ]);
+  return {
+    professionals: new Map(
+      professionals.map(({ id, ...professional }) => [id, professional]),
+    ),
+    clients: new Map(clients.map(({ userId, ...client }) => [userId, client])),
+  };
 }
 
-function dto(row: BookingRow, professional: BookingProfessional | null) {
+function dto(row: BookingRow, people: People) {
   const booking = {
     id: row.id,
     status: row.status,
     professionalId: row.professionalId,
-    professional,
+    professional: people.professionals.get(row.professionalId) ?? null,
+    client: people.clients.get(row.clientUserId) ?? null,
     worldId: row.worldId,
     service: {
       id: row.serviceId,
@@ -125,9 +140,8 @@ function deadline(row: BookingRow) {
 async function detail(tx: DbExecutor, row: BookingRow) {
   const images = await bookingImages(tx, row.id);
   const history = await bookingHistory(tx, row.id);
-  const professionals = await professionalsOf(tx, [row]);
   return {
-    ...dto(row, professionals.get(row.professionalId) ?? null),
+    ...dto(row, await peopleOf(tx, [row])),
     references: images.map(
       ({ mediaId, position, lookId, lookTitleSnapshot }) => ({
         mediaId,
@@ -475,6 +489,7 @@ export async function changeBooking(
   action: BookingAction,
   reason: string | null,
   requestId: string,
+  expectedStatus?: "pending" | "confirmed",
 ) {
   manage(user);
   if (action !== "cancel" && user.role !== "PROFESSIONAL")
@@ -491,7 +506,8 @@ export async function changeBooking(
     const valid =
       action === "cancel"
         ? beforeStart &&
-          (current.status === "pending" || current.status === "confirmed")
+          (current.status === "pending" || current.status === "confirmed") &&
+          (!expectedStatus || current.status === expectedStatus)
         : action === "confirm"
           ? beforeStart && current.status === "pending"
           : current.status === "confirmed" && now >= current.endsAt;
@@ -548,14 +564,12 @@ async function listBookingPage(
   const page = buildPage(rows, query.limit, (row) =>
     encodeCursor([row.cursorTime, row.booking.id]),
   );
-  const professionals = await professionalsOf(
+  const people = await peopleOf(
     db,
     page.items.map(({ booking }) => booking),
   );
   return {
-    items: page.items.map(({ booking }) =>
-      dto(booking, professionals.get(booking.professionalId) ?? null),
-    ),
+    items: page.items.map(({ booking }) => dto(booking, people)),
     nextCursor: page.nextCursor,
   };
 }

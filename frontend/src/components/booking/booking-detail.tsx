@@ -12,6 +12,7 @@ import {
   BOOKING_ID,
   getBooking,
   isExpired,
+  writtenReason,
   type BookingDetail as Detail,
 } from "./booking-api";
 import {
@@ -203,10 +204,10 @@ function Appointment({
               <dd>{booking.clientNote}</dd>
             </>
           )}
-          {booking.status === "cancelled" && booking.cancellationReason && (
+          {booking.status === "cancelled" && writtenReason(booking) && (
             <>
               <dt>Reason</dt>
-              <dd>{booking.cancellationReason}</dd>
+              <dd>{writtenReason(booking)}</dd>
             </>
           )}
         </dl>

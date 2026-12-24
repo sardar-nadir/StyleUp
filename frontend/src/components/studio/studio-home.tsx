@@ -200,14 +200,18 @@ function Home({ studio, account }: { studio: Studio; account: Account }) {
             <h1 className={styles.homeName}>{profile.displayName}</h1>
             {meta && <p className={styles.homeMeta}>{meta}</p>}
             <p className={styles.homeMeta}>@{profile.glowId}</p>
-            {profile.isPublic && (
-              <Link
-                href={`/glowid/${encodeURIComponent(profile.glowId)}`}
-                className={styles.homeLink}
-              >
-                View your public page
-              </Link>
-            )}
+            <Link
+              href={
+                profile.isPublic
+                  ? `/glowid/${encodeURIComponent(profile.glowId)}`
+                  : "/studio/preview"
+              }
+              className={styles.homeLink}
+            >
+              {profile.isPublic
+                ? "View your public page"
+                : "Preview your hidden page"}
+            </Link>
           </div>
           <StudioPhoto
             accessUrl={profile.avatar?.accessUrl}

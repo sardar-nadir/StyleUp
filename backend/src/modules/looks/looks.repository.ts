@@ -66,12 +66,20 @@ function selectLooks(db: DbExecutor) {
     .innerJoin(glowIds, eq(glowIds.userId, users.id));
 }
 
-function publicLookFilter(db: DbExecutor, listed: boolean) {
+/**
+ * What anyone may see. `ownerPreview` drops only the published-profile rule, for
+ * the owner's own preview of a hidden profile; callers must scope it to that owner.
+ */
+function publicLookFilter(
+  db: DbExecutor,
+  listed: boolean,
+  ownerPreview = false,
+) {
   return and(
     eq(looks.status, "published"),
     listed ? eq(looks.visibility, "public") : undefined,
     eq(beautyWorlds.contentEnabled, true),
-    eq(professionalProfiles.isPublic, true),
+    ownerPreview ? undefined : eq(professionalProfiles.isPublic, true),
     eq(users.role, "PROFESSIONAL"),
     eq(users.status, "active"),
     exists(
@@ -129,15 +137,18 @@ export function listPublicLooks(
     world?: string;
     professional?: string;
     professionalId?: string;
+    /** The owner's preview of their own hidden profile; needs `professionalId`. */
+    ownerPreview?: boolean;
     limit: number;
     after?: [string, string];
   },
 ) {
   const { world, professional, professionalId, limit, after } = options;
+  const ownerPreview = !!options.ownerPreview && !!professionalId;
   return selectLooks(db)
     .where(
       and(
-        publicLookFilter(db, true),
+        publicLookFilter(db, true, ownerPreview),
         world ? eq(beautyWorlds.slug, world) : undefined,
         professional
           ? or(

@@ -17,11 +17,19 @@ export const POST = createRouteHandler<{ bookingId: string; action: string }>(
   async ({ request, params, requestId }) => {
     const user = await requireBookingUser(request, true);
     const { bookingId, action } = parseInput(actionParams, params);
-    const reason =
+    const body =
       action === "cancel"
-        ? ((await readOptionalJsonBody(request, cancelBookingSchema))?.reason ??
-          null)
-        : null;
-    return ok(await changeBooking(user, bookingId, action, reason, requestId));
+        ? await readOptionalJsonBody(request, cancelBookingSchema)
+        : undefined;
+    return ok(
+      await changeBooking(
+        user,
+        bookingId,
+        action,
+        body?.reason ?? null,
+        requestId,
+        body?.expectedStatus,
+      ),
+    );
   },
 );

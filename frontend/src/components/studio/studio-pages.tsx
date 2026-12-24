@@ -7,7 +7,9 @@ import { StudioLocations } from "./studio-locations";
 import { LookEditor, StudioLooks } from "./studio-looks";
 import { ServiceEditor, StudioServices } from "./studio-services";
 import { StudioGate } from "./studio-shell";
-import { StudioAppointments, StudioPublic, StudioShare } from "./studio-share";
+import { StudioAppointment, StudioAppointments } from "./studio-appointments";
+import { StudioPreview } from "./studio-preview";
+import { StudioPublic, StudioShare } from "./studio-share";
 
 /** Each studio route, shown to its signed-in professional owner only. */
 const gate = (screen: () => React.ReactNode) =>
@@ -26,6 +28,13 @@ export const AvailabilityPage = gate(() => <StudioAvailability />);
 export const SharePage = gate(() => <StudioShare />);
 export const PublicPage = gate(() => <StudioPublic />);
 export const AppointmentsPage = gate(() => <StudioAppointments />);
+export const PreviewPage = gate(() => <StudioPreview />);
+
+export function AppointmentPage({ bookingId }: { bookingId: string }) {
+  return (
+    <StudioGate>{() => <StudioAppointment bookingId={bookingId} />}</StudioGate>
+  );
+}
 
 export function EditLookPage({ lookId }: { lookId: string }) {
   return <StudioGate>{() => <LookEditor lookId={lookId} />}</StudioGate>;

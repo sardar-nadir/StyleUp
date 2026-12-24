@@ -19,6 +19,7 @@ import {
   bookingReferences,
   bookingStatusHistory,
   beautyWorlds,
+  clientProfiles,
   glowIds,
   lookMedia,
   looks,
@@ -138,6 +139,20 @@ export function findBookingProfessionals(db: DbExecutor, ids: string[]) {
     .from(professionalProfiles)
     .innerJoin(glowIds, eq(glowIds.userId, professionalProfiles.userId))
     .where(inArray(professionalProfiles.id, ids));
+}
+
+/** The booked clients' public identity: display name and GlowID only. */
+export function findBookingClients(db: DbExecutor, userIds: string[]) {
+  if (!userIds.length) return Promise.resolve([]);
+  return db
+    .select({
+      userId: clientProfiles.userId,
+      glowId: glowIds.glowId,
+      displayName: clientProfiles.displayName,
+    })
+    .from(clientProfiles)
+    .innerJoin(glowIds, eq(glowIds.userId, clientProfiles.userId))
+    .where(inArray(clientProfiles.userId, userIds));
 }
 
 export function listParticipantBookings(

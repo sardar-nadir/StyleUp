@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useId, useState } from "react";
+import { useId, useState, type ReactNode } from "react";
 
 import { useAccount } from "@/components/auth/auth-controls";
 import {
@@ -12,7 +12,11 @@ import {
 import { LookPhoto } from "@/components/glowfeed/feed-media";
 import { ShareButton } from "@/components/glowfeed/share-button";
 
-import { getProfessional, type Professional } from "./booking-api";
+import {
+  getProfessional,
+  getProfessionalPreview,
+  type Professional,
+} from "./booking-api";
 import { BackLink, ErrorBox, useRemote } from "./booking-shared";
 import { formatInZone } from "./booking-time";
 import styles from "./booking.module.css";
@@ -24,11 +28,23 @@ function cover(look: PublicLook) {
   return [...look.images].sort((a, b) => a.position - b.position)[0];
 }
 
-/** A professional's public profile: their work, their menu, and a way to book. */
-export function ProfessionalProfile({ identifier }: { identifier: string }) {
+/**
+ * A professional's public profile: their work, their menu, and a way to book.
+ * With `preview`, the signed-in owner's own page, shown even while hidden.
+ */
+export function ProfessionalProfile({
+  identifier,
+  preview = false,
+}: {
+  identifier: string;
+  preview?: boolean;
+}) {
   const [state, retry] = useRemote(
-    identifier,
-    (signal) => getProfessional(identifier, signal),
+    preview ? "preview" : identifier,
+    (signal) =>
+      preview
+        ? getProfessionalPreview(signal)
+        : getProfessional(identifier, signal),
     "We couldn’t load this profile.",
   );
 
@@ -59,10 +75,10 @@ export function ProfessionalProfile({ identifier }: { identifier: string }) {
         <ErrorBox message={state.message} retry={retry} />
       </main>
     );
-  return <Profile pro={state.data} />;
+  return <Profile pro={state.data} preview={preview} />;
 }
 
-function Profile({ pro }: { pro: Professional }) {
+function Profile({ pro, preview }: { pro: Professional; preview: boolean }) {
   const [tab, setTab] = useState<Tab>("Portfolio");
   const id = useId();
   const { account } = useAccount();
@@ -102,7 +118,11 @@ function Profile({ pro }: { pro: Professional }) {
             eager
           />
         )}
-        <BackLink href="/glowfeed" label="Back to GlowFeed" />
+        {preview ? (
+          <BackLink href="/studio/public" label="Back to Public profile" />
+        ) : (
+          <BackLink href="/glowfeed" label="Back to GlowFeed" />
+        )}
       </div>
       <div className={styles.profileBody}>
         <div className={styles.profileIntro}>
@@ -122,11 +142,18 @@ function Profile({ pro }: { pro: Professional }) {
         </div>
 
         {/* After the intro: the name overlaps the photo above it. */}
-        {owner && (
+        {preview && !pro.preview?.isPublic ? (
           <p className={styles.warning}>
-            This is your public page, as clients see it.{" "}
-            <Link href="/account">Manage your studio</Link>
+            Preview. Your page is hidden, so only you can see it.{" "}
+            <Link href="/studio/public">Publish it in Public profile</Link>
           </p>
+        ) : (
+          (owner || preview) && (
+            <p className={styles.warning}>
+              This is your public page, as clients see it.{" "}
+              <Link href="/account">Manage your studio</Link>
+            </p>
+          )
         )}
 
         <div className={styles.profileTabs} role="tablist" aria-label="Profile">
@@ -173,7 +200,10 @@ function Profile({ pro }: { pro: Professional }) {
                   const image = cover(look);
                   return (
                     <li key={look.publicId}>
-                      <Link href={`/looks/${look.publicId}`}>
+                      <PreviewLink
+                        href={`/looks/${look.publicId}`}
+                        preview={preview}
+                      >
                         <span className={styles.portfolioMedia}>
                           {image && (
                             <LookPhoto
@@ -186,7 +216,7 @@ function Profile({ pro }: { pro: Professional }) {
                         <span className={styles.portfolioTitle}>
                           {look.title}
                         </span>
-                      </Link>
+                      </PreviewLink>
                     </li>
                   );
                 })}
@@ -286,17 +316,38 @@ function Profile({ pro }: { pro: Professional }) {
             </Link>
           ) : (
             <span className={styles.primary} aria-disabled="true">
-              Booking isn’t open yet
+              {preview && !pro.preview?.isPublic
+                ? "Booking opens once your page is live"
+                : "Booking isn’t open yet"}
             </span>
           )}
-          <ShareButton
-            title={pro.displayName}
-            url={pro.shareUrl}
-            label="Share"
-            className={styles.outline}
-          />
+          {!(preview && !pro.preview?.isPublic) && (
+            <ShareButton
+              title={pro.displayName}
+              url={pro.shareUrl}
+              label="Share"
+              className={styles.outline}
+            />
+          )}
         </div>
       </div>
     </main>
+  );
+}
+
+/** Public Look pages stay closed while the profile is hidden, so a preview shows them unlinked. */
+function PreviewLink({
+  href,
+  preview,
+  children,
+}: {
+  href: string;
+  preview: boolean;
+  children: ReactNode;
+}) {
+  return preview ? (
+    <span>{children}</span>
+  ) : (
+    <Link href={href}>{children}</Link>
   );
 }

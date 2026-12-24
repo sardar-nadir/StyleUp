@@ -1,6 +1,6 @@
 import "server-only";
 
-import { and, eq, or, sql } from "drizzle-orm";
+import { and, eq, or, sql, type SQL } from "drizzle-orm";
 
 import {
   glowIds,
@@ -148,45 +148,62 @@ export async function countOnboardingFacts(
 
 export type OnboardingCounts = Awaited<ReturnType<typeof countOnboardingFacts>>;
 
+function selectProfessionalCard(db: DbExecutor, match: SQL | undefined) {
+  return (
+    db
+      .select({
+        glowId: glowIds.glowId,
+        slug: professionalProfiles.slug,
+        displayName: professionalProfiles.displayName,
+        bio: professionalProfiles.bio,
+        businessName: professionalProfiles.businessName,
+        websiteUrl: professionalProfiles.websiteUrl,
+        timezone: professionalProfiles.timezone,
+        isPublic: professionalProfiles.isPublic,
+        id: professionalProfiles.id,
+        avatarId: mediaAssets.id,
+      })
+      .from(professionalProfiles)
+      .innerJoin(users, eq(users.id, professionalProfiles.userId))
+      .innerJoin(glowIds, eq(glowIds.userId, professionalProfiles.userId))
+      // The photo shows only while it is a verified public portfolio image.
+      .leftJoin(
+        mediaAssets,
+        and(
+          eq(mediaAssets.id, professionalProfiles.avatarMediaId),
+          publicPortfolioMediaFilter(professionalProfiles.userId),
+        ),
+      )
+      .where(
+        and(match, eq(users.status, "active"), eq(users.role, "PROFESSIONAL")),
+      )
+      .limit(1)
+  );
+}
+
 /** A published profile of an active account, found by slug or GlowID. */
 export async function findPublicProfessional(
   db: DbExecutor,
   identifier: string,
 ) {
-  const [row] = await db
-    .select({
-      glowId: glowIds.glowId,
-      slug: professionalProfiles.slug,
-      displayName: professionalProfiles.displayName,
-      bio: professionalProfiles.bio,
-      businessName: professionalProfiles.businessName,
-      websiteUrl: professionalProfiles.websiteUrl,
-      timezone: professionalProfiles.timezone,
-      id: professionalProfiles.id,
-      avatarId: mediaAssets.id,
-    })
-    .from(professionalProfiles)
-    .innerJoin(users, eq(users.id, professionalProfiles.userId))
-    .innerJoin(glowIds, eq(glowIds.userId, professionalProfiles.userId))
-    // The photo shows only while it is a verified public portfolio image.
-    .leftJoin(
-      mediaAssets,
-      and(
-        eq(mediaAssets.id, professionalProfiles.avatarMediaId),
-        publicPortfolioMediaFilter(professionalProfiles.userId),
+  const [row] = await selectProfessionalCard(
+    db,
+    and(
+      or(
+        eq(professionalProfiles.slug, identifier),
+        eq(glowIds.glowId, identifier),
       ),
-    )
-    .where(
-      and(
-        or(
-          eq(professionalProfiles.slug, identifier),
-          eq(glowIds.glowId, identifier),
-        ),
-        eq(professionalProfiles.isPublic, true),
-        eq(users.status, "active"),
-        eq(users.role, "PROFESSIONAL"),
-      ),
-    )
-    .limit(1);
+      eq(professionalProfiles.isPublic, true),
+    ),
+  );
+  return row ?? null;
+}
+
+/** The signed-in owner's own profile card, published or hidden, for a preview. */
+export async function findOwnProfessionalCard(db: DbExecutor, userId: string) {
+  const [row] = await selectProfessionalCard(
+    db,
+    eq(professionalProfiles.userId, userId),
+  );
   return row ?? null;
 }

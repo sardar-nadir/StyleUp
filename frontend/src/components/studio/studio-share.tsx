@@ -4,14 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 
 import { useSubmit } from "@/components/auth/auth-controls";
-import {
-  listBookings,
-  statusLabel,
-  isExpired,
-} from "@/components/booking/booking-api";
-import { useNow, useRemote } from "@/components/booking/booking-shared";
-import { formatInZone, zoneName } from "@/components/booking/booking-time";
-import { formatPrice } from "@/components/glowfeed/feed-api";
+import { useRemote } from "@/components/booking/booking-shared";
 import { LookPhoto } from "@/components/glowfeed/feed-media";
 import { RequestError } from "@/lib/styleup-api";
 
@@ -290,11 +283,12 @@ function PublicPage({
                 ? "Hide my page"
                 : "Publish my page"}
           </button>
-          {profile.isPublic && (
-            <Link href={path} className={styles.outline}>
-              Preview
-            </Link>
-          )}
+          <Link
+            href={profile.isPublic ? path : "/studio/preview"}
+            className={styles.outline}
+          >
+            Preview
+          </Link>
         </div>
         <p className={styles.status} role="status">
           {publish.task.status}
@@ -338,124 +332,5 @@ function PublicPage({
         </p>
       </section>
     </>
-  );
-}
-
-async function loadDiary(signal: AbortSignal) {
-  const [profile, bookings] = await Promise.all([
-    getStudio(signal),
-    listBookings({ view: "upcoming", limit: "50" }, signal),
-  ]);
-  return { profile, bookings: bookings.data };
-}
-
-/**
- * Appointments, read-only for now: the professional's real upcoming bookings.
- * Confirming and declining from here is the next piece of work.
- */
-export function StudioAppointments() {
-  const now = useNow();
-  const [state, retry] = useRemote(
-    "diary",
-    loadDiary,
-    "We couldn’t load your appointments.",
-  );
-  return (
-    <StudioScreen
-      title="Appointments"
-      lede="Requests and visits clients have booked with you."
-    >
-      <div className={styles.notice}>
-        <strong>Confirming requests comes next</strong>
-        <p>
-          You can’t confirm or decline requests in StyleUp yet. A request nobody
-          confirms expires at the time shown.
-        </p>
-      </div>
-      {state.status === "loading" ? (
-        <p className={styles.loading} role="status">
-          Loading your appointments…
-        </p>
-      ) : state.status !== "ready" ? (
-        <ErrorNote
-          message={
-            state.status === "error" ? state.message : "We couldn’t find them."
-          }
-          retry={retry}
-        />
-      ) : state.data.bookings.filter((booking) => !isExpired(booking, now))
-          .length ? (
-        <ul className={styles.diary}>
-          {state.data.bookings
-            .filter((booking) => !isExpired(booking, now))
-            .map((booking) => {
-              const zone =
-                booking.location?.timezone ?? state.data.profile.timezone;
-              return (
-                <li key={booking.id}>
-                  <span className={styles.changeDate} aria-hidden="true">
-                    {formatInZone(zone, booking.startsAt, { day: "numeric" })}
-                    <small>
-                      {formatInZone(zone, booking.startsAt, { month: "short" })}
-                    </small>
-                  </span>
-                  <span>
-                    <span className={styles.changeTitle}>
-                      {booking.service.name}
-                    </span>
-                    <br />
-                    <span className={styles.changeMeta}>
-                      {formatInZone(zone, booking.startsAt, {
-                        weekday: "long",
-                        day: "numeric",
-                        month: "long",
-                        hour: "2-digit",
-                        minute: "2-digit",
-                      })}
-                      {booking.location?.label &&
-                        ` · ${booking.location.label}`}
-                      {" · "}
-                      {formatPrice(
-                        booking.service.priceMinor,
-                        booking.service.currency,
-                      )}
-                    </span>
-                    {booking.status === "pending" &&
-                      booking.pendingExpiresAt && (
-                        <>
-                          <br />
-                          <span className={styles.changeMeta}>
-                            Expires{" "}
-                            {formatInZone(zone, booking.pendingExpiresAt, {
-                              weekday: "short",
-                              hour: "2-digit",
-                              minute: "2-digit",
-                            })}{" "}
-                            ({zoneName(zone)})
-                          </span>
-                        </>
-                      )}
-                  </span>
-                  <span
-                    className={styles.diaryStatus}
-                    data-status={booking.status}
-                  >
-                    {booking.status === "pending"
-                      ? "Waiting for you"
-                      : statusLabel(booking, now)}
-                  </span>
-                </li>
-              );
-            })}
-        </ul>
-      ) : (
-        <div className={styles.empty}>
-          <p>No upcoming appointments yet.</p>
-          <Link href="/studio/share" className={styles.outline}>
-            Share your page
-          </Link>
-        </div>
-      )}
-    </StudioScreen>
   );
 }

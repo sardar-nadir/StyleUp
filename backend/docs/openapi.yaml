@@ -597,7 +597,7 @@ paths:
     post:
       tags: [Bookings]
       summary: Cancel the appointment
-      description: Either participant. Pending or confirmed before start.
+      description: Either participant. Pending or confirmed before start. A professional declines a pending request with this action.
       requestBody:
         required: false
         content:
@@ -1437,6 +1437,38 @@ paths:
                   { schema: { $ref: "#/components/schemas/Error" } },
               },
           }
+  /api/v1/professionals/me/preview:
+    get:
+      tags: [Professionals]
+      summary: Preview the caller's own public page, even while it is hidden
+      description: >-
+        Returns the public profile exactly as clients would see it, built from the
+        caller's own profile whether or not it is published, plus `preview.isPublic`.
+        Booking stays closed (`booking.ready` false, no booking entry links) until the
+        page is published. Only the owner can call it; the public profile, portfolio
+        and discovery routes keep returning 404 for a hidden profile.
+      responses:
+        "200":
+          description: The owner's preview
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    allOf:
+                      - $ref: "#/components/schemas/PublicProfessional"
+                      - type: object
+                        required: [preview]
+                        properties:
+                          preview:
+                            type: object
+                            required: [isPublic]
+                            properties:
+                              isPublic: { type: boolean }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/ForbiddenOrUnverified" }
   /api/v1/professionals/me/onboarding:
     get:
       tags: [Professionals]
@@ -2918,6 +2950,10 @@ components:
       additionalProperties: false
       properties:
         reason: { type: [string, "null"], maxLength: 500 }
+        expectedStatus:
+          type: string
+          enum: [pending, confirmed]
+          description: Cancel only if the booking is still in this status; otherwise 409. Lets an out-of-date screen decline a request without cancelling an appointment confirmed meanwhile.
     BookingSummary:
       type: object
       required:
@@ -2932,6 +2968,7 @@ components:
           startsAt,
           endsAt,
           clientUserId,
+          client,
           lookId,
           pendingExpiresAt,
           clientNote,
@@ -2950,6 +2987,14 @@ components:
           properties:
             glowId: { type: string }
             slug: { type: string }
+            displayName: { type: string }
+        client:
+          type: [object, "null"]
+          description: Public identity of the booking client (display name and GlowID only), so the professional knows who is coming.
+          additionalProperties: false
+          required: [glowId, displayName]
+          properties:
+            glowId: { type: string }
             displayName: { type: string }
         worldId: { type: string, format: uuid }
         service:

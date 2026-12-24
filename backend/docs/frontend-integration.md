@@ -241,6 +241,12 @@ an active location with applicable weekly hours. Pass optional `worldId`,
 profile-wide. Readiness measures configuration. Dated exceptions and existing
 bookings affect future slot calculation.
 
+`GET /api/v1/professionals/me/preview` returns the caller's own public profile
+as clients would see it, even while hidden, plus `preview: { isPublic }`.
+Booking stays closed in the preview until the page is published. Nobody else
+can read a hidden profile: the public profile, portfolio and discovery routes
+still return 404 or omit it.
+
 Professional membership and location reads require a Professional session.
 Writes also require verified email.
 
@@ -479,6 +485,14 @@ referenceLookPublicId?, referenceMediaIds?, clientNote? }` to
 - Each appointment includes `professional: { glowId, slug, displayName }`,
   the booked professional's public identity, so a client can see who the
   appointment is with and rebook the same service.
+- Each appointment also includes `client: { glowId, displayName }`, the
+  booking client's public identity, so the professional sees who is coming.
+  Email addresses and client photos are never included.
+- A professional declines a pending request with `cancel` (optional
+  `{ reason }`). Send `expectedStatus: "pending"` (or `"confirmed"` when
+  cancelling an appointment) so a screen that is out of date gets a 409
+  instead of cancelling a booking that changed in the meantime. Expired requests are cancelled with the reason
+  `reservation_expired`; show them as expired rather than printing the reason.
 - `GET /api/v1/bookings/{bookingId}` returns participant-only details and
   status history. Read images through `references[].accessUrl` to receive the
   same short-lived media download envelope used elsewhere. A selected Look

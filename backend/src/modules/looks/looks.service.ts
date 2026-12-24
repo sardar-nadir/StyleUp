@@ -408,7 +408,7 @@ export async function getLook(user: AuthUser | null, identifier: string) {
 
 export async function getPublicLookPage(
   tx: DbExecutor,
-  query: FeedQuery & { professionalId?: string },
+  query: FeedQuery & { professionalId?: string; ownerPreview?: boolean },
 ) {
   const after = query.cursor
     ? decodeCursor(query.cursor, publicCursorSchema)

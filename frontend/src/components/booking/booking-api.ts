@@ -45,6 +45,8 @@ export type Professional = {
   services: ProfessionalService[];
   portfolio: { url: string; items: PublicLook[]; nextCursor?: string | null };
   booking: { ready: boolean; nextAvailableAt: string | null };
+  /** Present only in the owner's own preview. */
+  preview?: { isPublic: boolean };
 };
 
 /** A booking entry: the server's current price, duration and locations. */
@@ -80,6 +82,9 @@ export type Booking = {
   id: string;
   status: BookingStatus;
   professional: { glowId: string; slug: string; displayName: string } | null;
+  /** The booking client's public identity; absent from older backends. */
+  client?: { glowId: string; displayName: string } | null;
+  clientUserId?: string;
   service: {
     id: string;
     name: string;
@@ -98,6 +103,7 @@ export type Booking = {
   clientNote: string | null;
   cancellationReason: string | null;
   cancelledAt: string | null;
+  cancelledByUserId?: string | null;
 };
 
 export type BookingReference = {
@@ -110,7 +116,13 @@ export type BookingReference = {
 
 export type BookingDetail = Booking & {
   references: BookingReference[];
-  history: { fromStatus: BookingStatus | null; toStatus: BookingStatus }[];
+  history: {
+    fromStatus: BookingStatus | null;
+    toStatus: BookingStatus;
+    changedByUserId?: string | null;
+    reason?: string | null;
+    createdAt?: string;
+  }[];
 };
 
 const id = encodeURIComponent;
@@ -121,6 +133,15 @@ export async function getProfessional(
 ) {
   const { data } = await request<{ data: Professional }>(
     `/api/v1/professionals/${id(identifier)}`,
+    { signal },
+  );
+  return data;
+}
+
+/** The signed-in owner's own page as clients would see it, even while hidden. */
+export async function getProfessionalPreview(signal?: AbortSignal) {
+  const { data } = await request<{ data: Professional }>(
+    "/api/v1/professionals/me/preview",
     { signal },
   );
   return data;
@@ -228,10 +249,32 @@ export async function getBooking(bookingId: string, signal?: AbortSignal) {
   return data;
 }
 
-export async function cancelBooking(bookingId: string) {
+export async function cancelBooking(bookingId: string, reason?: string) {
+  return changeBooking(bookingId, "cancel", { reason });
+}
+
+export type BookingAction = "confirm" | "cancel" | "complete" | "no-show";
+
+/**
+ * A status change the server allows for this participant, or a 409 if not now.
+ * A cancel can name the status it was meant for, so declining a request never
+ * cancels an appointment someone confirmed in the meantime.
+ */
+export async function changeBooking(
+  bookingId: string,
+  action: BookingAction,
+  {
+    reason,
+    expectedStatus,
+  }: { reason?: string; expectedStatus?: "pending" | "confirmed" } = {},
+) {
+  const body: { reason?: string; expectedStatus?: string } = {};
+  if (action === "cancel" && reason?.trim()) body.reason = reason.trim();
+  if (action === "cancel" && expectedStatus)
+    body.expectedStatus = expectedStatus;
   const { data } = await write<{ data: BookingDetail }>(
-    `/api/v1/bookings/${id(bookingId)}/cancel`,
-    {},
+    `/api/v1/bookings/${id(bookingId)}/${action}`,
+    body,
   );
   return data;
 }
@@ -249,15 +292,38 @@ export function isExpired(booking: Booking, now = Date.now()) {
   );
 }
 
+/** The server's reason for a request nobody confirmed in time. */
+export const EXPIRED_REASON = "reservation_expired";
+
+/** Who ended a cancelled booking: the client, the professional or the clock. */
+export function cancelledBy(booking: Booking) {
+  if (booking.status !== "cancelled") return null;
+  if (booking.cancellationReason === EXPIRED_REASON) return "expiry" as const;
+  if (!booking.cancelledByUserId || !booking.clientUserId) return null;
+  return booking.cancelledByUserId === booking.clientUserId
+    ? ("client" as const)
+    : ("professional" as const);
+}
+
+/** A reason a person wrote, never the server's own code. */
+export function writtenReason(booking: Booking) {
+  return booking.cancellationReason === EXPIRED_REASON
+    ? null
+    : booking.cancellationReason;
+}
+
 export function statusLabel(booking: Booking, now = Date.now()) {
-  if (isExpired(booking, now)) return "Request expired";
+  if (isExpired(booking, now) || cancelledBy(booking) === "expiry")
+    return "Request expired";
   switch (booking.status) {
     case "pending":
       return "Awaiting confirmation";
     case "confirmed":
       return "Confirmed";
     case "cancelled":
-      return "Cancelled";
+      return cancelledBy(booking) === "professional"
+        ? `Cancelled by ${booking.professional?.displayName ?? "the professional"}`
+        : "Cancelled";
     case "completed":
       return "Completed";
     case "no_show":

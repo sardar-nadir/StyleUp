@@ -43,6 +43,7 @@ import {
 import {
   countOnboardingFacts,
   findProfessionalProfile,
+  findOwnProfessionalCard,
   findPublicProfessional,
   insertProfessionalProfileIfAbsent,
   updateProfessionalProfile,
@@ -230,64 +231,94 @@ function withPublicProfessional<T>(
   );
 }
 
-export async function getPublicProfessionalProfile(
+type ProfessionalCard = NonNullable<
+  Awaited<ReturnType<typeof findPublicProfessional>>
+>;
+
+export function getPublicProfessionalProfile(
   identifier: string,
 ): Promise<PublicProfessionalProfileDto> {
-  return withPublicProfessional(identifier, async (tx, row) => {
-    const memberships = await listMemberships(tx, row.id);
-    const locations = await listActiveLocations(tx, row.id);
-    const services = await listPublicServices(tx, row.id, {
-      limit: DEFAULT_PAGE_SIZE,
-    });
-    const portfolio = await getPublicLookPage(tx, {
-      professionalId: row.id,
-      limit: 3,
-    });
-    const facts = await countOnboardingFacts(tx, row.id);
-    const booking = computeBookingReadiness({ ...facts, isPublished: true });
-    const offerings = await publicBookingServices(
-      tx,
-      row,
-      services.items,
-      booking.ready,
-    );
-    return {
-      type: "PROFESSIONAL",
-      glowId: row.glowId,
-      slug: row.slug,
-      displayName: row.displayName,
-      bio: row.bio,
-      businessName: row.businessName,
-      websiteUrl: row.websiteUrl,
-      timezone: row.timezone,
-      shareUrl: publicProfileUrl(row.glowId),
-      slugUrl: professionalSlugUrl(row.slug),
-      avatar: row.avatarId
-        ? { accessUrl: mediaAccessPath(row.avatarId) }
-        : null,
-      worlds: memberships
-        .filter((world) => world.bookingEnabled || world.contentEnabled)
-        .map((world) => ({
-          slug: world.slug,
-          name: world.name,
-          bookingEnabled: world.bookingEnabled,
-        })),
-      locations: locations.map(toPublicLocationDto),
-      services: offerings,
-      portfolio: { url: portfolioPath(row.glowId), ...portfolio },
-      booking: {
-        ready: booking.ready,
-        nextAvailableAt:
-          offerings
-            .flatMap((item) =>
-              item.booking.nextAvailableAt
-                ? [item.booking.nextAvailableAt]
-                : [],
-            )
-            .sort()[0] ?? null,
-      },
-    };
+  return withPublicProfessional(identifier, (tx, row) =>
+    buildPublicProfile(tx, row, false),
+  );
+}
+
+/**
+ * The owner's own public page as clients would see it, even while hidden.
+ * Booking stays closed in the preview until the page is published.
+ */
+export function getMyProfessionalPreview(user: { id: string }) {
+  return getDb().transaction(
+    async (tx) => {
+      const row = await findOwnProfessionalCard(tx, user.id);
+      if (!row) throw new NotFoundError();
+      return {
+        ...(await buildPublicProfile(tx, row, true)),
+        preview: { isPublic: row.isPublic },
+      };
+    },
+    { isolationLevel: "repeatable read", accessMode: "read only" },
+  );
+}
+
+async function buildPublicProfile(
+  tx: DbExecutor,
+  row: ProfessionalCard,
+  ownerPreview: boolean,
+): Promise<PublicProfessionalProfileDto> {
+  const memberships = await listMemberships(tx, row.id);
+  const locations = await listActiveLocations(tx, row.id);
+  const services = await listPublicServices(tx, row.id, {
+    limit: DEFAULT_PAGE_SIZE,
   });
+  const portfolio = await getPublicLookPage(tx, {
+    professionalId: row.id,
+    ownerPreview,
+    limit: 3,
+  });
+  const facts = await countOnboardingFacts(tx, row.id);
+  const booking = computeBookingReadiness({
+    ...facts,
+    isPublished: row.isPublic,
+  });
+  const offerings = await publicBookingServices(
+    tx,
+    row,
+    services.items,
+    booking.ready,
+  );
+  return {
+    type: "PROFESSIONAL",
+    glowId: row.glowId,
+    slug: row.slug,
+    displayName: row.displayName,
+    bio: row.bio,
+    businessName: row.businessName,
+    websiteUrl: row.websiteUrl,
+    timezone: row.timezone,
+    shareUrl: publicProfileUrl(row.glowId),
+    slugUrl: professionalSlugUrl(row.slug),
+    avatar: row.avatarId ? { accessUrl: mediaAccessPath(row.avatarId) } : null,
+    worlds: memberships
+      .filter((world) => world.bookingEnabled || world.contentEnabled)
+      .map((world) => ({
+        slug: world.slug,
+        name: world.name,
+        bookingEnabled: world.bookingEnabled,
+      })),
+    locations: locations.map(toPublicLocationDto),
+    services: offerings,
+    portfolio: { url: portfolioPath(row.glowId), ...portfolio },
+    booking: {
+      ready: booking.ready,
+      nextAvailableAt:
+        offerings
+          .flatMap((item) =>
+            item.booking.nextAvailableAt ? [item.booking.nextAvailableAt] : [],
+          )
+          .sort()[0] ?? null,
+    },
+  };
 }
 
 async function publicBookingServices(

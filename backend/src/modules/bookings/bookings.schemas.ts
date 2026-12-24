@@ -36,6 +36,11 @@ export const idempotencyKeySchema = z
   );
 export const cancelBookingSchema = z.strictObject({
   reason: multiLineOrNull(500).default(null),
+  /**
+   * Cancel only if the booking is still in this status, so a decline sent from
+   * a stale screen cannot cancel an appointment that was confirmed meanwhile.
+   */
+  expectedStatus: z.enum(["pending", "confirmed"]).optional(),
 });
 export const bookingsQuerySchema = paginationQuerySchema
   .extend({
