@@ -718,3 +718,58 @@
     background: transparent;
   }
 }
+
+/* ------------------------------------------------------ Booking links */
+
+.signedIn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.headerLink {
+  display: none;
+  min-height: 44px;
+  align-items: center;
+  padding-inline: 12px;
+  color: var(--color-ink);
+  font-size: 14px;
+  font-weight: 650;
+  text-decoration: none;
+}
+
+.headerLink:focus-visible,
+.lookByLink:focus-visible,
+.serviceBook:focus-visible {
+  outline: 2px solid var(--color-ink);
+  outline-offset: 2px;
+}
+
+@media (min-width: 960px) {
+  .headerLink {
+    display: inline-flex;
+  }
+}
+
+.lookByLink {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+
+.serviceBook {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  justify-self: start;
+  margin-top: 8px;
+  padding: 0 20px;
+  border-radius: 999px;
+  background: var(--gradient-signature);
+  background-size: 200% 100%;
+  color: var(--color-white);
+  font-size: 14px;
+  font-weight: 700;
+  text-decoration: none;
+}

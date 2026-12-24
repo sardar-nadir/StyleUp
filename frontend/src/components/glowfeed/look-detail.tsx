@@ -115,6 +115,14 @@ function Services({ look }: { look: PublicLook }) {
                 Next opening {formatOpening(service.booking.nextAvailableAt)}
               </span>
             )}
+            {service.booking.eligible && (
+              <Link
+                className={styles.serviceBook}
+                href={`/book/${look.professional.slug}?look=${look.publicId}&service=${service.id}&step=time`}
+              >
+                Book this Look
+              </Link>
+            )}
           </li>
         ))}
       </ul>
@@ -205,7 +213,12 @@ export function LookDetail({ publicId }: { publicId: string }) {
       </span>
       <h1 className={styles.lookTitle}>{look.title}</h1>
       <p className={styles.lookBy}>
-        {look.professional.displayName}
+        <Link
+          href={`/p/${look.professional.slug}`}
+          className={styles.lookByLink}
+        >
+          {look.professional.displayName}
+        </Link>
         <span className={styles.cardHandle}>@{look.professional.glowId}</span>
       </p>
       {look.description && (

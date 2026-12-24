@@ -5,7 +5,15 @@ import { useState } from "react";
 import styles from "./glowfeed.module.css";
 
 /** Shares the current page with the system sheet, or copies its link. */
-export function ShareButton({ title }: { title: string }) {
+export function ShareButton({
+  title,
+  label = "Share this Look",
+  className = styles.primary,
+}: {
+  title: string;
+  label?: string;
+  className?: string;
+}) {
   const [status, setStatus] = useState("");
 
   async function share() {
@@ -25,8 +33,8 @@ export function ShareButton({ title }: { title: string }) {
 
   return (
     <div className={styles.share}>
-      <button type="button" className={styles.primary} onClick={share}>
-        Share this Look
+      <button type="button" className={className} onClick={share}>
+        {label}
       </button>
       <p role="status" className={styles.shareStatus}>
         {status}

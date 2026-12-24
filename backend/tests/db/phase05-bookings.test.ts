@@ -222,6 +222,11 @@ describe.skipIf(!dbEnabled)(
         currency: "GBP",
       });
       expect(first.data.location.label).toBe("Studio");
+      expect(first.data.professional).toEqual({
+        glowId: f.pro.glowId,
+        slug: f.identifier,
+        displayName: expect.any(String),
+      });
       expect(first.data.endsAt).toBe(later(f.startsAt, 30));
       expect(
         (await create(f, { locationId: f.secondLocation }, key)).status,
@@ -238,6 +243,13 @@ describe.skipIf(!dbEnabled)(
       const saved = (await json(await read(f.client.cookie, first.data.id)))
         .data;
       expect(saved.service).toEqual(first.data.service);
+      expect(saved.professional).toEqual(first.data.professional);
+      const listed = await api(bookings.GET, "GET", path + "?view=upcoming", {
+        cookie: f.client.cookie,
+      });
+      expect((await json(listed)).data[0].professional).toEqual(
+        first.data.professional,
+      );
       expect(saved.location).toEqual(first.data.location);
     });
 

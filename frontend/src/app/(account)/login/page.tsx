@@ -10,7 +10,9 @@ export default async function Login({ searchParams }: PageProps<"/login">) {
       role={role === "professional" ? "PROFESSIONAL" : "CLIENT"}
       reset={reset === "1"}
       continueTo={
-        next === "onboarding" || next === "account" ? next : undefined
+        next === "onboarding" || next === "account" || next === "bookings"
+          ? next
+          : undefined
       }
     />
   );

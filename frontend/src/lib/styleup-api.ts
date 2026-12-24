@@ -28,12 +28,13 @@ export class RequestError extends Error {
 type ErrorBody = {
   code?: string;
   message?: unknown;
-  error?: { code?: string; details?: { path?: unknown }[] };
+  error?: { code?: string; message?: unknown; details?: { path?: unknown }[] };
 };
 
 function requestError(response: Response, body: ErrorBody | undefined) {
   const retry = Number(response.headers.get("retry-after"));
-  const message = typeof body?.message === "string" ? body.message : undefined;
+  const raw = body?.message ?? body?.error?.message;
+  const message = typeof raw === "string" ? raw : undefined;
   const fields = (body?.error?.details ?? [])
     .map(({ path }) => (typeof path === "string" ? path : ""))
     .filter(Boolean);

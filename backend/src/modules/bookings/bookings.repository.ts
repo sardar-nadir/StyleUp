@@ -19,6 +19,7 @@ import {
   bookingReferences,
   bookingStatusHistory,
   beautyWorlds,
+  glowIds,
   lookMedia,
   looks,
   lookServices,
@@ -122,6 +123,21 @@ export async function findParticipantBooking(
     .limit(1);
   const [row] = await (lock ? query.for("update", { of: bookings }) : query);
   return row?.booking;
+}
+
+/** Public identity of the professionals behind these bookings, for participants. */
+export function findBookingProfessionals(db: DbExecutor, ids: string[]) {
+  if (!ids.length) return Promise.resolve([]);
+  return db
+    .select({
+      id: professionalProfiles.id,
+      glowId: glowIds.glowId,
+      slug: professionalProfiles.slug,
+      displayName: professionalProfiles.displayName,
+    })
+    .from(professionalProfiles)
+    .innerJoin(glowIds, eq(glowIds.userId, professionalProfiles.userId))
+    .where(inArray(professionalProfiles.id, ids));
 }
 
 export function listParticipantBookings(

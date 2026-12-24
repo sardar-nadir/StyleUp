@@ -49,16 +49,20 @@ async function toJpeg(file: Blob, area: Area): Promise<Blob> {
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 /**
- * Uploads the framed part of a photo as the client's private avatar:
- * authorize, PUT straight to storage, verify, then attach to the profile.
- * Returns the uploaded image.
+ * Uploads (part of) a photo as a private image the client owns: authorize,
+ * PUT straight to storage, then let the server verify it. Returns the
+ * verified asset's id and the JPEG that was sent.
  */
-export async function uploadProfilePhoto(file: Blob, area: Area = WHOLE) {
+export async function uploadPrivateImage(
+  file: Blob,
+  purpose: "profile_photo" | "appointment_reference",
+  area: Area = WHOLE,
+) {
   const image = await toJpeg(file, area);
   const { data } = await write<Authorized>("/api/v1/media/uploads", {
     contentType: image.type,
     sizeBytes: image.size,
-    purpose: "profile_photo",
+    purpose,
   });
   // Storage failures are not StyleUp connection problems: report them as a
   // failed photo save, so the step shows its own message.
@@ -86,6 +90,12 @@ export async function uploadProfilePhoto(file: Blob, area: Area = WHOLE) {
     }
   }
   if (asset.data.status !== "verified") throw new Error("rejected");
-  await write("/api/v1/clients/me", { avatarMediaId: asset.data.id }, "PATCH");
+  return { id: asset.data.id, image };
+}
+
+/** Uploads the framed part of a photo and makes it the client's avatar. */
+export async function uploadProfilePhoto(file: Blob, area: Area = WHOLE) {
+  const { id, image } = await uploadPrivateImage(file, "profile_photo", area);
+  await write("/api/v1/clients/me", { avatarMediaId: id }, "PATCH");
   return image;
 }

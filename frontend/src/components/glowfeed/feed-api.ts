@@ -65,7 +65,9 @@ export async function getLook(publicId: string, signal?: AbortSignal) {
 
 type Signed = { url: string; expires: number } | null;
 const signed = new Map<string, Promise<Signed>>();
-const MEDIA_PATH = /^\/api\/v1\/media\/[\w-]+$/;
+// Public media, and a booking's private references (checked against the session).
+const MEDIA_PATH =
+  /^\/api\/v1\/(media\/[\w-]+|bookings\/[\w-]+\/references\/[\w-]+)$/;
 /** Refresh a little before the signed link runs out. */
 const EARLY_MS = 30_000;
 
@@ -110,7 +112,15 @@ export function formatPrice(minor: number, currency: string) {
     currency,
   });
   const digits = format.resolvedOptions().maximumFractionDigits ?? 2;
-  return format.format(minor / 10 ** digits);
+  const amount = minor / 10 ** digits;
+  // Whole amounts read as $95, not $95.00.
+  return Number.isInteger(amount)
+    ? new Intl.NumberFormat(undefined, {
+        style: "currency",
+        currency,
+        maximumFractionDigits: 0,
+      }).format(amount)
+    : format.format(amount);
 }
 
 export function formatOpening(iso: string) {

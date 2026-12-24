@@ -39,6 +39,7 @@ import {
   bookingImages,
   expiredBookings,
   findBookingByKey,
+  findBookingProfessionals,
   findParticipantBooking,
   findReferenceLook,
   findServiceOwner,
@@ -62,11 +63,27 @@ const snapshot = {
   accessMode: "read only",
 } as const;
 
-function dto(row: BookingRow) {
+type BookingProfessional = {
+  glowId: string;
+  slug: string;
+  displayName: string;
+};
+
+async function professionalsOf(db: DbExecutor, rows: BookingRow[]) {
+  const found = await findBookingProfessionals(db, [
+    ...new Set(rows.map((row) => row.professionalId)),
+  ]);
+  return new Map(
+    found.map(({ id, ...professional }) => [id, professional] as const),
+  );
+}
+
+function dto(row: BookingRow, professional: BookingProfessional | null) {
   const booking = {
     id: row.id,
     status: row.status,
     professionalId: row.professionalId,
+    professional,
     worldId: row.worldId,
     service: {
       id: row.serviceId,
@@ -108,8 +125,9 @@ function deadline(row: BookingRow) {
 async function detail(tx: DbExecutor, row: BookingRow) {
   const images = await bookingImages(tx, row.id);
   const history = await bookingHistory(tx, row.id);
+  const professionals = await professionalsOf(tx, [row]);
   return {
-    ...dto(row),
+    ...dto(row, professionals.get(row.professionalId) ?? null),
     references: images.map(
       ({ mediaId, position, lookId, lookTitleSnapshot }) => ({
         mediaId,
@@ -530,8 +548,14 @@ async function listBookingPage(
   const page = buildPage(rows, query.limit, (row) =>
     encodeCursor([row.cursorTime, row.booking.id]),
   );
+  const professionals = await professionalsOf(
+    db,
+    page.items.map(({ booking }) => booking),
+  );
   return {
-    items: page.items.map(({ booking }) => dto(booking)),
+    items: page.items.map(({ booking }) =>
+      dto(booking, professionals.get(booking.professionalId) ?? null),
+    ),
     nextCursor: page.nextCursor,
   };
 }

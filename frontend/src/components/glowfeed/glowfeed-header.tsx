@@ -25,18 +25,25 @@ export function GlowFeedHeader() {
           />
         </Link>
         {account ? (
-          <Link
-            href="/account"
-            className={styles.me}
-            aria-label={`Your GlowID${account.glowId ? `, @${account.glowId}` : ""}`}
-          >
-            {account.glowId && (
-              <span className={styles.meHandle}>@{account.glowId}</span>
+          <div className={styles.signedIn}>
+            {account.role === "CLIENT" && (
+              <Link href="/bookings" className={styles.headerLink}>
+                Bookings
+              </Link>
             )}
-            <span className={styles.meAvatar} aria-hidden="true">
-              {initial}
-            </span>
-          </Link>
+            <Link
+              href="/account"
+              className={styles.me}
+              aria-label={`Your GlowID${account.glowId ? `, @${account.glowId}` : ""}`}
+            >
+              {account.glowId && (
+                <span className={styles.meHandle}>@{account.glowId}</span>
+              )}
+              <span className={styles.meAvatar} aria-hidden="true">
+                {initial}
+              </span>
+            </Link>
+          </div>
         ) : account === null ? (
           <nav className={styles.guest} aria-label="Account">
             <Link href="/login">Sign in</Link>

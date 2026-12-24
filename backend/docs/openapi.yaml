@@ -2919,6 +2919,7 @@ components:
           id,
           status,
           professionalId,
+          professional,
           worldId,
           service,
           location,
@@ -2936,6 +2937,14 @@ components:
         id: { type: string, format: uuid }
         status: { $ref: "#/components/schemas/BookingStatus" }
         professionalId: { type: string, format: uuid }
+        professional:
+          type: [object, "null"]
+          description: Public identity of the booked professional, for showing and rebooking.
+          required: [glowId, slug, displayName]
+          properties:
+            glowId: { type: string }
+            slug: { type: string }
+            displayName: { type: string }
         worldId: { type: string, format: uuid }
         service:
           type: object

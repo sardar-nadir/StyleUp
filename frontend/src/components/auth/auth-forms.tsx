@@ -11,6 +11,7 @@ import {
   signupPasswordProblem,
 } from "@/lib/account-validation";
 import { signupHref } from "@/lib/glow-id";
+import { peekReturn } from "@/lib/return-path";
 import {
   accountDestination,
   getAccount,
@@ -88,18 +89,19 @@ function AccountChoice({
   );
 }
 
-type ContinueTo = "onboarding" | "account";
+type ContinueTo = "onboarding" | "account" | "bookings";
 
 /**
  * Where a signed-in person goes next: an unfinished step first, then the page
- * they were sent from, else GlowFeed for clients and the account page for
- * professionals and admins.
+ * they were sent from, then a booking a client started as a guest, else
+ * GlowFeed for clients and the account page for professionals and admins.
  */
 function signedInHome(account: Account, continueTo?: ContinueTo) {
   const destination = accountDestination(account);
   if (destination !== "/account") return destination;
   if (continueTo) return `/${continueTo}`;
-  return account.role === "CLIENT" ? "/glowfeed" : destination;
+  if (account.role !== "CLIENT") return destination;
+  return peekReturn() ?? "/glowfeed";
 }
 
 export function Credentials({

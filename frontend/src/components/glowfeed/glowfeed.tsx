@@ -7,6 +7,8 @@ import { errorMessage } from "@/lib/styleup-api";
 
 import { formatOpening, getFeedPage, type PublicLook } from "./feed-api";
 import { LookPhoto, StaticPhoto, useNearView } from "./feed-media";
+import { ClientTabs } from "@/components/booking/booking-shared";
+
 import { GlowFeedHeader } from "./glowfeed-header";
 import styles from "./glowfeed.module.css";
 import { HAIR_PICKS } from "./hair-picks";
@@ -245,6 +247,7 @@ export function GlowFeed() {
           </section>
         )}
       </main>
+      <ClientTabs />
     </div>
   );
 }

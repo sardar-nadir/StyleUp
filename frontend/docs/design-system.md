@@ -45,6 +45,41 @@ Real Look photos need `NEXT_PUBLIC_MEDIA_BASE_URL` set to the R2 download
 origin at build time, so the CSP allows them as images. Booking from a Look
 and the public professional profile are not built yet.
 
+## Booking
+
+The booking screens follow the "Book an appointment" Figma flow. Code is in
+`src/components/booking/`.
+
+- `/p/{slug}` is the professional profile: the latest Look as the photo, the
+  name in the display face, Portfolio, Services and About tabs, and "Book
+  {name}" with Share. On desktop the photo stays on the left.
+- `/book/{slug}` runs three steps in the address (`step`, `service`,
+  `location`, `date`, `start`, `look`, `ref`), so Back, refresh and shared
+  links keep every choice. The steps are The menu, the time (a week of days,
+  then Morning, Afternoon and Evening times) and the review on ink ("Show
+  {name} what you mean", the ticket, Request to book). From a Look, the link
+  opens the time step and the Look travels with the request. On desktop the
+  professional's latest Look fills the left half.
+- Times come only from the availability API, in the appointment's time zone,
+  on the 24-hour clock. A note names the zone when the visitor's clock
+  differs. A day the server has no time for is struck through.
+- Requests send an `Idempotency-Key` kept per request in session storage, so a
+  double click or a retry books once. A taken or past time sends the client
+  back to the times.
+- Guests choose freely; the review asks them to sign in or join. The started
+  booking (only its path) is kept for an hour in local storage and opened
+  again after sign-in, or from "Continue booking" at the end of onboarding.
+- `/bookings/{id}?sent=1` is "Request sent", worded from the real status.
+  `/bookings` ("Your chair time") lists Upcoming, with cancelled future visits
+  below, and Past with Book again. `/bookings/{id}` shows one appointment, its
+  references and Cancel visit.
+- Signed-in clients get bottom tabs on phones (GlowFeed, Booking, GlowID) and
+  a Bookings link in the header on desktop. Explore and Create are left out
+  until they exist.
+
+Not built, because the backend has no support yet: feedback after a visit,
+rescheduling, instant booking and Connect/Circles on the profile.
+
 ## Interim photographs
 
 The landing sections reference interim photographs in `public/styleup/` through `WORLD_STORIES` in `src/components/landing/content.ts` and `PHOTO` in `src/components/landing/landing-sections.tsx`. Replace them with approved exports per World; Body and Skin currently reuse near-identical crops.

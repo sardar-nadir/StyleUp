@@ -8,11 +8,16 @@ import {
   useMemo,
   useRef,
   useState,
+  useSyncExternalStore,
   type ReactNode,
 } from "react";
 
+/** The saved booking path never changes while this screen is open. */
+const noSubscription = () => () => {};
+
 import { Feedback, useSubmit } from "@/components/auth/auth-controls";
 import { WORLDS } from "@/components/landing/content";
+import { peekReturn } from "@/lib/return-path";
 import { request, write, type Account } from "@/lib/styleup-api";
 
 import {
@@ -637,6 +642,12 @@ function WorldsStep({
 
 function Welcome({ name, portrait }: { name: string; portrait: string }) {
   const router = useRouter();
+  // A booking started as a guest, read after hydration (storage is client-only).
+  const booking = useSyncExternalStore(
+    noSubscription,
+    peekReturn,
+    () => undefined,
+  );
   // The whole name: names do not reliably split into a first and last part.
   const display = name.trim();
   return (
@@ -664,8 +675,8 @@ function Welcome({ name, portrait }: { name: string; portrait: string }) {
           )}
         </h1>
         <div className={styles.footer}>
-          <PrimaryButton onClick={() => router.push("/glowfeed")}>
-            Open GlowFeed
+          <PrimaryButton onClick={() => router.push(booking ?? "/glowfeed")}>
+            {booking ? "Continue booking" : "Open GlowFeed"}
           </PrimaryButton>
         </div>
       </div>

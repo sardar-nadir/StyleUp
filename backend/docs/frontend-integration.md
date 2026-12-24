@@ -469,6 +469,9 @@ referenceLookPublicId?, referenceMediaIds?, clientNote? }` to
   Past returns appointments whose end has elapsed. Use `all` with a status
   filter to find cancelled future appointments. Past, all, and completed client
   history sort newest first. Keep filters fixed between pages.
+- Each appointment includes `professional: { glowId, slug, displayName }`,
+  the booked professional's public identity, so a client can see who the
+  appointment is with and rebook the same service.
 - `GET /api/v1/bookings/{bookingId}` returns participant-only details and
   status history. Read images through `references[].accessUrl` to receive the
   same short-lived media download envelope used elsewhere. A selected Look
