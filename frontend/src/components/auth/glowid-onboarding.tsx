@@ -39,21 +39,6 @@ type World = {
   capabilities: { booking: boolean; content: boolean; waitlist: boolean };
 };
 
-type Checklist = {
-  steps: { key: string; done: boolean }[];
-  booking: { ready: boolean };
-};
-
-const CHECKLIST_LABELS: Record<string, string> = {
-  email_verified: "Verify your email",
-  profile_basics: "Complete your profile basics",
-  world_joined: "Join a Beauty World",
-  service_added: "Add a service",
-  location_added: "Add a business location",
-  working_hours_set: "Set your working hours",
-  published: "Publish your profile",
-};
-
 async function getPrimaryLocation(signal?: AbortSignal) {
   const { data } = await request<{ data: Location[] }>(
     "/api/v1/professionals/me/locations",
@@ -76,7 +61,7 @@ export function ProtectedAccount({
   const router = useRouter();
   const state = useAccount();
   const destination = accountDestination(state.account ?? null);
-  const ready = state.account && destination === "/account";
+  const ready = state.account && destination === "/glowid";
 
   useEffect(() => {
     if (state.account === undefined || ready) return;
@@ -521,13 +506,13 @@ function WorldStep({
             <Link className={styles.primaryLink} href={SETUP[1].href}>
               Continue to studio details
             </Link>
-            <Link className={styles.textButton} href="/account">
+            <Link className={styles.textButton} href="/glowid">
               Set up later
             </Link>
           </>
         ) : (
           <>
-            <Link className={styles.primaryLink} href="/account">
+            <Link className={styles.primaryLink} href="/glowid">
               Continue to my account
             </Link>
             <button
@@ -545,117 +530,19 @@ function WorldStep({
   );
 }
 
+/** The administrator's account. Clients and professionals have a GlowID home. */
 export function AccountHome({ account }: { account: Account }) {
   const router = useRouter();
   const task = useSubmit(true);
-  const professional = account.role === "PROFESSIONAL";
-  const [checklist, setChecklist] = useState<Checklist>();
-  const [checklistError, setChecklistError] = useState("");
-  const [attempt, setAttempt] = useState(0);
-
-  useEffect(() => {
-    if (!professional) return;
-    const controller = new AbortController();
-    request<{ data: Checklist }>("/api/v1/professionals/me/onboarding", {
-      signal: controller.signal,
-    }).then(
-      ({ data }) => {
-        if (!controller.signal.aborted) setChecklist(data);
-      },
-      (cause) => {
-        if (!controller.signal.aborted)
-          setChecklistError(
-            errorMessage(
-              cause,
-              "We couldn’t load your professional checklist.",
-            ),
-          );
-      },
-    );
-    return () => controller.abort();
-  }, [attempt, professional]);
 
   return (
-    <AuthShell
-      role={
-        account.role === "ADMIN"
-          ? undefined
-          : professional
-            ? "PROFESSIONAL"
-            : "CLIENT"
-      }
-      title={account.role === "ADMIN" ? "Your StyleUp account" : "Your GlowID"}
-      description={account.name}
-    >
+    <AuthShell title="Your StyleUp account" description={account.name}>
       <div className={styles.accountInfo}>
         <p>{account.email}</p>
-        <p>
-          {professional
-            ? "Professional account"
-            : account.role === "ADMIN"
-              ? "Administrator account"
-              : "Client account"}
-        </p>
-        {account.glowId && (
-          <p>
-            GlowID <strong>{account.glowId}</strong>
-          </p>
-        )}
+        <p>Administrator account</p>
       </div>
-      {account.role === "CLIENT" && (
-        <Link href="/glowfeed" className={styles.textButton}>
-          Open GlowFeed
-        </Link>
-      )}
-      {account.role === "ADMIN" && <AdminWaitlist />}
-      {professional && (
-        <div className={styles.checklist}>
-          <h2>Professional setup</h2>
-          {checklist ? (
-            <>
-              <p>
-                {checklist.booking.ready
-                  ? "Your account is ready for booking."
-                  : "Your account is not ready for booking yet."}
-              </p>
-              <ul>
-                {checklist.steps
-                  .filter(({ key }) => key in CHECKLIST_LABELS)
-                  .map(({ key, done }) => (
-                    <li key={key}>
-                      <span>{CHECKLIST_LABELS[key]}</span>
-                      <strong>{done ? "Done" : "To do"}</strong>
-                    </li>
-                  ))}
-              </ul>
-            </>
-          ) : checklistError ? (
-            <>
-              <Feedback error={checklistError} />
-              <button
-                className={styles.textButton}
-                type="button"
-                onClick={() => {
-                  setChecklistError("");
-                  setAttempt(attempt + 1);
-                }}
-              >
-                Try again
-              </button>
-            </>
-          ) : (
-            <p role="status">Loading your checklist…</p>
-          )}
-        </div>
-      )}
+      <AdminWaitlist />
       <div className={styles.finish}>
-        {account.role !== "ADMIN" && (
-          <Link className={styles.primaryLink} href="/onboarding">
-            {professional
-              ? "Continue setup"
-              : "Set location and explore Worlds"}
-          </Link>
-        )}
         <Link href="/#beauty-worlds">Explore Beauty Worlds</Link>
         <button
           className={styles.textButton}

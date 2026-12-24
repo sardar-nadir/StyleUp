@@ -109,7 +109,7 @@ export function accountDestination(account: Account | null) {
   if (account.onboarding.accountTypeRequired) return "/signup";
   if (!account.emailVerified && account.emailVerificationRequired !== false)
     return "/verify-email";
-  return "/account";
+  return "/glowid";
 }
 
 /**
@@ -192,6 +192,12 @@ export function errorMessage(error: unknown, fallback: string) {
       return FIELD_MESSAGES.glowId!;
     case "GLOW_ID_TAKEN":
       return "This GlowID is already taken. Try another.";
+    // The backend doesn't accept this site's address: a setup fault, not the
+    // person's details.
+    case "INVALID_ORIGIN":
+    case "MISSING_OR_NULL_ORIGIN":
+    case "INVALID_CALLBACK_URL":
+      return "StyleUp can’t accept requests from this address. Your details aren’t the problem.";
     case "INVALID_EMAIL_OR_PASSWORD":
       return "The email or password is incorrect.";
     case "INVALID_TOKEN":

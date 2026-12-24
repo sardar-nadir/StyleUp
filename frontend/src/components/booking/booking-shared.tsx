@@ -90,7 +90,7 @@ export function ErrorBox({
 const TABS = [
   { href: "/glowfeed", label: "GlowFeed", icon: "feed" },
   { href: "/bookings", label: "Booking", icon: "booking" },
-  { href: "/account", label: "GlowID", icon: "glowid" },
+  { href: "/glowid", label: "GlowID", icon: "glowid" },
 ] as const;
 
 function TabIcon({ name }: { name: (typeof TABS)[number]["icon"] }) {

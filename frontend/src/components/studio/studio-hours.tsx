@@ -23,7 +23,7 @@ import {
 } from "./studio-shell";
 import styles from "./studio.module.css";
 
-const DAYS = [
+export const DAYS = [
   "Monday",
   "Tuesday",
   "Wednesday",

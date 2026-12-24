@@ -228,7 +228,7 @@ export function ClientOnly({
       <main className={styles.unavailable}>
         <h1>Bookings live in client accounts</h1>
         <p>This page lists appointments a client has requested.</p>
-        <Link href="/account" className={styles.primary}>
+        <Link href="/glowid" className={styles.primary}>
           Your account
         </Link>
       </main>

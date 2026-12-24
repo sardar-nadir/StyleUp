@@ -25,7 +25,7 @@ The [landing frame](https://www.figma.com/design/1458WP5ZBhhPIg1JK8EjTL/Untitled
 
 ## GlowFeed
 
-`/glowfeed` is the app's home: the onboarding welcome and the client account
+`/glowfeed` is the app's home: the onboarding welcome and the client GlowID
 link to it. It reads `GET /api/v1/feed?world=hair` (the MVP feed is Hair only),
 newest first, 12 per page with infinite scroll. Cards are white with a 4:5
 photo, the Look title in the display face, the professional and an advisory
@@ -79,6 +79,31 @@ The booking screens follow the "Book an appointment" Figma flow. Code is in
 
 Not built, because the backend has no support yet: feedback after a visit,
 rescheduling, instant booking and Connect/Circles on the profile.
+
+## GlowID, the one profile page
+
+`/glowid/{id}` is a person's only profile address. Its owner gets the page with
+edit buttons; everyone else gets the public page. "View as public" shows the
+owner what others see. There is no `/account` page: `/glowid` finds your own
+page, and old `/account` links redirect there. Administrators have no GlowID,
+so `/glowid` shows them their plain account page.
+
+- Professionals (`studio/owner-profile.tsx`) see the public layout with an
+  edit button on the photo, intro, Looks, services, hours, locations and
+  about. Editors open in a `Panel` over the page and are the same screens used
+  in setup under `/studio/*`; `StudioScreen` and `useExit` adapt them.
+- Clients (`glowid/glowid-home.tsx`) see the dark GlowID card with a six-World
+  ring and QR code, edit it in place, and find Bookings, Haircuts and Settings
+  beside it. Profiles are private until the owner makes them public, and client
+  photos are never public, so initials stand in.
+- `/bookings/haircuts` shows the reference sent with each completed visit,
+  since the backend stores no photo of the result.
+- Large names use `fitName`, so the longest word always fits its container.
+- Setup progress is separate segments (`ui/step-bar.tsx`), as in client
+  onboarding.
+
+Not built, because the backend has no support yet: Beauty Circles, Saved,
+Glows, sensitivities and notification settings.
 
 ## Interim photographs
 

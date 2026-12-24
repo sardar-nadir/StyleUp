@@ -9,7 +9,7 @@ const TABS = [
   { href: "/glowfeed", label: "GlowFeed", icon: "feed" },
   { href: "/studio/looks/new", label: "Create", icon: "create" },
   { href: "/studio/appointments", label: "Booking", icon: "booking" },
-  { href: "/account", label: "GlowID", icon: "glowid" },
+  { href: "/glowid", label: "GlowID", icon: "glowid" },
 ] as const;
 
 function TabIcon({ name }: { name: (typeof TABS)[number]["icon"] }) {
@@ -64,8 +64,8 @@ export function ProTabs() {
       <nav className={styles.tabs} aria-label="StyleUp">
         {TABS.map((tab) => {
           const current =
-            tab.href === "/account"
-              ? path === "/account" ||
+            tab.href === "/glowid"
+              ? path.startsWith("/glowid") ||
                 (path.startsWith("/studio/") &&
                   !path.startsWith("/studio/looks/new") &&
                   !path.startsWith("/studio/appointments"))

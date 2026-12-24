@@ -24,6 +24,7 @@ import {
   Field,
   nextSetup,
   StudioScreen,
+  useExit,
   useSetupMode,
 } from "./studio-shell";
 import styles from "./studio.module.css";
@@ -246,7 +247,7 @@ function Editor({
   back: string;
   title: string;
 }) {
-  const router = useRouter();
+  const exit = useExit();
   const task = useSubmit(true);
   const [member, setMember] = useState(initialMember);
   const start: Form = {
@@ -314,7 +315,7 @@ function Editor({
         await updateService(service.id, { ...fields, isActive: form.isActive });
       else await createService({ ...fields, world: FEED_WORLD });
       setBaseline(JSON.stringify(form));
-      router.push(back);
+      exit(back);
     }, "We couldn’t save this service. Check the fields and try again.");
   }
 

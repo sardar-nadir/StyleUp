@@ -29,6 +29,7 @@ import {
   Field,
   nextSetup,
   StudioScreen,
+  useExit,
   useSetupMode,
 } from "./studio-shell";
 import styles from "./studio.module.css";
@@ -195,7 +196,7 @@ function Editor({
   back: string;
   title: string;
 }) {
-  const router = useRouter();
+  const exit = useExit();
   const task = useSubmit(true);
   const [member, setMember] = useState(initialMember);
   const [images, setImages] = useState<Image[]>(() =>
@@ -309,7 +310,7 @@ function Editor({
         }
         fresh.current.clear();
         setBaseline(snapshot);
-        router.push(back);
+        exit(back);
       },
       status === "published"
         ? "We couldn’t publish this Look. Check the title and photos and try again."
@@ -506,7 +507,7 @@ function Editor({
                   return;
                 await archiveLook(look.id);
                 setBaseline(snapshot);
-                router.push(back);
+                exit(back);
               }, "We couldn’t remove this Look. Try again.")
             }
           >

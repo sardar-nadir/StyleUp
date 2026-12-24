@@ -203,7 +203,7 @@ function Share({
           </Link>
         )}
         {setup && (
-          <Link href="/account" className={styles.quiet}>
+          <Link href="/glowid" className={styles.quiet}>
             Finish setup
           </Link>
         )}

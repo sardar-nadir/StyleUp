@@ -98,8 +98,8 @@ type ContinueTo = "onboarding" | "account" | "bookings";
  */
 function signedInHome(account: Account, continueTo?: ContinueTo) {
   const destination = accountDestination(account);
-  if (destination !== "/account") return destination;
-  if (continueTo) return `/${continueTo}`;
+  if (destination !== "/glowid") return destination;
+  if (continueTo && continueTo !== "account") return `/${continueTo}`;
   if (account.role !== "CLIENT") return destination;
   return peekReturn() ?? "/glowfeed";
 }
@@ -123,11 +123,14 @@ export function Credentials({
   const [nameError, setNameError] = useState("");
   const [emailError, setEmailError] = useState("");
   const [passwordError, setPasswordError] = useState("");
+  // The account's real type, when it was used on the other type's page.
+  const [otherRole, setOtherRole] = useState<AccountType>();
   const glowId = useGlowId(role ? initialGlowId : undefined);
   const signup = mode === "signup";
   const selectedRole = role ?? "CLIENT";
   const professional = selectedRole === "PROFESSIONAL";
   const roleName = professional ? "Professional" : "Client";
+  const otherSignIn = `/login?role=${professional ? "client" : "professional"}${continueTo ? `&continue=${continueTo}` : ""}`;
   const chooseRole =
     signup && (!role || session.account?.onboarding.accountTypeRequired);
 
@@ -198,7 +201,7 @@ export function Credentials({
                     const account = await getAccount();
                     const destination = accountDestination(account);
                     router.replace(
-                      destination === "/account" ? "/onboarding" : destination,
+                      destination === "/glowid" ? "/onboarding" : destination,
                     );
                   }, "We couldn’t set your account type.")
                 }
@@ -256,6 +259,7 @@ export function Credentials({
               const password = String(fields.get("password"));
               const invalidEmail = emailProblem(email, signup);
               setEmailError(invalidEmail);
+              setOtherRole(undefined);
               if (invalidEmail) return;
               if (signup) {
                 if (glowId.status !== "available") return;
@@ -307,13 +311,24 @@ export function Credentials({
                 if (!account) throw new RequestError(401);
                 const destination = accountDestination(account);
                 router.replace(
-                  destination === "/account" ? "/onboarding" : destination,
+                  destination === "/glowid" ? "/onboarding" : destination,
                 );
                 return;
               }
               await write("/api/auth/sign-in/email", { email, password });
               const account = await getAccount();
               if (!account) throw new RequestError(401);
+              // Each page signs in its own kind of account. The password was
+              // right, so naming the other kind tells nobody else anything.
+              if (
+                !account.onboarding.accountTypeRequired &&
+                account.role !== "ADMIN" &&
+                account.role !== selectedRole
+              ) {
+                await write("/api/auth/sign-out", {});
+                setOtherRole(account.role);
+                return;
+              }
               router.replace(signedInHome(account, continueTo));
             },
             signup
@@ -366,6 +381,14 @@ export function Credentials({
           </Link>
         )}
         <Feedback error={task.error} />
+        {!signup && !task.error && otherRole && otherRole !== selectedRole && (
+          <p className={styles.error} role="alert">
+            This email has a {otherRole.toLowerCase()} account.{" "}
+            <Link href={otherSignIn}>
+              Use {otherRole.toLowerCase()} sign in
+            </Link>
+          </p>
+        )}
         <PrimaryButton
           pending={task.pending}
           disabled={signup && glowId.status !== "available"}
@@ -392,9 +415,7 @@ export function Credentials({
                 Create an account
               </Link>
             </p>
-            <Link
-              href={`/login?role=${professional ? "client" : "professional"}${continueTo ? `&continue=${continueTo}` : ""}`}
-            >
+            <Link href={otherSignIn}>
               {professional ? "Client sign in" : "Professional sign in"}
             </Link>
           </>
@@ -547,7 +568,7 @@ export function VerifyEmail({
   const destination = accountDestination(account ?? null);
   // The link in the sign-up email continues to onboarding.
   const next =
-    account && destination === "/account"
+    account && destination === "/glowid"
       ? callback
         ? "/onboarding"
         : signedInHome(account)
@@ -661,9 +682,7 @@ export function VerifyEmail({
                       }
                       const destination = accountDestination(current);
                       router.replace(
-                        destination === "/account"
-                          ? "/onboarding"
-                          : destination,
+                        destination === "/glowid" ? "/onboarding" : destination,
                       );
                     }, "We couldn’t check your verification status.")
                   }

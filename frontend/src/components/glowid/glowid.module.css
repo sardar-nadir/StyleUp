@@ -1,0 +1,585 @@
+/* The client's GlowID: the glowing card, account list, share sheet and public
+   card. Mobile first; forms and buttons on the account screens come from
+   studio.module.css. */
+
+.page h1,
+.page h2,
+.home h1,
+.home h2,
+.sheet h2 {
+  text-transform: none;
+}
+
+/* --------------------------------------------------------------- Home */
+
+.page {
+  background: #1e1650;
+}
+
+.home {
+  min-height: 100svh;
+}
+
+.homeInner {
+  width: min(100%, 460px);
+  margin-inline: auto;
+  padding: max(22px, env(safe-area-inset-top)) var(--gutter) 28px;
+}
+
+.homeTop {
+  display: flex;
+  min-height: 48px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.homeTop h1 {
+  font: var(--display-weight) 38px / 1 var(--display);
+  font-variation-settings: var(--display-axes);
+  letter-spacing: -0.02em;
+}
+
+.homeNav {
+  display: none;
+  gap: 26px;
+}
+
+.homeNav a {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  color: inherit;
+  font-size: 15px;
+  font-weight: 650;
+  text-decoration: none;
+}
+
+.homeNav a:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.homeLoading {
+  padding: 40px 0;
+  font-weight: 600;
+}
+
+.homeGrid,
+.homeSide {
+  display: grid;
+  min-width: 0;
+  gap: 18px;
+}
+
+.homeGrid {
+  margin-top: 14px;
+}
+
+/* --------------------------------------------------------------- Card */
+
+.glow {
+  position: relative;
+  display: grid;
+  min-width: 0;
+  justify-items: center;
+  padding: 26px 18px 18px;
+  border: 2px solid transparent;
+  border-radius: 30px;
+  background:
+    linear-gradient(#0d0c16, #0d0c16) padding-box,
+    conic-gradient(
+        from 300deg,
+        var(--world-hair-vivid),
+        var(--world-eyes-vivid),
+        var(--world-nails-vivid),
+        var(--world-makeup-vivid),
+        var(--world-body-vivid),
+        var(--world-skin-vivid),
+        var(--world-hair-vivid)
+      )
+      border-box;
+  box-shadow: 0 24px 60px -24px #000000b3;
+  color: var(--color-white);
+  text-align: center;
+}
+
+.portrait {
+  position: relative;
+  width: 148px;
+  height: 148px;
+  overflow: hidden;
+  border: 3px solid transparent;
+  border-radius: 999px;
+  background:
+    linear-gradient(160deg, #2b3256, #4b2c45) padding-box,
+    conic-gradient(
+        from 200deg,
+        var(--world-body-vivid),
+        var(--world-skin-vivid),
+        var(--world-hair-vivid),
+        var(--world-eyes-vivid),
+        var(--world-makeup-vivid),
+        var(--world-body-vivid)
+      )
+      border-box;
+  box-shadow: 0 0 34px -4px #7a5adecc;
+}
+
+.portrait img {
+  object-fit: cover;
+  object-position: 50% 25%;
+}
+
+.portrait > span {
+  color: var(--color-white);
+  font-size: 48px;
+}
+
+.name {
+  max-width: 100%;
+  margin-top: 16px;
+  font: var(--display-weight) clamp(34px, 9.5vw, 46px) / 1 var(--display);
+  font-variation-settings: var(--display-axes);
+  letter-spacing: -0.02em;
+  overflow-wrap: anywhere;
+}
+
+.handle {
+  max-width: 100%;
+  margin-top: 8px;
+  color: #d9d9e6;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+
+.bio {
+  max-width: 36ch;
+  margin-top: 14px;
+  font-size: 15px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+
+.code {
+  display: grid;
+  border: 0;
+  width: 100%;
+  grid-template-columns: 84px minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+  margin-top: 20px;
+  padding: 10px;
+  border-radius: 20px;
+  background: var(--color-white);
+  color: var(--color-ink);
+  font-size: 13.5px;
+  line-height: 1.4;
+  text-align: left;
+  text-decoration: none;
+}
+
+.code strong {
+  display: block;
+  font-size: 15px;
+}
+
+.codeImage svg,
+.qrLarge svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.sparkles svg {
+  position: absolute;
+  width: 11px;
+  fill: var(--color-white);
+}
+
+.sparkles svg:nth-child(1) {
+  top: 9%;
+  left: 12%;
+}
+.sparkles svg:nth-child(2) {
+  top: 7%;
+  right: 15%;
+}
+.sparkles svg:nth-child(3) {
+  top: 28%;
+  left: 19%;
+  width: 8px;
+}
+.sparkles svg:nth-child(4) {
+  top: 25%;
+  right: 18%;
+  width: 8px;
+}
+.sparkles svg:nth-child(5) {
+  top: 40%;
+  left: 6%;
+  width: 8px;
+}
+.sparkles svg:nth-child(6) {
+  top: 38%;
+  right: 7%;
+}
+
+/* ------------------------------------------------------------ Actions */
+
+.actions {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  padding: 0;
+  list-style: none;
+}
+
+.action {
+  display: grid;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  justify-items: center;
+  gap: 8px;
+  border-radius: 16px;
+  color: var(--color-white);
+  font-size: 12.5px;
+  font-weight: 650;
+  text-align: center;
+  text-decoration: none;
+}
+
+.action > span {
+  display: grid;
+  width: 58px;
+  height: 58px;
+  place-items: center;
+  border-radius: 999px;
+  background: var(--world-accent);
+  box-shadow: 0 0 0 1px #ffffff3d;
+  transition: scale var(--motion-fast) var(--ease-out);
+}
+
+.action:active > span {
+  scale: 0.95;
+}
+
+.action svg,
+.close svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.7;
+}
+
+.next {
+  display: flex;
+  min-height: 64px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 11px 20px;
+  border-radius: 24px;
+  background: var(--color-white);
+  color: #3f3f4c;
+  font-size: 13.5px;
+  line-height: 1.4;
+  text-decoration: none;
+}
+
+.next strong {
+  display: block;
+  color: var(--color-ink);
+  font-size: 15px;
+}
+
+.next svg {
+  flex: none;
+}
+
+.pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.white,
+.ghost {
+  display: inline-flex;
+  min-height: 52px;
+  align-items: center;
+  justify-content: center;
+  padding: 0 24px;
+  border: 1.5px solid var(--color-white);
+  border-radius: 999px;
+  background: var(--color-white);
+  color: var(--color-ink);
+  font-size: 15px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.ghost {
+  background: #1e165080;
+  color: var(--color-white);
+}
+
+.home a:focus-visible,
+.home button:focus-visible {
+  outline: 2px solid var(--color-white);
+  outline-offset: 3px;
+}
+
+/* ------------------------------------------------- Public page and QR */
+
+.public,
+.qrPage {
+  align-content: start;
+}
+
+.qrLarge {
+  width: min(100%, 220px);
+  margin-inline: auto;
+}
+
+/* ------------------------------------------------------- Account list */
+
+.cut:focus-visible,
+.close:focus-visible {
+  outline: 2px solid var(--color-ink);
+  outline-offset: 3px;
+}
+
+.photoBlock {
+  display: grid;
+  gap: 8px;
+  margin-top: 22px;
+}
+
+/* ----------------------------------------------------------- Haircuts */
+
+.cuts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px 14px;
+  margin: 24px 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cut {
+  display: grid;
+  gap: 3px;
+  border-radius: 18px;
+  color: var(--color-muted);
+  font-size: 13px;
+  text-decoration: none;
+}
+
+.cut strong {
+  color: var(--color-ink);
+  font-size: 15px;
+}
+
+.cutPhoto {
+  position: relative;
+  display: grid;
+  overflow: hidden;
+  margin-bottom: 6px;
+  aspect-ratio: 4 / 5;
+  border-radius: 18px;
+  background: linear-gradient(160deg, #dfe4f7, #f3dde6);
+}
+
+.cutEmpty {
+  place-self: center;
+  padding: 12px;
+  color: #3b3b58;
+  font-weight: 600;
+  text-align: center;
+}
+
+/* -------------------------------------------------------- Share sheet */
+
+.sheet {
+  width: 100%;
+  max-width: 520px;
+  max-height: 90svh;
+  margin: auto auto 0;
+  padding: 0;
+  border: 0;
+  border-radius: 28px 28px 0 0;
+  background: var(--color-white);
+  color: var(--color-ink);
+}
+
+.sheet::backdrop {
+  background: #0b0c12b3;
+}
+
+.sheetBody {
+  display: grid;
+  gap: 12px;
+  padding: 20px var(--gutter) max(24px, env(safe-area-inset-bottom));
+  color: #3f3f4c;
+  font-size: 14.5px;
+  line-height: 1.5;
+}
+
+.sheetTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.sheetTop h2 {
+  color: var(--color-ink);
+  font: var(--display-weight) 32px / 1.05 var(--display);
+  font-variation-settings: var(--display-axes);
+  letter-spacing: -0.02em;
+}
+
+.close {
+  display: grid;
+  width: 44px;
+  height: 44px;
+  place-items: center;
+  margin-right: -10px;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: var(--color-ink);
+}
+
+.link {
+  padding: 13px 0;
+  border-block: 1px solid var(--color-ink);
+  color: var(--color-ink);
+  font-weight: 700;
+  overflow-wrap: anywhere;
+  user-select: all;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .sheet[open] {
+    animation: sheet-in var(--motion-base) var(--ease-out);
+  }
+}
+
+@keyframes sheet-in {
+  from {
+    translate: 0 40px;
+    opacity: 0;
+  }
+}
+
+@media (min-width: 768px) {
+  .sheet {
+    max-width: 440px;
+    margin: auto;
+    border-radius: 28px;
+  }
+
+  .cuts {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 960px) {
+  .page .homeInner {
+    width: min(100%, 1040px);
+    padding: 32px 40px;
+  }
+
+  .homeNav {
+    display: flex;
+  }
+
+  .homeGrid {
+    grid-template-columns: minmax(0, 460px) minmax(0, 1fr);
+    align-items: center;
+    gap: 64px;
+    margin-top: 32px;
+  }
+
+  .homeSide {
+    gap: 28px;
+  }
+
+  .page .glow {
+    padding: 34px 26px 26px;
+  }
+}
+
+/* -------------------------------------------------- Editing in place */
+
+.cardEdit {
+  position: absolute;
+  z-index: 1;
+  top: 14px;
+  right: 14px;
+}
+
+.addBio {
+  min-height: 44px;
+  margin-top: 8px;
+  padding: 0 14px;
+  border: 0;
+  background: none;
+  color: var(--color-white);
+  font-size: 14px;
+  font-weight: 650;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.block {
+  padding: 10px 14px 18px 20px;
+  border-radius: 24px;
+  background: var(--color-white);
+  color: var(--color-ink);
+  font-size: 14px;
+}
+
+.block > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.block h2 {
+  font: var(--display-weight) 24px / 1.1 var(--display);
+  font-variation-settings: var(--display-axes);
+}
+
+.block button:focus-visible {
+  outline-color: var(--color-ink);
+}
+
+.worlds {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 6px;
+  padding: 0;
+  list-style: none;
+}
+
+.worlds li {
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: var(--world-accent);
+  color: var(--color-white);
+  font-weight: 650;
+}
+
+.publicView {
+  display: grid;
+  width: min(100%, 460px);
+  gap: 18px;
+  margin: 14px auto 0;
+  text-align: center;
+}

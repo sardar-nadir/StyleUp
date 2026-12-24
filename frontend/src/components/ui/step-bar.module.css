@@ -1,0 +1,16 @@
+.bar {
+  display: flex;
+  gap: 4px;
+}
+
+.bar span {
+  height: 4px;
+  flex: 1;
+  border-radius: 2px;
+  background: #e3e2e6;
+}
+
+/* The segments step through the signature gradient, blue to magenta. */
+.bar span[data-done] {
+  background: color-mix(in srgb, #4a6ae3, #b0509a var(--at));
+}

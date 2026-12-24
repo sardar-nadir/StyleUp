@@ -1,0 +1,252 @@
+/* Edit controls on the professional's own GlowID. The layout itself is the
+   public page's, from booking.module.css. */
+
+.photo {
+  position: absolute;
+  inset: 0;
+}
+
+.photo img {
+  object-fit: cover;
+  object-position: 50% 25%;
+}
+
+.photo > span {
+  font-size: 96px;
+}
+
+.photoEdit {
+  position: absolute;
+  top: max(14px, env(safe-area-inset-top));
+  right: 14px;
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  gap: 8px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--color-white);
+  box-shadow: 0 6px 16px -8px #11111566;
+  color: var(--color-ink);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.edit {
+  display: inline-grid;
+  width: 44px;
+  height: 44px;
+  flex: none;
+  place-items: center;
+  border: 1px solid #11111526;
+  border-radius: 999px;
+  background: var(--color-white);
+  color: var(--color-ink);
+}
+
+.edit:hover {
+  border-color: var(--color-ink);
+}
+
+.handle {
+  margin-top: 10px;
+  color: var(--color-muted);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 20px;
+}
+
+.actions button {
+  min-height: 48px;
+  flex: 1 1 auto;
+  padding: 0 14px;
+  white-space: nowrap;
+}
+
+.status {
+  margin-top: 20px;
+  padding: 0;
+  border-top: 1px solid #11111514;
+  list-style: none;
+}
+
+.status li > * {
+  display: flex;
+  width: 100%;
+  min-height: 52px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 0;
+  border: 0;
+  border-bottom: 1px solid #11111514;
+  background: none;
+  color: var(--color-ink);
+  font-size: 15px;
+  text-align: left;
+  text-decoration: none;
+}
+
+.status strong {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.status span[data-live] {
+  color: #1f6b45;
+  font-weight: 650;
+}
+
+.add {
+  min-height: 48px;
+  margin-bottom: 18px;
+  padding: 0 20px;
+  border: 1.5px dashed #1111155c;
+  border-radius: 999px;
+  background: none;
+  color: var(--color-ink);
+  font-size: 14.5px;
+  font-weight: 700;
+}
+
+.add:hover {
+  border-color: var(--color-ink);
+}
+
+.look {
+  display: grid;
+  width: 100%;
+  gap: 8px;
+  padding: 0;
+  border: 0;
+  border-radius: 14px;
+  background: none;
+  color: inherit;
+  text-align: left;
+}
+
+.lookEdit {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  display: grid;
+  width: 36px;
+  height: 36px;
+  place-items: center;
+  border-radius: 999px;
+  background: var(--color-white);
+}
+
+.lines {
+  padding: 0;
+  list-style: none;
+}
+
+.lines li {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 16px 0;
+  border-bottom: 1px solid #11111514;
+}
+
+.lines strong {
+  font-size: 16px;
+}
+
+.lines p {
+  margin-top: 3px;
+  color: var(--color-muted);
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.section {
+  padding-bottom: 20px;
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.section + .section {
+  padding-top: 16px;
+  border-top: 1px solid #11111514;
+}
+
+.section > div:first-child {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 6px;
+}
+
+.section h2 {
+  font: var(--display-weight) 24px / 1.1 var(--display);
+  font-variation-settings: var(--display-axes);
+  text-transform: none;
+}
+
+.section p {
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+
+.week {
+  margin: 0;
+}
+
+.week div {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 7px 0;
+}
+
+.week dt {
+  font-weight: 650;
+}
+
+.week dd {
+  display: grid;
+  margin: 0;
+  text-align: right;
+}
+
+.facts {
+  margin: 20px 0;
+  font-size: 16px;
+}
+
+.facts dt {
+  margin-top: 14px;
+  color: var(--color-muted);
+  font-size: 13px;
+  font-weight: 650;
+}
+
+.facts dd {
+  margin: 2px 0 0;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.photoEdit:focus-visible,
+.edit:focus-visible,
+.status li > *:focus-visible,
+.add:focus-visible,
+.look:focus-visible {
+  outline: 2px solid var(--color-ink);
+  outline-offset: 3px;
+}
+
+@media (max-width: 359px) {
+  .actions {
+    flex-wrap: wrap;
+  }
+}

@@ -4,6 +4,8 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import {
+  createContext,
+  useContext,
   useEffect,
   useRef,
   useState,
@@ -12,8 +14,13 @@ import {
 } from "react";
 
 import { useAccount } from "@/components/auth/auth-controls";
+import { StepBar } from "@/components/ui/step-bar";
 import { signedImageUrl } from "@/components/glowfeed/feed-api";
-import { accountDestination, type Account } from "@/lib/styleup-api";
+import {
+  accountDestination,
+  type Account,
+  type AccountType,
+} from "@/lib/styleup-api";
 
 import type { RequirementKey } from "./studio-api";
 import styles from "./studio.module.css";
@@ -31,7 +38,7 @@ export type SetupKey = (typeof SETUP)[number]["key"];
 
 export function nextSetup(key: SetupKey) {
   const at = SETUP.findIndex((step) => step.key === key);
-  return SETUP[at + 1]?.href ?? "/account";
+  return SETUP[at + 1]?.href ?? "/glowid";
 }
 
 /** What booking still needs, in words, and where to do it. */
@@ -39,7 +46,7 @@ export const REQUIREMENTS: Record<
   RequirementKey,
   { label: string; href: string }
 > = {
-  account_active: { label: "Your account is active", href: "/account" },
+  account_active: { label: "Your account is active", href: "/glowid" },
   email_verified: { label: "Verify your email", href: "/verify-email" },
   booking_world: { label: "Join the Hair World", href: "/onboarding" },
   active_location: {
@@ -60,30 +67,33 @@ export function useSetupMode() {
 }
 
 /**
- * Shows a studio screen to its owner only. Guests sign in first; clients and
- * administrators are told this is for professionals. The backend checks
- * ownership on every request; this only routes people to the right place.
+ * Shows a studio screen (or, with `role`, a client's account screen) to its
+ * owner only. Guests sign in first; other roles are told who it is for. The
+ * backend checks ownership on every request; this only routes people.
  */
 export function StudioGate({
+  role = "PROFESSIONAL",
   children,
 }: {
+  role?: AccountType;
   children: (account: Account) => ReactNode;
 }) {
   const router = useRouter();
   const { account, error, retry } = useAccount();
   const destination = accountDestination(account ?? null);
-  const allowed =
-    account?.role === "PROFESSIONAL" && destination === "/account";
+  const allowed = account?.role === role && destination === "/glowid";
 
   useEffect(() => {
     if (account === undefined || allowed) return;
-    if (account && account.role !== "PROFESSIONAL") return;
+    if (account && account.role !== role) return;
     router.replace(
-      destination === "/login" ? "/login?continue=account" : destination,
+      destination === "/login"
+        ? `/login?role=${role.toLowerCase()}&continue=account`
+        : destination,
     );
-  }, [account, allowed, destination, router]);
+  }, [account, allowed, destination, role, router]);
 
-  if (allowed) return children(account);
+  if (account && allowed) return children(account);
   if (error)
     return (
       <main className={styles.screen}>
@@ -97,16 +107,20 @@ export function StudioGate({
         </div>
       </main>
     );
-  if (account && account.role !== "PROFESSIONAL")
+  if (account && account.role !== role)
     return (
       <main className={styles.screen}>
         <div className={styles.screenInner}>
-          <h1 className={styles.title}>For professionals</h1>
+          <h1 className={styles.title}>
+            {role === "CLIENT" ? "For clients" : "For professionals"}
+          </h1>
           <p className={styles.lede}>
-            Studio tools are part of a professional account.
+            {role === "CLIENT"
+              ? "These settings are part of a client account."
+              : "Studio tools are part of a professional account."}
           </p>
           <p className={styles.note}>
-            <Link href="/account" className={styles.outline}>
+            <Link href="/glowid" className={styles.outline}>
               Open your GlowID
             </Link>
           </p>
@@ -116,10 +130,23 @@ export function StudioGate({
   return (
     <main className={styles.screen} aria-busy="true">
       <p className={styles.loading} role="status">
-        Opening your studio…
+        {role === "CLIENT" ? "Opening your account…" : "Opening your studio…"}
       </p>
     </main>
   );
+}
+
+/** Set while a screen is open in a panel over the GlowID page. */
+export const PanelContext = createContext<{
+  close: (saved?: boolean) => void;
+  setDirty: (dirty: boolean) => void;
+} | null>(null);
+
+/** Leaves an editor after saving: closes its panel, or opens `href`. */
+export function useExit() {
+  const panel = useContext(PanelContext);
+  const router = useRouter();
+  return (href: string) => (panel ? panel.close(true) : router.push(href));
 }
 
 /** Warns before leaving a screen with changes that are not saved yet. */
@@ -134,6 +161,23 @@ export function useUnsaved(dirty: boolean) {
     if (dirty && !window.confirm("Leave without saving your changes?"))
       event.preventDefault();
   };
+}
+
+function CloseIcon() {
+  return (
+    <svg
+      width="20"
+      height="20"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      aria-hidden="true"
+    >
+      <path d="M6 6l12 12M18 6L6 18" />
+    </svg>
+  );
 }
 
 function BackIcon() {
@@ -160,8 +204,8 @@ function BackIcon() {
  */
 export function StudioScreen({
   title,
-  back = "/account",
-  backLabel = "Back to your studio",
+  back = "/glowid",
+  backLabel = "Back to your GlowID",
   action,
   setup,
   dirty = false,
@@ -177,6 +221,7 @@ export function StudioScreen({
   lede?: ReactNode;
   children: ReactNode;
 }) {
+  const panel = useContext(PanelContext);
   const leave = useUnsaved(dirty);
   const heading = useRef<HTMLHeadingElement>(null);
   const path = usePathname();
@@ -187,6 +232,30 @@ export function StudioScreen({
     heading.current?.focus({ preventScroll: true });
   }, [path]);
 
+  useEffect(() => panel?.setDirty(dirty), [dirty, panel]);
+
+  if (panel)
+    return (
+      <div className={styles.panelScreen}>
+        <div className={styles.panelTop}>
+          <h2 className={styles.title} ref={heading} tabIndex={-1}>
+            {title}
+          </h2>
+          <button
+            type="button"
+            className={styles.back}
+            aria-label="Close"
+            onClick={() => panel.close()}
+          >
+            <CloseIcon />
+          </button>
+        </div>
+        {lede && <p className={styles.lede}>{lede}</p>}
+        {action}
+        {children}
+      </div>
+    );
+
   return (
     <main className={styles.screen}>
       <div className={styles.screenInner}>
@@ -196,15 +265,11 @@ export function StudioScreen({
               <span>
                 Step {step + 1} of {SETUP.length}
               </span>
-              <Link href="/account" className={styles.later} onClick={leave}>
+              <Link href="/glowid" className={styles.later} onClick={leave}>
                 Set up later
               </Link>
             </div>
-            <div className={styles.setupBar} aria-hidden="true">
-              <span
-                style={{ width: `${((step + 1) / SETUP.length) * 100}%` }}
-              />
-            </div>
+            <StepBar current={step + 1} total={SETUP.length} />
           </div>
         )}
         <div className={styles.screenTop}>

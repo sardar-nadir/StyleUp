@@ -32,12 +32,12 @@ export function GlowFeedHeader() {
               </Link>
             )}
             {account.role === "PROFESSIONAL" && (
-              <Link href="/account" className={styles.headerLink}>
+              <Link href="/glowid" className={styles.headerLink}>
                 Your studio
               </Link>
             )}
             <Link
-              href="/account"
+              href="/glowid"
               className={styles.me}
               aria-label={`Your GlowID${account.glowId ? `, @${account.glowId}` : ""}`}
             >

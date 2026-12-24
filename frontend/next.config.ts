@@ -15,6 +15,12 @@ const nextConfig: NextConfig = {
       },
     },
   },
+  // The profile is the GlowID page itself; old links still find it.
+  async redirects() {
+    return [
+      { source: "/account/:path*", destination: "/glowid", permanent: false },
+    ];
+  },
   async headers() {
     return [
       {

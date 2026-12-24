@@ -4,6 +4,8 @@ import type { ReactNode } from "react";
 
 import type { AccountType } from "@/lib/styleup-api";
 
+import { StepBar } from "@/components/ui/step-bar";
+
 import styles from "./auth.module.css";
 
 export const AUTH_ART = {
@@ -76,11 +78,7 @@ export function AuthShell({
               <span>
                 Step {progress.current} of {progress.total}
               </span>
-              <progress
-                aria-label="Onboarding progress"
-                value={progress.current}
-                max={progress.total}
-              />
+              <StepBar {...progress} />
             </div>
           )}
           <h1 id="auth-heading" tabIndex={-1}>

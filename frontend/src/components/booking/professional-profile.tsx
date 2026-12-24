@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { useId, useState, type ReactNode } from "react";
 
-import { useAccount } from "@/components/auth/auth-controls";
 import {
   formatPrice,
   type LookImage,
@@ -11,6 +10,8 @@ import {
 } from "@/components/glowfeed/feed-api";
 import { LookPhoto } from "@/components/glowfeed/feed-media";
 import { ShareButton } from "@/components/glowfeed/share-button";
+
+import { fitName } from "@/lib/fit-name";
 
 import {
   getProfessional,
@@ -35,9 +36,12 @@ function cover(look: PublicLook) {
 export function ProfessionalProfile({
   identifier,
   preview = false,
+  onExit,
 }: {
   identifier: string;
   preview?: boolean;
+  /** Leaves "View as public" when opened from the owner's GlowID page. */
+  onExit?: () => void;
 }) {
   const [state, retry] = useRemote(
     preview ? "preview" : identifier,
@@ -75,14 +79,20 @@ export function ProfessionalProfile({
         <ErrorBox message={state.message} retry={retry} />
       </main>
     );
-  return <Profile pro={state.data} preview={preview} />;
+  return <Profile pro={state.data} preview={preview} onExit={onExit} />;
 }
 
-function Profile({ pro, preview }: { pro: Professional; preview: boolean }) {
+export function Profile({
+  pro,
+  preview = false,
+  onExit,
+}: {
+  pro: Professional;
+  preview?: boolean;
+  onExit?: () => void;
+}) {
   const [tab, setTab] = useState<Tab>("Portfolio");
   const id = useId();
-  const { account } = useAccount();
-  const owner = account?.glowId === pro.glowId;
   const latest = pro.portfolio.items[0];
   // Their own photo first, then the cover of their latest Look.
   const avatar: LookImage | undefined = pro.avatar
@@ -118,7 +128,11 @@ function Profile({ pro, preview }: { pro: Professional; preview: boolean }) {
             eager
           />
         )}
-        {preview ? (
+        {onExit ? (
+          <button type="button" className={styles.exitView} onClick={onExit}>
+            Exit public view
+          </button>
+        ) : preview ? (
           <BackLink href="/studio/public" label="Back to Public profile" />
         ) : (
           <BackLink href="/glowfeed" label="Back to GlowFeed" />
@@ -126,7 +140,9 @@ function Profile({ pro, preview }: { pro: Professional; preview: boolean }) {
       </div>
       <div className={styles.profileBody}>
         <div className={styles.profileIntro}>
-          <h1 className={styles.profileName}>{pro.displayName}</h1>
+          <h1 className={styles.profileName} style={fitName(pro.displayName)}>
+            {pro.displayName}
+          </h1>
           <div className={styles.profileFacts}>
             <p>
               {pro.bio}
@@ -142,18 +158,11 @@ function Profile({ pro, preview }: { pro: Professional; preview: boolean }) {
         </div>
 
         {/* After the intro: the name overlaps the photo above it. */}
-        {preview && !pro.preview?.isPublic ? (
+        {preview && !pro.preview?.isPublic && (
           <p className={styles.warning}>
             Preview. Your page is hidden, so only you can see it.{" "}
             <Link href="/studio/public">Publish it in Public profile</Link>
           </p>
-        ) : (
-          (owner || preview) && (
-            <p className={styles.warning}>
-              This is your public page, as clients see it.{" "}
-              <Link href="/account">Manage your studio</Link>
-            </p>
-          )
         )}
 
         <div className={styles.profileTabs} role="tablist" aria-label="Profile">

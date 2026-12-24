@@ -1,8 +1,8 @@
 /* The professional's studio: GlowID home, setup and management screens.
    Mobile first; the Figma frames are 390px wide. */
 
-.home h1,
-.home h2,
+.panelScreen h2,
+.panelScreen h3,
 .screen h1,
 .screen h2,
 .screen h3 {
@@ -78,20 +78,6 @@
   gap: 12px;
   font-size: 13px;
   font-weight: 700;
-}
-
-.setupBar {
-  height: 4px;
-  overflow: hidden;
-  border-radius: 999px;
-  background: #e4e4ea;
-}
-
-.setupBar span {
-  display: block;
-  height: 100%;
-  border-radius: inherit;
-  background: linear-gradient(90deg, #4a6ae3, #b0509a);
 }
 
 .later {
@@ -577,78 +563,6 @@
 
 /* -------------------------------------------------------- GlowID home */
 
-.home {
-  min-height: 100svh;
-  background: var(--color-white);
-  color: var(--color-ink);
-}
-
-.homeHead {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(120px, 44%);
-  align-items: end;
-  min-height: 248px;
-  background: var(--color-ink);
-  color: var(--color-white);
-}
-
-.homeText {
-  display: grid;
-  gap: 10px;
-  padding: 72px 0 22px var(--gutter);
-}
-
-.homeName {
-  font: var(--display-weight) clamp(46px, 13vw, 76px) / 0.92 var(--display);
-  font-variation-settings: var(--display-axes);
-  letter-spacing: -0.03em;
-  overflow-wrap: break-word;
-}
-
-.homeMeta {
-  color: var(--color-on-dark);
-  font-size: 12.5px;
-  font-weight: 600;
-}
-
-.homePhoto {
-  position: relative;
-  align-self: stretch;
-  overflow: hidden;
-  margin: 28px 0 0 14px;
-  background: linear-gradient(160deg, #2b3256, #4b2c45);
-}
-
-.homePhoto img {
-  object-fit: cover;
-}
-
-.homePhoto .initials {
-  color: #ffffffcc;
-  font-size: 54px;
-}
-
-.homeLink {
-  display: inline-flex;
-  min-height: 44px;
-  align-items: center;
-  justify-self: start;
-  color: var(--color-white);
-  font-size: 13px;
-  font-weight: 700;
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-
-.homeLink:focus-visible {
-  outline: 2px solid var(--color-white);
-  outline-offset: 2px;
-}
-
-.homeBody {
-  padding: 6px var(--gutter) 40px;
-}
-
 .readiness {
   display: grid;
   gap: 12px;
@@ -659,6 +573,7 @@
 }
 
 .readiness h2 {
+  text-transform: none;
   font: var(--display-weight) 26px / 1.05 var(--display);
   font-variation-settings: var(--display-axes);
 }
@@ -702,6 +617,9 @@
 }
 
 .readiness li a {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
   color: inherit;
 }
 
@@ -1306,35 +1224,6 @@
     padding-top: 40px;
   }
 
-  .home {
-    display: grid;
-    grid-template-columns: minmax(340px, 42%) minmax(0, 1fr);
-    align-items: start;
-  }
-
-  .homeHead {
-    position: sticky;
-    top: 0;
-    min-height: 100svh;
-    grid-template-columns: 1fr;
-    grid-template-rows: minmax(0, 1fr) auto;
-  }
-
-  .homePhoto {
-    order: -1;
-    min-height: 52svh;
-    margin: 0;
-  }
-
-  .homeText {
-    padding: 32px 40px 44px;
-  }
-
-  .homeBody {
-    width: min(100%, 720px);
-    padding: 48px 56px 64px;
-  }
-
   .lookGrid {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
@@ -1642,5 +1531,85 @@ p.apptStatus {
   .add,
   .disclosure summary::after {
     transition: none;
+  }
+}
+
+/* -------------------------------------- Editors over the GlowID page */
+
+.panel {
+  width: 100%;
+  max-width: none;
+  height: 94svh;
+  max-height: none;
+  margin: auto 0 0;
+  padding: 0;
+  border: 0;
+  border-radius: 26px 26px 0 0;
+  background: var(--color-white);
+  color: var(--color-ink);
+  overscroll-behavior: contain;
+}
+
+.panel::backdrop {
+  background: #0b0c12a6;
+}
+
+.panelScreen {
+  padding: 18px var(--gutter) 24px;
+}
+
+.panelTop {
+  margin-bottom: 14px;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.panelTop .title {
+  font-size: clamp(32px, 9vw, 40px);
+}
+
+.panelTop .back {
+  margin: 0 -10px 0 0;
+  border: 0;
+  background: none;
+}
+
+/* The save bar stays at the bottom of the panel, not of the page. */
+.panel .footer {
+  position: sticky;
+  margin: 0 calc(-1 * var(--gutter)) -24px;
+}
+
+@media (min-width: 768px) {
+  .panel {
+    width: min(100% - 48px, 680px);
+    height: auto;
+    max-height: 88svh;
+    margin: auto;
+    border-radius: 26px;
+  }
+
+  .panelScreen {
+    padding-inline: 32px;
+  }
+
+  .panel .footer {
+    margin-inline: -32px;
+    padding-inline: 32px;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .panel[open] {
+    animation: panel-in var(--motion-base) var(--ease-out);
+  }
+}
+
+@keyframes panel-in {
+  from {
+    opacity: 0;
+    translate: 0 32px;
   }
 }
