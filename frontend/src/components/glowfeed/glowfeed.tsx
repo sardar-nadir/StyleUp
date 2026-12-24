@@ -12,6 +12,7 @@ import { ClientTabs } from "@/components/booking/booking-shared";
 import { GlowFeedHeader } from "./glowfeed-header";
 import styles from "./glowfeed.module.css";
 import { HAIR_PICKS } from "./hair-picks";
+import { WorldWaitlist } from "./world-waitlist";
 
 const CARD_SIZES = "(min-width: 1024px) 400px, (min-width: 600px) 50vw, 100vw";
 
@@ -193,12 +194,7 @@ export function GlowFeed() {
         <div className={styles.intro}>
           <h1>GlowFeed</h1>
           <p>Hair Looks and the professionals behind them.</p>
-          <p className={styles.worldNote}>
-            <span className={styles.worldTag} data-world="hair">
-              Hair
-            </span>
-            Hair comes first. Five more Beauty Worlds follow.
-          </p>
+          <WorldWaitlist />
         </div>
 
         {hasLooks && (

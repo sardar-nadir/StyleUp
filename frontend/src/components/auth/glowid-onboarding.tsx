@@ -4,12 +4,14 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
 
+import { Loading } from "@/components/ui/loading";
 import {
   accountDestination,
   errorMessage,
   request,
   write,
   type Account,
+  signOut,
 } from "@/lib/styleup-api";
 
 import {
@@ -71,6 +73,15 @@ export function ProtectedAccount({
   }, [area, destination, ready, router, state.account]);
 
   if (ready) return children(state.account!);
+  if (!state.error)
+    return (
+      <main aria-busy="true">
+        <Loading
+          screen
+          label={area === "onboarding" ? "Getting ready…" : "Opening GlowID…"}
+        />
+      </main>
+    );
 
   return (
     <AuthShell
@@ -78,22 +89,10 @@ export function ProtectedAccount({
         area === "onboarding" ? "Set up your GlowID" : "Your StyleUp account"
       }
     >
-      {state.error ? (
-        <>
-          <Feedback error={state.error} />
-          <button
-            className={styles.textButton}
-            type="button"
-            onClick={state.retry}
-          >
-            Try again
-          </button>
-        </>
-      ) : (
-        <p role="status" className={styles.related}>
-          Checking your session…
-        </p>
-      )}
+      <Feedback error={state.error} />
+      <button className={styles.textButton} type="button" onClick={state.retry}>
+        Try again
+      </button>
     </AuthShell>
   );
 }
@@ -237,12 +236,7 @@ function LocationStep({
     );
   }
 
-  if (current === undefined)
-    return (
-      <p className={styles.related} role="status">
-        Loading your location…
-      </p>
-    );
+  if (current === undefined) return <Loading label="Loading your location…" />;
   const savedLocation = current && "id" in current ? current : null;
 
   return (
@@ -417,11 +411,7 @@ function WorldStep({
 
   return (
     <>
-      {!state && !loadError && (
-        <p className={styles.related} role="status">
-          Loading the Beauty Worlds…
-        </p>
-      )}
+      {!state && !loadError && <Loading label="Loading the Beauty Worlds…" />}
       <Feedback error={loadError || task.error} status={task.status} />
       {loadError && (
         <button
@@ -550,7 +540,7 @@ export function AccountHome({ account }: { account: Account }) {
           disabled={task.pending}
           onClick={() =>
             void task.run(async () => {
-              await write("/api/auth/sign-out", {});
+              await signOut();
               router.replace("/login");
             }, "We couldn’t sign you out. Try again.")
           }

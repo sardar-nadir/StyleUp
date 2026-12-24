@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 
+import { Loading } from "@/components/ui/loading";
 import { useAccount } from "@/components/auth/auth-controls";
 import {
   formatPrice,
@@ -175,9 +176,7 @@ export function BookingFlow({ identifier }: { identifier: string }) {
   if (professional.status === "loading")
     return (
       <Shell step="menu" identifier={identifier}>
-        <p className={styles.loading} role="status">
-          Loading the menu…
-        </p>
+        <Loading label="Loading the menu…" />
       </Shell>
     );
 
@@ -210,9 +209,7 @@ export function BookingFlow({ identifier }: { identifier: string }) {
     return (
       <Shell step={step} identifier={identifier} pro={pro}>
         {entry.status === "loading" ? (
-          <p className={styles.loading} role="status">
-            Loading times…
-          </p>
+          <Loading label="Loading times…" />
         ) : entry.status === "missing" ? (
           <ErrorBox
             message="This service isn’t open for booking right now. Choose another from the menu."

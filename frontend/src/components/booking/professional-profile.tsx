@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useId, useState, type ReactNode } from "react";
 
+import { Loading } from "@/components/ui/loading";
 import {
   formatPrice,
   type LookImage,
@@ -57,9 +58,7 @@ export function ProfessionalProfile({
       <main className={styles.profile} aria-busy="true">
         <div className={styles.profilePhoto} />
         <div className={styles.profileBody}>
-          <p className={styles.loading} role="status">
-            Loading the profile…
-          </p>
+          <Loading label="Loading the profile…" />
         </div>
       </main>
     );

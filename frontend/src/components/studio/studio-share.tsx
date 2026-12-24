@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 
+import { Loading } from "@/components/ui/loading";
 import { useSubmit } from "@/components/auth/auth-controls";
 import { useRemote } from "@/components/booking/booking-shared";
 import { LookPhoto } from "@/components/glowfeed/feed-media";
@@ -79,9 +80,7 @@ export function StudioShare() {
   return (
     <StudioScreen title="Share your work" setup={setup ? "share" : undefined}>
       {state.status === "loading" ? (
-        <p className={styles.loading} role="status">
-          Loading your page…
-        </p>
+        <Loading label="Loading your page…" />
       ) : (
         <ErrorNote
           message={
@@ -230,9 +229,7 @@ export function StudioPublic() {
   return (
     <StudioScreen title="Public profile">
       {state.status === "loading" ? (
-        <p className={styles.loading} role="status">
-          Loading your page…
-        </p>
+        <Loading label="Loading your page…" />
       ) : state.status === "ready" ? (
         <PublicPage {...state.data} />
       ) : (

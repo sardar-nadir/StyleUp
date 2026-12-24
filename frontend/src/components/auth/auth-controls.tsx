@@ -7,8 +7,9 @@ import { emailProblem, suggestEmail } from "@/lib/account-validation";
 import { ActionButton } from "@/components/ui/action";
 import {
   errorMessage,
-  getAccount,
+  currentAccount,
   getAuthPolicy,
+  knownAccount,
   RequestError,
   type Account,
 } from "@/lib/styleup-api";
@@ -194,23 +195,31 @@ export function Feedback({
   return null;
 }
 
+export { currentAccount };
+
+/** Who is signed in: at once when this tab knows, then checked again. */
 export function useAccount() {
-  const [account, setAccount] = useState<Account | null>();
+  const [account, setAccount] = useState<Account | null | undefined>(
+    knownAccount,
+  );
   const [error, setError] = useState("");
   const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
-    const controller = new AbortController();
-    getAccount(controller.signal).then(
+    let live = true;
+    currentAccount().then(
       (value) => {
-        if (!controller.signal.aborted) setAccount(value);
+        if (live) setAccount(value);
       },
       (cause) => {
-        if (!controller.signal.aborted)
+        // A failed recheck doesn't take away a screen that already works.
+        if (live && !knownAccount())
           setError(errorMessage(cause, "We couldn’t check your session."));
       },
     );
-    return () => controller.abort();
+    return () => {
+      live = false;
+    };
   }, [attempt]);
 
   return {

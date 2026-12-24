@@ -4,19 +4,9 @@ import { Fragment, type CSSProperties } from "react";
 
 import { ActionButton } from "@/components/ui/action";
 
-import { WORLDS } from "./content";
+import { WORLD_ARC, WORLDS } from "./content";
 import styles from "./landing-hero.module.css";
 import { HandleField } from "./landing-previews";
-
-/** Dot centres of the six-dot arc in the StyleUp mark, as fractions. */
-const ARC = [
-  [0, 1],
-  [0.184, 0.339],
-  [0.392, 0],
-  [0.608, 0],
-  [0.816, 0.339],
-  [1, 1],
-] as const;
 
 const HEADLINE = ["Your", "Beauty", "World,", "Connected."];
 
@@ -47,8 +37,8 @@ export function LandingHero({
               style={
                 {
                   "--i": index,
-                  left: `${ARC[index][0] * 100}%`,
-                  top: `${ARC[index][1] * 100}%`,
+                  left: `${WORLD_ARC[index][0] * 100}%`,
+                  top: `${WORLD_ARC[index][1] * 100}%`,
                 } as CSSProperties
               }
             />

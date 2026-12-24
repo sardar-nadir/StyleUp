@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useState } from "react";
 
+import { Loading } from "@/components/ui/loading";
 import { formatPrice } from "@/components/glowfeed/feed-api";
 import { GlowFeedHeader } from "@/components/glowfeed/glowfeed-header";
 import { LookPhoto } from "@/components/glowfeed/feed-media";
@@ -84,9 +85,7 @@ function Loaded({ bookingId, sent }: { bookingId: string; sent: boolean }) {
   if (state.status === "loading")
     return (
       <main className={styles.unavailable}>
-        <p className={styles.loading} role="status">
-          Loading your booking…
-        </p>
+        <Loading label="Loading your booking…" />
       </main>
     );
   const booking = updated?.id === bookingId ? updated : state.data;

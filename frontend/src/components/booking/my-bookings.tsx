@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 
+import { Loading } from "@/components/ui/loading";
 import { useAccount } from "@/components/auth/auth-controls";
 import { formatPrice } from "@/components/glowfeed/feed-api";
 import { GlowFeedHeader } from "@/components/glowfeed/glowfeed-header";
@@ -208,9 +209,7 @@ export function ClientOnly({
   if (account === undefined)
     return (
       <main className={styles.bookings}>
-        <p className={styles.loading} role="status">
-          Loading your bookings…
-        </p>
+        <Loading label="Loading your bookings…" />
       </main>
     );
   if (account === null)
@@ -382,9 +381,7 @@ function BookingList() {
         aria-label={view === "upcoming" ? "Upcoming" : "Past"}
       >
         {current.status === "loading" ? (
-          <p className={styles.loading} role="status">
-            Loading your bookings…
-          </p>
+          <Loading label="Loading your bookings…" />
         ) : current.status === "error" && !current.items.length ? (
           <ErrorBox message={current.error} retry={reload} />
         ) : (

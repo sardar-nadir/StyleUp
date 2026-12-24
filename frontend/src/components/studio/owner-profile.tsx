@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useId, useState, type MouseEvent, type ReactNode } from "react";
 
+import { Loading } from "@/components/ui/loading";
 import { useSubmit } from "@/components/auth/auth-controls";
 import { isExpired, listBookings } from "@/components/booking/booking-api";
 import {
@@ -17,7 +18,7 @@ import { ProfessionalProfile } from "@/components/booking/professional-profile";
 import { formatPrice } from "@/components/glowfeed/feed-api";
 import { LookPhoto } from "@/components/glowfeed/feed-media";
 import { fitName } from "@/lib/fit-name";
-import { write, type Account } from "@/lib/styleup-api";
+import { type Account, signOut } from "@/lib/styleup-api";
 
 import styles from "./owner-profile.module.css";
 import { Panel } from "./panel";
@@ -174,20 +175,22 @@ export function OwnerProfile({ account }: { account: Account }) {
         <ProTabs />
       </>
     );
+  if (state.status === "loading")
+    return (
+      <main aria-busy="true">
+        <Loading screen label="Opening GlowID…" />
+      </main>
+    );
   return (
-    <main className={page.unavailable} aria-busy={state.status === "loading"}>
-      {state.status === "loading" ? (
-        <p role="status">Loading your GlowID…</p>
-      ) : (
-        <ErrorNote
-          message={
-            state.status === "error"
-              ? state.message
-              : "We couldn’t find your GlowID."
-          }
-          retry={reload}
-        />
-      )}
+    <main className={page.unavailable}>
+      <ErrorNote
+        message={
+          state.status === "error"
+            ? state.message
+            : "We couldn’t find your GlowID."
+        }
+        retry={reload}
+      />
     </main>
   );
 }
@@ -619,7 +622,7 @@ export function Settings({
         disabled={task.pending}
         onClick={() =>
           void task.run(async () => {
-            await write("/api/auth/sign-out", {});
+            await signOut();
             router.replace(`/login?role=${account.role.toLowerCase()}`);
           }, "We couldn’t sign you out. Try again.")
         }

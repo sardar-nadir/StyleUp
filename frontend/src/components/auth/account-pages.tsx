@@ -3,9 +3,9 @@
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 
+import { Loading } from "@/components/ui/loading";
 import { ClientOnboarding } from "@/components/onboarding/client-onboarding";
 
-import { AuthShell } from "./auth-shell";
 import { AccountHome, Onboarding, ProtectedAccount } from "./glowid-onboarding";
 
 /** `/glowid`: sends people to their own GlowID page. Admins have no GlowID. */
@@ -31,9 +31,9 @@ function OwnPage({ glowId }: { glowId: string | null }) {
     );
   }, [glowId, router]);
   return (
-    <AuthShell title="Your GlowID">
-      <p role="status">Opening your GlowID…</p>
-    </AuthShell>
+    <main aria-busy="true">
+      <Loading screen label="Opening GlowID…" />
+    </main>
   );
 }
 

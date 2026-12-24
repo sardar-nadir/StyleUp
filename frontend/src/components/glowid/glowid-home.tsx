@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useState, type ReactNode } from "react";
 
+import { Loading } from "@/components/ui/loading";
 import {
   listBookings,
   statusLabel,
@@ -68,9 +69,7 @@ export function GlowIdHome({ account }: { account: Account }) {
           {state.status === "ready" ? (
             <Home {...state.data} account={account} />
           ) : state.status === "loading" ? (
-            <p className={styles.homeLoading} role="status">
-              Loading your GlowID…
-            </p>
+            <Loading label="Loading your GlowID…" />
           ) : (
             <ErrorNote
               message={

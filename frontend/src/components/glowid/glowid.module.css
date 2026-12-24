@@ -60,11 +60,6 @@
   text-underline-offset: 4px;
 }
 
-.homeLoading {
-  padding: 40px 0;
-  font-weight: 600;
-}
-
 .homeGrid,
 .homeSide {
   display: grid;

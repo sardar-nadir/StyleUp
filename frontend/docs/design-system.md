@@ -28,6 +28,20 @@ The [landing frame](https://www.figma.com/design/1458WP5ZBhhPIg1JK8EjTL/Untitled
 - Glow means appreciating a Look. A connection between people counts once both agree, and a named Circle needs its own invitation. Do not use "GlowBack" or "Glowing" until the founder settles those terms.
 - Inline navigation starts at 1024 px. Public discovery and waitlists use the existing gateway paths. Read availability from the World capabilities returned by the API. The footer says contact, privacy and terms pages are still to come; replace that line with links once approved.
 
+## Loading
+
+Use `Loading` (`src/components/ui/loading.tsx`) for every wait longer than a
+button press. It is the six-dot arc of the mark, each World's dot lifting in
+turn; `screen` fills the page on the app canvas, otherwise it sits in its
+section. All loaders share one clock, so consecutive steps read as one wait:
+give them the same label. After six seconds it explains that StyleUp may be
+waking up. With reduced motion the arc stays still. GlowFeed keeps photo-shaped
+placeholders in the World tints.
+
+A signed-in account is remembered in memory for the tab (`knownAccount`) and
+rechecked in the background, so moving between screens never waits for the
+session. Sign out with `signOut()`, which clears it.
+
 ## GlowFeed
 
 `/glowfeed` is the app's home: the onboarding welcome and the client GlowID
@@ -39,6 +53,9 @@ next opening. Look photos are private R2 objects: each card asks
 screen, and links are reused until they near expiry, since each one is charged
 to the media budget. `/looks/{publicId}` shows a Look with its photos (swipe
 on phones, sticky on desktop), services, prices and openings.
+
+The intro names Hair and the five Worlds still to open. Tapping one joins its
+waitlist: members in one tap (again to leave), guests with their email.
 
 Until Hair professionals publish, and after the last real page, GlowFeed shows
 eight Hair picks from `src/components/glowfeed/hair-picks.ts` (photos in

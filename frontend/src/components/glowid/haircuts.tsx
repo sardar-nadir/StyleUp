@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 
+import { Loading } from "@/components/ui/loading";
 import { useSubmit } from "@/components/auth/auth-controls";
 import {
   getBooking,
@@ -65,9 +66,7 @@ function Haircuts() {
       }
     >
       {first.status === "loading" ? (
-        <p className={studio.loading} role="status">
-          Loading your haircuts…
-        </p>
+        <Loading label="Loading your haircuts…" />
       ) : !ready ? (
         <ErrorNote
           message={

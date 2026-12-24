@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
+import { Loading } from "@/components/ui/loading";
 import { useSubmit } from "@/components/auth/auth-controls";
 import { useRemote } from "@/components/booking/booking-shared";
 import { FEED_WORLD, formatPrice } from "@/components/glowfeed/feed-api";
@@ -97,9 +98,7 @@ export function StudioServices() {
       }
     >
       {state.status === "loading" ? (
-        <p className={styles.loading} role="status">
-          Loading your menu…
-        </p>
+        <Loading label="Loading your menu…" />
       ) : state.status !== "ready" ? (
         <ErrorNote
           message={
@@ -208,9 +207,7 @@ export function ServiceEditor({ serviceId }: { serviceId: string | null }) {
   return (
     <StudioScreen title={title} back={back} backLabel="Back to your menu">
       {state.status === "loading" ? (
-        <p className={styles.loading} role="status">
-          Loading…
-        </p>
+        <Loading label="Loading…" />
       ) : (
         <ErrorNote
           message={

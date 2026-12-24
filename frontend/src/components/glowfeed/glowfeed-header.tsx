@@ -24,10 +24,16 @@ const LINKS = {
   ADMIN: [{ href: "/glowfeed", label: "GlowFeed" }],
 } as const;
 
+/** The last photo shown, so it doesn't blink on every screen change. */
+let lastPhoto: { glowId: string; url: string | null } | undefined;
+
 /** The signed-in person's own photo: undefined while loading, null if none. */
 function useOwnPhoto(account: Account | null | undefined) {
-  const [url, setUrl] = useState<string | null>();
   const role = account?.role;
+  const glowId = account?.glowId;
+  const [url, setUrl] = useState<string | null | undefined>(() =>
+    glowId && lastPhoto?.glowId === glowId ? lastPhoto.url : undefined,
+  );
 
   useEffect(() => {
     if (!role) return;
@@ -47,10 +53,12 @@ function useOwnPhoto(account: Account | null | undefined) {
     load()
       .catch(() => null)
       .then((value) => {
-        if (!controller.signal.aborted) setUrl(value);
+        if (controller.signal.aborted) return;
+        if (glowId) lastPhoto = { glowId, url: value };
+        setUrl(value);
       });
     return () => controller.abort();
-  }, [role]);
+  }, [glowId, role]);
 
   return [url, () => setUrl(null)] as const;
 }

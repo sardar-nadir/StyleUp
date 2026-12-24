@@ -1,0 +1,101 @@
+/* The six-dot arc on the app canvas. Dots keep their World order and colour;
+   the label takes the surface's own text colour, so it also works on the
+   World blend. */
+.loading {
+  --dot: 15px;
+  display: grid;
+  justify-items: center;
+  gap: 22px;
+  padding: 56px 20px;
+  text-align: center;
+}
+
+.mark {
+  position: relative;
+  width: 88px;
+  aspect-ratio: 106 / 18;
+}
+
+.mark span {
+  position: absolute;
+  width: var(--dot);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--world-vivid);
+  translate: -50% -50%;
+}
+
+/* On the World blend, the hero's white ring keeps each dot distinct. */
+:global(.world-blend) .mark span {
+  border: 2px solid var(--color-white);
+}
+
+.words {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+}
+
+.loading .label {
+  max-width: none;
+  color: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.loading .slow {
+  max-width: 34ch;
+  color: inherit;
+  font-size: 14px;
+  line-height: 1.5;
+  opacity: 0.78;
+}
+
+.loading[data-screen] {
+  --dot: 30px;
+  min-height: 100svh;
+  align-content: center;
+  gap: 40px;
+  background:
+    radial-gradient(60% 420px at 0% 0%, rgb(66 112 222 / 16%), transparent),
+    radial-gradient(56% 420px at 100% 0%, rgb(223 168 75 / 15%), transparent),
+    radial-gradient(64% 480px at 100% 100%, rgb(173 81 157 / 14%), transparent),
+    radial-gradient(64% 480px at 0% 100%, rgb(85 169 127 / 13%), transparent),
+    var(--color-white);
+  color: var(--color-ink);
+}
+
+.loading[data-screen] .mark {
+  width: 184px;
+}
+
+.loading[data-screen] .label {
+  font: var(--display-weight) clamp(28px, 7.4vw, 40px) / 1.05 var(--display);
+  font-variation-settings: var(--display-axes);
+  letter-spacing: -0.02em;
+}
+
+.loading[data-screen] .slow {
+  font-size: 15px;
+}
+
+/* One dot lifts at a time, Hair through Body. */
+@media (prefers-reduced-motion: no-preference) {
+  .mark span {
+    animation: lift 2.4s calc(var(--i) * 0.2s) var(--ease-in-out) infinite;
+  }
+}
+
+@keyframes lift {
+  0%,
+  40%,
+  100% {
+    scale: 1;
+    translate: -50% -50%;
+  }
+  18% {
+    scale: 1.24;
+    translate: -50% -115%;
+  }
+}

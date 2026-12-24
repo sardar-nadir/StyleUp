@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 
+import { Loading } from "@/components/ui/loading";
 import {
   emailProblem,
   nameProblem,
@@ -19,6 +20,7 @@ import {
   write,
   type Account,
   type AccountType,
+  signOut,
 } from "@/lib/styleup-api";
 
 import {
@@ -157,9 +159,9 @@ export function Credentials({
 
   if (session.account && !chooseRole) {
     return (
-      <AuthShell title="Opening your account">
-        <p role="status">Checking your next step…</p>
-      </AuthShell>
+      <main aria-busy="true">
+        <Loading screen label="Opening your account…" />
+      </main>
     );
   }
 
@@ -325,7 +327,7 @@ export function Credentials({
                 account.role !== "ADMIN" &&
                 account.role !== selectedRole
               ) {
-                await write("/api/auth/sign-out", {});
+                await signOut();
                 setOtherRole(account.role);
                 return;
               }
@@ -594,9 +596,9 @@ export function VerifyEmail({
 
   if (!account && !policy && !policyError && !session.error) {
     return (
-      <AuthShell title="Continue to StyleUp">
-        <p role="status">Checking your next step…</p>
-      </AuthShell>
+      <main aria-busy="true">
+        <Loading screen label="Opening your account…" />
+      </main>
     );
   }
 
@@ -695,7 +697,7 @@ export function VerifyEmail({
                   disabled={task.pending}
                   onClick={() =>
                     void task.run(async () => {
-                      await write("/api/auth/sign-out", {});
+                      await signOut();
                       router.replace("/login");
                     }, "We couldn’t sign you out. Try again.")
                   }
@@ -709,9 +711,7 @@ export function VerifyEmail({
           </p>
         </>
       ) : (
-        <p className={styles.related} role="status">
-          Checking your session…
-        </p>
+        <Loading label="Checking your session…" />
       )}
     </AuthShell>
   );

@@ -78,20 +78,83 @@ export function write<T>(
   });
 }
 
-export async function getAccount(signal?: AbortSignal) {
+/** Set in this browser while someone is signed in. Holds no account data. */
+const MEMBER_HINT = "styleup-member";
+
+function memberHint(next?: boolean) {
   try {
-    // The guest-safe endpoint returns null. Discard its session body and use
-    // the product account DTO to determine role and verification status.
-    if ((await request<unknown>("/api/auth/get-session", { signal })) === null)
-      return null;
-    const { data } = await request<{ data: Account }>("/api/v1/users/me", {
-      signal,
-    });
-    return data;
+    if (next === undefined) return localStorage.getItem(MEMBER_HINT) === "1";
+    if (next) localStorage.setItem(MEMBER_HINT, "1");
+    else localStorage.removeItem(MEMBER_HINT);
+  } catch {
+    // Storage can be blocked; the hint only saves a round trip.
+  }
+  return false;
+}
+
+async function fetchAccount(): Promise<Account | null> {
+  const me = () => request<{ data: Account }>("/api/v1/users/me");
+  try {
+    // The guest-safe endpoint returns null and renews the session cookie. The
+    // product account DTO decides role and verification status. Someone who was
+    // signed in here before gets both at once instead of one after the other.
+    const session = request<unknown>("/api/auth/get-session");
+    if (memberHint()) {
+      const [active, { data }] = await Promise.all([session, me()]);
+      return active === null ? null : data;
+    }
+    if ((await session) === null) return null;
+    return (await me()).data;
   } catch (error) {
     if (error instanceof RequestError && error.status === 401) return null;
     throw error;
   }
+}
+
+let known: Account | undefined;
+let checking: Promise<Account | null> | undefined;
+
+/**
+ * The account last confirmed in this tab, so moving between screens doesn't
+ * wait for the server again. Only for showing screens: the backend checks the
+ * session on every request. Accounts that still have a step to finish are
+ * never remembered, so that step is always checked afresh.
+ */
+export const knownAccount = () => known;
+
+/** Asks the server who is signed in. */
+export function getAccount() {
+  const check: Promise<Account | null> = fetchAccount().then(
+    (account) => {
+      // A newer check, or signing out, has replaced this one.
+      if (checking !== check) return account;
+      checking = undefined;
+      memberHint(account !== null);
+      const next =
+        account && accountDestination(account) === "/glowid"
+          ? account
+          : undefined;
+      // The same account keeps its identity, so screens don't render again.
+      if (JSON.stringify(next) !== JSON.stringify(known)) known = next;
+      return known ?? account;
+    },
+    (error: unknown) => {
+      if (checking === check) checking = undefined;
+      throw error;
+    },
+  );
+  checking = check;
+  return check;
+}
+
+/** The check already under way, or a new one, so one screen asks only once. */
+export const currentAccount = () => checking ?? getAccount();
+
+export async function signOut() {
+  await write("/api/auth/sign-out", {});
+  known = undefined;
+  checking = undefined;
+  memberHint(false);
 }
 
 export async function getAuthPolicy(signal?: AbortSignal) {

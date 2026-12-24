@@ -13,6 +13,7 @@ import {
   type ReactNode,
 } from "react";
 
+import { Loading } from "@/components/ui/loading";
 import { useAccount } from "@/components/auth/auth-controls";
 import { StepBar } from "@/components/ui/step-bar";
 import { signedImageUrl } from "@/components/glowfeed/feed-api";
@@ -128,10 +129,13 @@ export function StudioGate({
       </main>
     );
   return (
-    <main className={styles.screen} aria-busy="true">
-      <p className={styles.loading} role="status">
-        {role === "CLIENT" ? "Opening your account…" : "Opening your studio…"}
-      </p>
+    <main aria-busy="true">
+      <Loading
+        screen
+        label={
+          role === "CLIENT" ? "Opening your account…" : "Opening your studio…"
+        }
+      />
     </main>
   );
 }

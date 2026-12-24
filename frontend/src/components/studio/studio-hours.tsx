@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 
+import { Loading } from "@/components/ui/loading";
 import { useSubmit } from "@/components/auth/auth-controls";
 import { useRemote } from "@/components/booking/booking-shared";
 import { zoneName } from "@/components/booking/booking-time";
@@ -132,9 +133,7 @@ export function StudioHours() {
   return (
     <StudioScreen title="Your week" setup={setup ? "hours" : undefined}>
       {state.status === "loading" ? (
-        <p className={styles.loading} role="status">
-          Loading your hours…
-        </p>
+        <Loading label="Loading your hours…" />
       ) : (
         <ErrorNote
           message={

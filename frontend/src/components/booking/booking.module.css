@@ -137,12 +137,6 @@
 
 /* ------------------------------------------------------------- States */
 
-.loading {
-  padding: 32px 0;
-  color: var(--color-muted);
-  font-size: 15px;
-}
-
 .empty {
   padding: 24px 0;
   color: var(--color-muted);

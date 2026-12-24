@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useContext, useState, type ChangeEvent } from "react";
 
+import { Loading } from "@/components/ui/loading";
 import { useSubmit } from "@/components/auth/auth-controls";
 import { useRemote } from "@/components/booking/booking-shared";
 import { zoneName } from "@/components/booking/booking-time";
@@ -126,9 +127,7 @@ export function StudioDetails() {
   return (
     <StudioScreen title="Studio details" setup={setup ? "details" : undefined}>
       {state.status === "loading" ? (
-        <p className={styles.loading} role="status">
-          Loading your details…
-        </p>
+        <Loading label="Loading your details…" />
       ) : (
         <ErrorNote
           message={

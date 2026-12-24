@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 
+import { Loading } from "@/components/ui/loading";
 import { useSubmit } from "@/components/auth/auth-controls";
 import type { Slot } from "@/components/booking/booking-api";
 import { request } from "@/lib/styleup-api";
@@ -75,9 +76,7 @@ export function StudioAvailability() {
       lede="Changes for particular dates. They take priority over your week."
     >
       {state.status === "loading" ? (
-        <p className={styles.loading} role="status">
-          Loading your availability…
-        </p>
+        <Loading label="Loading your availability…" />
       ) : state.status === "ready" ? (
         <Changes {...state.data} />
       ) : (
@@ -485,9 +484,7 @@ function Openings({
             </div>
           )}
           {state.status === "loading" ? (
-            <p className={styles.loading} role="status">
-              Checking open times…
-            </p>
+            <Loading label="Checking open times…" />
           ) : state.status === "ready" ? (
             state.data.length ? (
               <ul className={styles.openings}>

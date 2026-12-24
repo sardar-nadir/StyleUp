@@ -11,6 +11,7 @@ import {
   type ReactNode,
 } from "react";
 
+import { Loading } from "@/components/ui/loading";
 import {
   cancelledBy,
   changeBooking,
@@ -605,9 +606,7 @@ export function StudioAppointments() {
           aria-labelledby={`appointments-${view}`}
         >
           {state.status === "loading" ? (
-            <p className={styles.loading} role="status">
-              Loading appointments…
-            </p>
+            <Loading label="Loading appointments…" />
           ) : state.status !== "ready" ? (
             <ErrorNote
               message={
@@ -823,9 +822,7 @@ export function StudioAppointment({ bookingId }: { bookingId: string }) {
       backLabel="Back to appointments"
     >
       {state.status === "loading" ? (
-        <p className={styles.loading} role="status">
-          Loading the appointment…
-        </p>
+        <Loading label="Loading the appointment…" />
       ) : state.status === "missing" ? (
         <div className={styles.empty}>
           <p>

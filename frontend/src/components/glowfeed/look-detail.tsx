@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState, type ReactNode } from "react";
 
+import { Loading } from "@/components/ui/loading";
 import { errorMessage, RequestError } from "@/lib/styleup-api";
 
 import {
@@ -173,11 +174,7 @@ export function LookDetail({ publicId }: { publicId: string }) {
           ) : undefined
         }
       >
-        {current.status === "loading" && (
-          <p role="status" className={styles.lookStatus}>
-            Loading this Look…
-          </p>
-        )}
+        {current.status === "loading" && <Loading label="Loading this Look…" />}
         {current.status === "missing" && (
           <>
             <h1 className={styles.lookTitle}>This Look isn’t available</h1>

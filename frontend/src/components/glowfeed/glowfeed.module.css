@@ -179,14 +179,93 @@
 }
 
 .worldNote {
+  display: grid;
+  gap: 10px;
+  margin-top: 18px;
+}
+
+.worldNote ul {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 10px;
-  margin-top: 18px;
+  gap: 8px;
+  padding: 0;
+  list-style: none;
+}
+
+.worldNote p {
   color: #5f5f6b;
   font-size: 14px;
   font-weight: 550;
+}
+
+.worldNote p[role="alert"] {
+  color: #8a2633;
+}
+
+.worldNote .worldTag {
+  min-height: 44px;
+  padding-inline: 18px;
+  font-size: 14px;
+}
+
+/* A World you can wait for: its tint, and its full colour once joined. */
+.worldChip {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  gap: 8px;
+  padding: 0 16px 0 13px;
+  border: 0;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--world-vivid) 15%, white);
+  color: var(--world-shade);
+  font-size: 14px;
+  font-weight: 700;
+  transition:
+    background-color var(--motion-base) var(--ease-out),
+    color var(--motion-base) var(--ease-out),
+    scale var(--motion-fast) var(--ease-out);
+}
+
+.worldChip:hover {
+  background: color-mix(in srgb, var(--world-vivid) 26%, white);
+}
+
+.worldChip:active {
+  scale: 0.97;
+}
+
+.worldChip > span {
+  display: grid;
+  width: 10px;
+  height: 10px;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--world-vivid);
+}
+
+.worldChip[aria-pressed="true"] {
+  background: var(--world-vivid);
+  color: var(--world-on);
+}
+
+.worldChip[aria-pressed="true"] > span {
+  width: 12px;
+  height: 12px;
+  background: none;
+}
+
+.worldChip svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 2;
+}
+
+.worldChip[aria-busy="true"] {
+  opacity: 0.6;
 }
 
 .worldTag {
@@ -321,9 +400,17 @@
   color: var(--world-hair);
 }
 
-.skeleton .cardMedia,
 .skeleton .cardBody span {
   background: #eeedf3;
+}
+
+.skeleton .cardMedia {
+  background: linear-gradient(
+    160deg,
+    color-mix(in srgb, var(--world-hair-vivid) 20%, white),
+    color-mix(in srgb, var(--world-eyes-vivid) 16%, white) 55%,
+    color-mix(in srgb, var(--world-nails-vivid) 18%, white)
+  );
 }
 
 .skeleton .cardBody span {
@@ -370,8 +457,7 @@
   }
 }
 
-.loadingMore,
-.lookStatus {
+.loadingMore {
   margin-top: 24px;
   color: #5f5f6b;
   font-size: 14px;

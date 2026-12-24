@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 
+import { Loading } from "@/components/ui/loading";
 import { useSubmit } from "@/components/auth/auth-controls";
 import { ActionButton } from "@/components/ui/action";
 import { errorMessage, request, write } from "@/lib/styleup-api";
@@ -37,9 +38,11 @@ function formatPrice(priceMinor: number, currency: string) {
 export function LandingDialog({
   world,
   onClose,
+  onJoined,
 }: {
   world: World;
   onClose: () => void;
+  onJoined?: () => void;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const [capabilities, setCapabilities] = useState<Capabilities>();
@@ -113,7 +116,7 @@ export function LandingDialog({
           ×
         </button>
       </div>
-      {loading && <p role="status">Loading…</p>}
+      {loading && <Loading label={`Opening ${world.name} World…`} />}
       {loadError && (
         <div className={styles.stack}>
           <p role="alert">{loadError}</p>
@@ -147,6 +150,7 @@ export function LandingDialog({
                       email: String(fields.get("email")).trim(),
                     });
                     setJoined(true);
+                    onJoined?.();
                   },
                   "We couldn’t join the waitlist. Check your email address and try again.",
                 )

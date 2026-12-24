@@ -44,6 +44,16 @@ export const WORLDS = [
   },
 ] as const;
 
+/** Dot centres of the six-dot arc in the StyleUp mark, as fractions. */
+export const WORLD_ARC = [
+  [0, 1],
+  [0.184, 0.339],
+  [0.392, 0],
+  [0.608, 0],
+  [0.816, 0.339],
+  [1, 1],
+] as const;
+
 export type World = (typeof WORLDS)[number];
 
 /** What each World covers, for the animated World previews. */

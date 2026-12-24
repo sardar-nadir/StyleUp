@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 
+import { Loading } from "@/components/ui/loading";
 import { useSubmit } from "@/components/auth/auth-controls";
 import { useRemote } from "@/components/booking/booking-shared";
 import { COUNTRY_OPTIONS } from "@/lib/countries";
@@ -88,9 +89,7 @@ export function StudioLocations() {
       lede="Clients choose one when they book. Paused places keep their past appointments."
     >
       {state.status === "loading" ? (
-        <p className={styles.loading} role="status">
-          Loading your locations…
-        </p>
+        <Loading label="Loading your locations…" />
       ) : state.status === "ready" ? (
         <Places initial={state.data} />
       ) : (

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 
+import { Loading } from "@/components/ui/loading";
 import { useAccount } from "@/components/auth/auth-controls";
 import { ErrorBox, useRemote } from "@/components/booking/booking-shared";
 import booking from "@/components/booking/booking.module.css";
@@ -24,8 +25,8 @@ export function GlowIdPage({ glowId }: { glowId: string }) {
   const { account, error } = useAccount();
   if (account === undefined && !error)
     return (
-      <main className={booking.unavailable} aria-busy="true">
-        <p role="status">Loading the GlowID…</p>
+      <main aria-busy="true">
+        <Loading screen label="Opening GlowID…" />
       </main>
     );
   if (account?.glowId?.toLowerCase() === glowId.toLowerCase())
@@ -64,8 +65,8 @@ function PublicGlowId({
 
   if (state.status === "loading")
     return (
-      <main className={booking.unavailable} aria-busy="true">
-        <p role="status">Loading the GlowID…</p>
+      <main aria-busy="true">
+        <Loading screen label="Opening GlowID…" />
       </main>
     );
   if (state.status === "error")
