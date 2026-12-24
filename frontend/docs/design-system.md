@@ -74,8 +74,10 @@ The booking screens follow the "Book an appointment" Figma flow. Code is in
   below, and Past with Book again. `/bookings/{id}` shows one appointment, its
   references and Cancel visit.
 - Signed-in clients get bottom tabs on phones (GlowFeed, Booking, GlowID) and
-  a Bookings link in the header on desktop. Explore and Create are left out
-  until they exist.
+  the same places in the header on desktop. The header puts the wordmark left,
+  links in the middle, and the person's username and profile photo right, as
+  one link to their GlowID. Professionals get GlowFeed, Appointments and Add a
+  Look. Explore and Create are left out until they exist.
 
 Not built, because the backend has no support yet: feedback after a visit,
 rescheduling, instant booking and Connect/Circles on the profile.

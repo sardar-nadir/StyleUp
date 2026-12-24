@@ -2,15 +2,64 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { useEffect, useState } from "react";
 
 import { useAccount } from "@/components/auth/auth-controls";
+import { request, type Account } from "@/lib/styleup-api";
 
+import { signedImageUrl } from "./feed-api";
 import styles from "./glowfeed.module.css";
 
-/** App header for GlowFeed and Looks: the wordmark and the visitor's GlowID. */
+const LINKS = {
+  CLIENT: [
+    { href: "/glowfeed", label: "GlowFeed" },
+    { href: "/bookings", label: "Bookings" },
+  ],
+  PROFESSIONAL: [
+    { href: "/glowfeed", label: "GlowFeed" },
+    { href: "/studio/appointments", label: "Appointments" },
+    { href: "/studio/looks/new", label: "Add a Look" },
+  ],
+  ADMIN: [{ href: "/glowfeed", label: "GlowFeed" }],
+} as const;
+
+/** The signed-in person's own photo: undefined while loading, null if none. */
+function useOwnPhoto(account: Account | null | undefined) {
+  const [url, setUrl] = useState<string | null>();
+  const role = account?.role;
+
+  useEffect(() => {
+    if (!role) return;
+    const controller = new AbortController();
+    const load = async () => {
+      if (role === "ADMIN") return null;
+      const { data } = await request<{
+        data: { avatar?: { accessUrl: string } | null };
+      }>(
+        role === "CLIENT" ? "/api/v1/clients/me" : "/api/v1/professionals/me",
+        { signal: controller.signal },
+      );
+      if (!data.avatar) return null;
+      return (await signedImageUrl(data.avatar.accessUrl))?.url ?? null;
+    };
+    // The photo is an extra: without it the link shows the person's initial.
+    load()
+      .catch(() => null)
+      .then((value) => {
+        if (!controller.signal.aborted) setUrl(value);
+      });
+    return () => controller.abort();
+  }, [role]);
+
+  return [url, () => setUrl(null)] as const;
+}
+
+/** App header for GlowFeed, Looks and bookings: places to go, then you. */
 export function GlowFeedHeader() {
   const { account } = useAccount();
-  const initial = account?.name.trim().charAt(0).toUpperCase() || "@";
+  const [photo, dropPhoto] = useOwnPhoto(account);
+  const path = usePathname();
 
   return (
     <header className={styles.header}>
@@ -25,17 +74,18 @@ export function GlowFeedHeader() {
           />
         </Link>
         {account ? (
-          <div className={styles.signedIn}>
-            {account.role === "CLIENT" && (
-              <Link href="/bookings" className={styles.headerLink}>
-                Bookings
-              </Link>
-            )}
-            {account.role === "PROFESSIONAL" && (
-              <Link href="/glowid" className={styles.headerLink}>
-                Your studio
-              </Link>
-            )}
+          <>
+            <nav className={styles.headerNav} aria-label="Main">
+              {LINKS[account.role].map(({ href, label }) => (
+                <Link
+                  key={href}
+                  href={href}
+                  aria-current={path === href ? "page" : undefined}
+                >
+                  {label}
+                </Link>
+              ))}
+            </nav>
             <Link
               href="/glowid"
               className={styles.me}
@@ -45,10 +95,22 @@ export function GlowFeedHeader() {
                 <span className={styles.meHandle}>@{account.glowId}</span>
               )}
               <span className={styles.meAvatar} aria-hidden="true">
-                {initial}
+                {photo ? (
+                  <Image
+                    src={photo}
+                    alt=""
+                    fill
+                    sizes="40px"
+                    unoptimized
+                    onError={dropPhoto}
+                  />
+                ) : (
+                  photo === null &&
+                  (account.name.trim().charAt(0).toUpperCase() || "@")
+                )}
               </span>
             </Link>
-          </div>
+          </>
         ) : account === null ? (
           <nav className={styles.guest} aria-label="Account">
             <Link href="/login">Sign in</Link>
