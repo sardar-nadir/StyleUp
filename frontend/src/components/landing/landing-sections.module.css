@@ -1,15 +1,16 @@
 /* ============================================================ Shared */
 
+/* Every section is white, so colour belongs to the things on it. With no colour
+   edge between sections, each brings half of the space around it. */
 .section {
-  padding-block: clamp(72px, 13vw, 140px);
+  padding-block: clamp(44px, 6.5vw, 84px);
+  background: var(--color-white);
 }
 
 .feedLayout,
-.exploreLayout,
 .createLayout,
 .circlesLayout,
-.bookingLayout,
-.prosLayout {
+.bookingLayout {
   display: grid;
   width: min(100% - 40px, 1180px);
   margin-inline: auto;
@@ -21,14 +22,16 @@
   font: var(--display-weight) var(--type-section) / 1.02 var(--display);
   font-variation-settings: var(--display-axes);
   letter-spacing: -0.025em;
+  text-wrap: balance;
+  overflow-wrap: break-word;
 }
 
 .head p {
-  max-width: 40ch;
-  margin-top: 14px;
-  color: var(--color-muted);
-  font-size: 17px;
-  line-height: 1.5;
+  max-width: 44ch;
+  margin-top: 16px;
+  color: var(--color-body);
+  font-size: 18px;
+  line-height: 1.55;
 }
 
 .head[data-align="center"] {
@@ -129,20 +132,16 @@
 
 /* ============================================================ GlowFeed */
 
-/* Soft lilac (Eyes tint) after the vivid Six Worlds run. */
+/* Violet (Eyes) leads: the stage behind the phone and the tabs. */
 .feed {
   position: relative;
   overflow: clip;
-  background: var(--world-eyes-tint);
+  padding-top: clamp(72px, 10vw, 128px);
   color: var(--color-ink);
 }
 
 .feed .head h2 {
-  color: var(--world-eyes-shade);
-}
-
-.feed .segmented {
-  background: #ffffffb3;
+  color: var(--color-ink);
 }
 
 .feedLayout {
@@ -167,42 +166,10 @@
   display: grid;
   grid-area: stage;
   justify-items: center;
-  padding-block: 12px;
-}
-
-/* A soft glow in the six World colours behind the phone. */
-.feedGlow {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  width: min(120%, 640px);
-  aspect-ratio: 1;
-  border-radius: 50%;
-  background: conic-gradient(
-    from 200deg,
-    var(--world-hair-vivid),
-    var(--world-nails-vivid),
-    var(--world-makeup-vivid),
-    var(--world-body-vivid),
-    var(--world-skin-vivid),
-    var(--world-eyes-vivid),
-    var(--world-hair-vivid)
-  );
-  filter: blur(80px);
-  opacity: 0.5;
-  translate: -50% -50%;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .feedGlow {
-    animation: glow-turn 24s linear infinite;
-  }
-}
-
-@keyframes glow-turn {
-  to {
-    rotate: 1turn;
-  }
+  padding-block: 36px;
+  overflow: clip;
+  border-radius: 36px;
+  background: var(--world-eyes-vivid);
 }
 
 .feedStage > .phone {
@@ -210,145 +177,17 @@
   z-index: 1;
 }
 
-/* Example cards that float around the phone on wider screens. */
-.floater {
-  position: absolute;
-  z-index: 2;
-  display: none;
-  align-items: center;
-  gap: 10px;
-  padding: 10px;
-  border-radius: 20px;
-  background: var(--color-white);
-  box-shadow:
-    0 24px 48px -24px #2a206073,
-    0 2px 6px -2px #2a20601f;
-  color: var(--color-ink);
-  font-size: 13px;
-  font-weight: 650;
-}
-
-.floater[data-pos="look"] {
-  top: 6%;
-  right: 0;
-  display: none;
-  width: 150px;
-  flex-direction: column;
-  align-items: stretch;
-  gap: 8px;
-  padding: 8px;
-}
-
-.floaterPhoto {
-  position: relative;
-  aspect-ratio: 4 / 5;
-  overflow: hidden;
-  border-radius: 14px;
-}
-
-.floaterPhoto img {
-  object-fit: cover;
-}
-
-.floaterMeta {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 0 4px 2px;
-}
-
-.floater[data-pos="pro"] {
-  top: 54%;
-  left: 0;
-  padding-right: 10px;
-}
-
-.floater[data-pos="pro"] > span:nth-child(2) {
-  display: grid;
-  line-height: 1.25;
-}
-
-.floater[data-pos="pro"] small {
-  color: var(--color-muted);
-  font-size: 11.5px;
-  font-weight: 600;
-}
-
-.floaterBook {
-  padding: 8px 14px;
-  border-radius: 999px;
-  background: var(--world-vivid);
-  color: var(--world-on);
-  font-weight: 700;
-}
-
-.floater[data-pos="glow"] {
-  right: 4%;
-  bottom: 12%;
-  padding: 8px 14px 8px 8px;
-  border-radius: 999px;
-}
-
-.floaterSpark {
-  display: grid;
-  width: 28px;
-  height: 28px;
-  place-items: center;
-  border-radius: 50%;
-  background: var(--gradient-signature);
-  color: var(--color-white);
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .feed[data-play="true"] .floater {
-    animation:
-      float-in 1200ms var(--ease-out) backwards,
-      float-bob 8s 1.2s ease-in-out infinite;
-  }
-
-  .feed[data-play="true"] .floater[data-pos="pro"] {
-    animation-delay: 180ms, 1.38s;
-    animation-duration: 1200ms, 9s;
-  }
-
-  .feed[data-play="true"] .floater[data-pos="glow"] {
-    animation-delay: 360ms, 1.56s;
-    animation-duration: 1200ms, 7.5s;
-  }
-
-  .feed[data-play="false"] .floater {
-    opacity: 0;
-  }
-}
-
-@keyframes float-in {
-  from {
-    opacity: 0;
-    scale: 0.9;
-    translate: 0 16px;
-  }
-}
-
-@keyframes float-bob {
-  0%,
-  100% {
-    translate: 0 0;
-  }
-  50% {
-    translate: 0 -8px;
-  }
-}
-
 .segmented {
+  --tone: var(--world-eyes);
   position: relative;
   display: inline-grid;
   grid-template-columns: repeat(var(--count, 3), 1fr);
   padding: 4px;
   border-radius: 999px;
-  background: #f1f1f5;
+  background: color-mix(in srgb, var(--tone) 14%, white);
 }
 
-/* One white pill that slides between the tabs. */
+/* One solid pill that slides between the tabs. */
 .segmented::before {
   position: absolute;
   top: 4px;
@@ -356,8 +195,7 @@
   left: 4px;
   width: calc((100% - 8px) / var(--count, 3));
   border-radius: 999px;
-  background: var(--color-white);
-  box-shadow: 0 2px 8px -2px #11111529;
+  background: var(--tone);
   content: "";
   transition: translate 700ms var(--ease-out);
   translate: calc(var(--tab, 0) * 100%) 0;
@@ -370,14 +208,14 @@
   border: 0;
   border-radius: 999px;
   background: transparent;
-  color: var(--color-muted);
+  color: var(--color-ink);
   font-size: 14px;
   font-weight: 650;
   transition: color var(--motion-base) var(--ease-out);
 }
 
 .segmented button[aria-pressed="true"] {
-  color: var(--color-ink);
+  color: var(--color-white);
 }
 
 .segmented button:focus-visible {
@@ -749,15 +587,11 @@
   flex: none;
   place-items: center;
   border-radius: 14px;
-  background: var(--color-white);
-  color: var(--world-accent);
+  background: var(--world-accent);
+  color: var(--color-white);
 }
 
 @media (min-width: 900px) {
-  .feed {
-    padding-block: clamp(80px, 8vw, 112px);
-  }
-
   .feedLayout {
     grid-template-areas:
       "head stage"
@@ -773,10 +607,6 @@
     align-self: end;
   }
 
-  .feedLayout > .head h2 {
-    font-size: clamp(48px, 5vw, 76px);
-  }
-
   .feedLayout > .segmented {
     justify-self: start;
   }
@@ -786,37 +616,13 @@
   }
 
   .feedStage {
-    min-height: 700px;
+    min-height: 640px;
     align-items: center;
   }
 
   .phone {
     width: 310px;
   }
-
-  .floater {
-    display: flex;
-  }
-
-  .floater[data-pos="look"] {
-    display: flex;
-  }
-}
-
-@media (min-width: 1200px) {
-  .floater[data-pos="look"] {
-    right: 4%;
-    width: 170px;
-  }
-
-  .floater[data-pos="pro"] {
-    left: 2%;
-  }
-}
-
-.feedPoints a,
-.exampleNote {
-  font-size: 14px;
 }
 
 .feedPoints a {
@@ -829,11 +635,6 @@
   text-underline-offset: 4px;
 }
 
-.exampleNote {
-  color: var(--color-muted);
-  line-height: 1.5;
-}
-
 /* One example followed through four moments. */
 .journey {
   width: min(100% - 40px, 1180px);
@@ -841,7 +642,7 @@
 }
 
 .journey h3 {
-  color: var(--world-eyes-shade);
+  color: var(--color-ink);
   text-transform: none;
   font: var(--display-weight) clamp(30px, 4vw, 44px) / 1.05 var(--display);
   font-variation-settings: var(--display-axes);
@@ -873,7 +674,7 @@
   height: 250px;
   overflow: hidden;
   border-radius: 24px;
-  background: var(--color-white);
+  background: var(--world-hair);
 }
 
 .journeyPhoto img {
@@ -886,14 +687,13 @@
   justify-items: center;
   gap: 6px;
   padding: 20px;
-  color: var(--color-muted);
+  color: var(--color-white);
   font-size: 15px;
   text-align: center;
 }
 
 .journeyPanel strong {
   margin-top: 6px;
-  color: var(--color-ink);
   font-size: 18px;
 }
 
@@ -905,18 +705,17 @@
 
 .journeyTimes span {
   padding: 9px 12px;
-  border: 1px solid #e3e3ea;
+  border: 1px solid #ffffff8c;
   border-radius: 999px;
-  color: var(--color-ink);
   font-size: 14px;
   font-weight: 650;
   white-space: nowrap;
 }
 
 .journeyTimes span[data-on] {
-  border-color: var(--world-hair);
-  background: var(--world-hair);
-  color: var(--color-white);
+  border-color: var(--color-white);
+  background: var(--color-white);
+  color: var(--world-hair);
 }
 
 .journeyDone {
@@ -925,8 +724,8 @@
   height: 52px;
   place-items: center;
   border-radius: 50%;
-  background: var(--color-ink);
-  color: var(--color-white);
+  background: var(--color-white);
+  color: var(--world-hair);
 }
 
 .journey h4 {
@@ -940,10 +739,6 @@
   margin-top: 4px;
   font-size: 15px;
   line-height: 1.45;
-}
-
-.journey .exampleNote {
-  margin-top: 28px;
 }
 
 @media (min-width: 620px) {
@@ -963,99 +758,31 @@
   }
 }
 
-/* ============================================================ Explore */
-
-.explore {
-  background: var(--color-white);
-}
-
-.exploreWorlds {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 10px;
-  padding: 0;
-  list-style: none;
-}
-
-.exploreWorlds button {
-  display: grid;
-  width: 100%;
-  min-height: 128px;
-  align-content: space-between;
-  padding: 18px;
-  border: 0;
-  border-radius: 24px;
-  background: var(--world-accent);
-  color: var(--color-white);
-  text-align: left;
-  transition: scale var(--motion-fast) var(--ease-out);
-}
-
-.exploreWorlds button:active {
-  scale: 0.98;
-}
-
-.exploreWorlds button:focus-visible {
-  outline: 2px solid var(--color-ink);
-  outline-offset: 3px;
-}
-
-.exploreWorlds strong {
-  font: var(--display-weight) clamp(26px, 3vw, 34px) / 1 var(--display);
-  font-variation-settings: var(--display-axes);
-}
-
-.exploreWorlds span {
-  font-size: 14px;
-  font-weight: 650;
-}
-
-@media (min-width: 900px) {
-  .exploreLayout {
-    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
-    align-items: center;
-    column-gap: clamp(40px, 6vw, 100px);
-  }
-
-  .exploreWorlds {
-    grid-template-columns: repeat(3, 1fr);
-  }
-
-  .exploreWorlds button {
-    min-height: 170px;
-  }
-}
-
 /* ============================================================ Create */
 
+/* Coral (Makeup) carries the composer. */
 .create {
-  background: var(--world-makeup-vivid);
   color: var(--color-ink);
 }
 
 .create .head h2 {
-  color: var(--world-makeup-shade);
-}
-
-.create .head p {
   color: var(--color-ink);
 }
 
 .composer {
   position: relative;
   display: grid;
-  gap: 16px;
+  gap: 14px;
   padding: 14px;
-  border-radius: 28px;
-  background: var(--color-white);
-  box-shadow: 0 40px 80px -40px #5a1420a6;
+  border-radius: 32px;
+  background: var(--world-makeup-vivid);
 }
 
 .composerMedia {
   position: relative;
   height: 210px;
   overflow: hidden;
-  border-radius: 18px;
+  border-radius: 20px;
   background: #f5f5f8;
 }
 
@@ -1077,7 +804,9 @@
 .composerFields {
   display: grid;
   gap: 14px;
-  padding: 2px 4px 4px;
+  padding: 18px;
+  border-radius: 20px;
+  background: var(--color-white);
 }
 
 .composerRow {
@@ -1167,8 +896,8 @@
   gap: 6px;
   padding: 8px 12px;
   border-radius: 999px;
-  background: var(--color-white);
-  box-shadow: 0 12px 28px -12px #0b0b1280;
+  background: var(--world-skin);
+  color: var(--color-white);
   font-size: 13px;
   font-weight: 650;
   opacity: 0;
@@ -1183,10 +912,6 @@
   translate: 0 0;
 }
 
-.toast svg {
-  color: var(--world-skin-vivid);
-}
-
 .roles {
   display: grid;
   gap: 12px;
@@ -1198,7 +923,8 @@
   gap: 14px;
   padding: 16px;
   border-radius: 22px;
-  background: var(--color-white);
+  background: var(--world-accent);
+  color: var(--color-white);
 }
 
 .roles h3 {
@@ -1206,14 +932,8 @@
   font-weight: 700;
 }
 
-.roles .exampleNote {
-  margin: 0;
-  color: var(--color-ink);
-}
-
 .roles article p {
   margin-top: 2px;
-  color: var(--color-muted);
   font-size: 14.5px;
   line-height: 1.4;
 }
@@ -1221,7 +941,7 @@
 @media (min-width: 620px) {
   .composer {
     grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
-    padding: 16px;
+    padding: 18px;
   }
 
   .composerMedia {
@@ -1266,23 +986,9 @@
 
 /* ============================================================ Circles */
 
-/* Circles and GlowID share one soft peach-pink field (Makeup tint): a calm pause between
-   the coral of Create and the blue of Booking. Ink text throughout. */
-.circles,
-.glowId {
-  background: var(--world-makeup-tint);
-}
-
+/* Magenta (Nails) for the connection; each example Circle has its own colour. */
 .circles .head h2 {
-  color: var(--world-makeup-shade);
-}
-
-.circles {
-  padding-bottom: clamp(40px, 6vw, 72px);
-}
-
-.circles .bondLine {
-  border-top-color: #1111154d;
+  color: var(--color-ink);
 }
 
 .glowIdCopy .head p {
@@ -1338,7 +1044,7 @@
 .bond[data-step="3"] .avatar {
   box-shadow:
     0 0 0 4px var(--color-white),
-    0 0 0 7px var(--world-makeup-vivid);
+    0 0 0 8px var(--world-nails-vivid);
 }
 
 .bond[data-step="3"] [data-side="a"] {
@@ -1354,7 +1060,7 @@
   top: 66px;
   right: 16%;
   left: 16%;
-  border-top: 2px dashed #cfd0da;
+  border-top: 3px dashed var(--world-nails-vivid);
   transition: opacity 500ms var(--ease-out);
 }
 
@@ -1438,8 +1144,8 @@
   gap: 8px;
   padding: 8px 14px;
   border-radius: 999px;
-  background: var(--color-white);
-  color: var(--color-ink);
+  background: color-mix(in srgb, var(--world-nails-vivid) 16%, white);
+  color: var(--world-nails-shade);
   font-size: 14px;
   font-weight: 700;
   transition:
@@ -1448,7 +1154,7 @@
 }
 
 .bondSteps li[data-on="true"] {
-  background: var(--color-ink);
+  background: var(--world-nails);
   color: var(--color-white);
 }
 
@@ -1470,13 +1176,12 @@
 }
 
 .circleCard {
-  color: var(--color-ink);
   display: flex;
   flex-direction: column;
   padding: 20px;
   border-radius: 24px;
-  background: var(--color-white);
-  box-shadow: 0 1px 0 #e9e9f0;
+  background: var(--world-accent);
+  color: var(--color-white);
   scroll-snap-align: start;
 }
 
@@ -1494,14 +1199,10 @@
   gap: 5px;
   padding: 5px 10px;
   border-radius: 999px;
-  background: #f1f1f5;
+  background: var(--color-white);
   color: var(--color-ink);
   font-size: 12px;
   font-weight: 700;
-}
-
-.access[data-paid="true"] {
-  background: color-mix(in srgb, var(--world-body-vivid) 24%, white);
 }
 
 .circleCard h3 {
@@ -1511,7 +1212,6 @@
 
 .circleCard p {
   margin-top: 8px;
-  color: var(--color-muted);
   font-size: 15px;
   line-height: 1.45;
 }
@@ -1521,8 +1221,8 @@
   margin-top: auto;
   padding: 6px 11px;
   border-radius: 999px;
-  background: color-mix(in srgb, var(--world-eyes-vivid) 12%, white);
-  color: var(--world-eyes);
+  background: var(--color-white);
+  color: var(--world-accent);
   font-size: 12.5px;
   font-weight: 700;
   translate: 0 0;
@@ -1533,8 +1233,10 @@
 }
 
 .footnote {
-  color: var(--color-muted);
-  font-size: 13px;
+  max-width: 72ch;
+  color: var(--color-body);
+  font-size: 15px;
+  line-height: 1.5;
 }
 
 @media (min-width: 900px) {
@@ -1561,9 +1263,8 @@
 
 /* ============================================================ GlowID */
 
-/* Circles continues the peach field from GlowID. */
+/* The dark panel is the one object here; it needs no colour around it. */
 .glowId {
-  padding-bottom: clamp(24px, 4vw, 48px);
   padding-inline: 10px;
 }
 
@@ -1756,9 +1457,17 @@
   outline-offset: 2px;
 }
 
+/* One height for both previews, filled by the rows, so switching never moves
+   the page. */
 .profilePanel {
-  min-height: 292px;
+  display: flex;
+  min-height: 314px;
+  flex-direction: column;
   margin-top: 18px;
+}
+
+.profilePanel .visits {
+  flex: 1;
 }
 
 .profileLooks + .visits {
@@ -1850,57 +1559,40 @@
 
 /* ============================================================ Booking */
 
+/* Hair blue: the request card is solid, beside the dark step cards. */
 .booking {
   position: relative;
-  overflow: clip;
-  background: var(--world-hair-vivid);
-  color: var(--color-white);
+  color: var(--color-ink);
 }
 
-.booking::before,
-.booking::after {
-  position: absolute;
-  border-radius: 50%;
-  content: "";
-  pointer-events: none;
+/* When the section fits on one screen, it locks there while the next 160svh
+   of scrolling draws the line through the steps (set by useScrollTimeline). */
+.booking[data-pinned] {
+  height: 260svh;
+  padding-block: 0;
 }
 
-.booking::before {
-  top: -30%;
-  right: -15%;
-  width: min(70vw, 820px);
-  aspect-ratio: 1;
-  background: radial-gradient(closest-side, #ffffff2b, transparent);
+/* Locked, the section shows its finished state rather than settling in. */
+.booking[data-pinned] :is(.head > *, .bookingCard) {
+  animation: none;
 }
 
-.booking::after {
-  bottom: -35%;
-  left: -20%;
-  width: min(80vw, 900px);
-  aspect-ratio: 1;
-  background: radial-gradient(
-    closest-side,
-    color-mix(in srgb, var(--world-eyes-vivid) 55%, transparent),
-    transparent
-  );
-}
-
-.bookingLayout {
-  position: relative;
-  z-index: 1;
+.booking[data-pinned] .bookingStage {
+  position: sticky;
+  top: 0;
+  display: grid;
+  height: 100svh;
+  align-content: center;
+  padding-top: var(--header-height);
 }
 
 .booking .head h2 {
-  color: var(--world-hair-shade);
-}
-
-.booking .head p {
-  color: var(--color-white);
-}
-
-.bookingViews {
-  justify-self: start;
   color: var(--color-ink);
+}
+
+.segmented.bookingViews {
+  --tone: var(--world-hair);
+  justify-self: start;
 }
 
 .bookingClient,
@@ -1909,8 +1601,20 @@
   gap: 16px;
 }
 
+/* The day's rows stay white, so they keep ink text on the blue card. */
+.bookingDay .visits {
+  color: var(--color-ink);
+}
+
+.bookingDay .visits li {
+  background: var(--color-white);
+}
+
+.bookingDay .visitState[data-tone="soft"] {
+  background: color-mix(in srgb, var(--world-hair) 12%, white);
+}
+
 .bookingDay p {
-  color: var(--color-muted);
   font-size: 14px;
   line-height: 1.5;
 }
@@ -1921,14 +1625,41 @@
   gap: 28px;
 }
 
+/* The client and professional versions share one cell and the taller sets the
+   height, so switching never changes the section's height. Only the active one
+   is visible; the other is inert. */
+.viewStack > [data-active="false"] {
+  display: none;
+}
+
+@media (min-width: 900px) {
+  .viewStack {
+    display: grid;
+  }
+
+  .viewStack > * {
+    grid-area: 1 / 1;
+  }
+
+  .viewStack > [data-active="false"] {
+    display: revert;
+    visibility: hidden;
+  }
+}
+
+.bookingSteps {
+  display: grid;
+  align-self: center;
+  gap: 20px;
+}
+
 .bookingCard {
   display: grid;
   width: min(100%, 440px);
   overflow: hidden;
   border-radius: 28px;
-  background: var(--color-white);
-  box-shadow: 0 40px 80px -40px #0b1a5ab3;
-  color: var(--color-ink);
+  background: var(--world-hair);
+  color: var(--color-white);
 }
 
 .bookingCard > :not(.bookingPhoto) {
@@ -1963,6 +1694,7 @@
   padding: 7px 12px;
   border-radius: 999px;
   background: var(--color-white);
+  color: var(--color-ink);
   font-size: 12.5px;
   font-weight: 700;
 }
@@ -1982,7 +1714,6 @@
 }
 
 .bookingPro small {
-  color: var(--color-muted);
   font-size: 13px;
 }
 
@@ -1996,8 +1727,7 @@
 
 .times legend {
   margin-bottom: 8px;
-  color: var(--color-muted);
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 650;
 }
 
@@ -2016,7 +1746,7 @@
   min-height: 42px;
   place-items: center;
   padding-inline: 14px;
-  border: 1px solid #e3e3ea;
+  border: 1px solid #ffffff8c;
   border-radius: 999px;
   font-size: 14px;
   font-weight: 650;
@@ -2028,13 +1758,13 @@
 }
 
 .times input:checked + span {
-  border-color: var(--world-vivid);
-  background: var(--world-vivid);
-  color: var(--world-on);
+  border-color: var(--color-white);
+  background: var(--color-white);
+  color: var(--world-hair);
 }
 
 .times input:focus-visible + span {
-  outline: 2px solid var(--color-ink);
+  outline: 2px solid var(--color-white);
   outline-offset: 2px;
 }
 
@@ -2052,7 +1782,6 @@
   font-weight: 700;
   transition:
     background-color 500ms var(--ease-out),
-    color 500ms var(--ease-out),
     scale var(--motion-fast) var(--ease-out);
 }
 
@@ -2061,12 +1790,12 @@
 }
 
 .requestButton:focus-visible {
-  outline: 2px solid var(--color-ink);
+  outline: 2px solid var(--color-white);
   outline-offset: 3px;
 }
 
 .requestButton[data-status="sent"] {
-  background: #3b3b46;
+  background: var(--world-hair-shade);
 }
 
 .requestButton[data-status="confirmed"] {
@@ -2091,8 +1820,7 @@
 
 .bookingStatus {
   min-height: 2.8em;
-  color: var(--color-muted);
-  font-size: 13px;
+  font-size: 14px;
   line-height: 1.4;
 }
 
@@ -2102,7 +1830,7 @@
   padding: 0;
   border: 0;
   background: none;
-  color: var(--color-white);
+  color: var(--world-hair);
   font-size: 15px;
   font-weight: 700;
   text-decoration: underline;
@@ -2110,23 +1838,21 @@
 }
 
 .textLink:focus-visible {
-  outline: 2px solid var(--color-white);
+  outline: 2px solid var(--color-ink);
   outline-offset: 3px;
 }
 
-/* Step cards, each in its World colour on an ink base. The connector runs
-   from each number's centre to the next, blending one colour into the next,
-   and fills on scroll; rows share one height. */
+/* Step cards tinted in their World, like the FAQ, with a solid number. The
+   connector runs from each number's centre to the next, blending one colour
+   into the next, and fills on scroll; rows share one height. */
 .timeline {
   --step-gap: 12px;
   --step-dot: 40px;
   --step-pad-block: 20px;
   --step-pad-inline: 18px;
-  --step-border: 1px;
   display: grid;
   grid-auto-rows: 1fr;
   gap: var(--step-gap);
-  align-self: center;
   padding: 0;
   list-style: none;
 }
@@ -2138,18 +1864,9 @@
   align-items: center;
   gap: 18px;
   padding: var(--step-pad-block) var(--step-pad-inline);
-  border: var(--step-border) solid
-    color-mix(in srgb, var(--world-vivid) 55%, transparent);
   border-radius: 24px;
-  background:
-    radial-gradient(
-      120% 140% at 0% 0%,
-      color-mix(in srgb, var(--world-vivid) 34%, transparent),
-      transparent 70%
-    ),
-    #16161cf2;
-  box-shadow: 0 18px 40px -24px #0b0b1a99;
-  color: var(--color-white);
+  background: color-mix(in srgb, var(--world-vivid) 15%, white);
+  color: var(--color-ink);
 }
 
 .timeline li:not(:last-child)::after {
@@ -2158,7 +1875,7 @@
   top: 50%;
   left: calc(var(--step-pad-inline) + var(--step-dot) / 2 - 1px);
   width: 2px;
-  height: calc(100% + var(--step-gap) + 2 * var(--step-border));
+  height: calc(100% + var(--step-gap));
   background: linear-gradient(var(--world-vivid), var(--next-vivid));
   content: "";
   transform-origin: top;
@@ -2178,21 +1895,20 @@
   height: var(--step-dot);
   place-items: center;
   border-radius: 50%;
-  background: var(--world-vivid);
-  box-shadow:
-    0 0 0 6px color-mix(in srgb, var(--world-vivid) 28%, transparent),
-    0 0 26px color-mix(in srgb, var(--world-vivid) 70%, transparent);
-  color: var(--world-on);
+  background: var(--world-accent);
+  color: var(--color-white);
   font-size: 15px;
   font-weight: 800;
   transition:
-    box-shadow var(--motion-base) var(--ease-out),
+    background-color var(--motion-base) var(--ease-out),
+    color var(--motion-base) var(--ease-out),
     scale var(--motion-base) var(--ease-out);
 }
 
 .timeline[data-scroll-timeline] li:not([data-reached]) .stepNumber {
-  box-shadow: 0 0 0 4px color-mix(in srgb, var(--world-vivid) 18%, transparent);
-  scale: 0.9;
+  background: color-mix(in srgb, var(--world-vivid) 32%, white);
+  color: var(--world-shade);
+  scale: 0.86;
 }
 
 .timeline h3 {
@@ -2205,8 +1921,8 @@
 
 .timeline p {
   margin-top: 6px;
-  color: #dcdde6;
-  font-size: 14.5px;
+  color: var(--color-body);
+  font-size: 15.5px;
   line-height: 1.45;
 }
 
@@ -2216,112 +1932,13 @@
     column-gap: clamp(40px, 7vw, 120px);
   }
 
+  /* The photo gives way on shorter screens, so the section fits one screen
+     and can lock while the steps draw. */
   .bookingPhoto {
-    height: 200px;
+    height: clamp(96px, 100svh - 700px, 200px);
   }
-}
 
-/* ====================================================== Professionals */
-
-.pros {
-  background: var(--color-white);
-}
-
-.prosPhoto {
-  position: relative;
-  aspect-ratio: 4 / 5;
-  max-height: 640px;
-  overflow: hidden;
-  border-radius: 32px;
-}
-
-.prosPhoto img {
-  object-fit: cover;
-}
-
-.benefits {
-  display: grid;
-  gap: 22px 32px;
-  margin: 32px 0 0;
-}
-
-.benefits dt {
-  font-size: 18px;
-  font-weight: 700;
-}
-
-.benefits dd {
-  max-width: 38ch;
-  margin: 4px 0 0;
-  color: var(--color-muted);
-  font-size: 15.5px;
-  line-height: 1.5;
-}
-
-.inkButton {
-  min-height: 54px;
-  margin-top: 32px;
-  padding: 0 28px;
-  border: 0;
-  border-radius: 999px;
-  background: var(--color-ink);
-  color: var(--color-white);
-  font-size: 15px;
-  font-weight: 700;
-}
-
-.inkButton:focus-visible {
-  outline: 2px solid var(--color-ink);
-  outline-offset: 3px;
-}
-
-.prosNote {
-  margin-top: 12px;
-  color: var(--color-muted);
-  font-size: 14px;
-}
-
-@media (min-width: 620px) {
-  .benefits {
-    grid-template-columns: 1fr 1fr;
+  .bookingLead {
+    gap: 20px;
   }
-}
-
-@media (min-width: 900px) {
-  .prosLayout {
-    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
-    align-items: center;
-    column-gap: clamp(40px, 6vw, 100px);
-  }
-}
-
-/* ============================================================ Founder */
-
-.founder {
-  background: var(--world-eyes-tint);
-  color: var(--world-eyes-shade);
-}
-
-.founderLayout {
-  width: min(100% - 40px, 900px);
-  margin-inline: auto;
-}
-
-.founder h2 {
-  text-transform: none;
-  font-size: 17px;
-  font-weight: 700;
-}
-
-.founder blockquote {
-  margin: 20px 0 0;
-  font: var(--display-weight) clamp(30px, 4.4vw, 54px) / 1.14 var(--display);
-  font-variation-settings: var(--display-axes);
-  letter-spacing: -0.015em;
-}
-
-.founder figcaption {
-  margin-top: 24px;
-  font-size: 16px;
-  font-weight: 600;
 }

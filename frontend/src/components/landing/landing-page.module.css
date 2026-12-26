@@ -82,25 +82,26 @@
   outline-offset: 2px;
 }
 
-/* FAQ sits on a pale mint (Skin tint) with a deep green heading. */
+/* Each question wears its World: a tint while closed, solid once open. */
 .faq {
-  padding-block: clamp(72px, 13vw, 140px);
-  background: var(--world-skin-tint);
+  padding-block: clamp(44px, 6.5vw, 84px) clamp(72px, 11vw, 140px);
+  background: var(--color-white);
   color: var(--color-ink);
 }
 .faqIntro h2 {
+  overflow-wrap: break-word;
   margin-top: 22px;
-  color: var(--world-skin-shade);
+  color: var(--color-ink);
   font: var(--display-weight) var(--type-section) / 1.02 var(--display);
   font-variation-settings: var(--display-axes);
   letter-spacing: -0.025em;
 }
 .faqIntro p {
   max-width: 30ch;
-  margin-top: 14px;
-  color: var(--color-ink);
-  font-size: 17px;
-  line-height: 1.5;
+  margin-top: 16px;
+  color: var(--color-body);
+  font-size: 18px;
+  line-height: 1.55;
 }
 .faqDots {
   display: flex;
@@ -111,7 +112,6 @@
   height: 14px;
   border-radius: 50%;
   background: var(--world-vivid);
-  box-shadow: 0 0 0 2px var(--color-white);
 }
 .faqItems {
   display: grid;
@@ -120,11 +120,15 @@
 }
 .faqItems details {
   border-radius: 22px;
-  background: var(--color-white);
-  transition: background-color var(--motion-base) var(--ease-out);
+  background: color-mix(in srgb, var(--world-vivid) 15%, white);
+  color: var(--world-shade);
+  transition:
+    background-color var(--motion-base) var(--ease-out),
+    color var(--motion-base) var(--ease-out);
 }
 .faqItems details[open] {
-  background: color-mix(in srgb, var(--world-vivid) 13%, white);
+  background: var(--world-accent);
+  color: var(--color-white);
 }
 .faqItems summary {
   display: flex;
@@ -166,8 +170,8 @@
   height: 38px;
   flex: none;
   border-radius: 50%;
-  background: #f1f1f5;
-  color: var(--color-ink);
+  background: var(--world-accent);
+  color: var(--color-white);
   transition:
     background-color var(--motion-base) var(--ease-out),
     color var(--motion-base) var(--ease-out),
@@ -189,8 +193,8 @@
   transform: rotate(90deg);
 }
 .faqItems details[open] summary span {
-  background: var(--world-vivid);
-  color: var(--world-on);
+  background: var(--color-white);
+  color: var(--world-accent);
 }
 .faqItems details[open] summary span::after {
   transform: rotate(0deg);
@@ -198,13 +202,12 @@
 .faqItems details p {
   max-width: 60ch;
   padding: 0 64px 22px 22px;
-  color: #374151;
   font-size: 15.5px;
   line-height: 1.6;
 }
 
-/* Closing call: full-bleed on the hero's six-colour blend, so the page
-   opens and closes on the same signature. Ink text, as in the hero. */
+/* Closing call: the page ends full-bleed on the six-colour blend, after the
+   white sections and before the white footer. */
 .closing {
   display: grid;
   justify-items: center;
@@ -267,6 +270,12 @@
     translate: 0 -8px;
   }
 }
+.closing > .closingNote {
+  margin-top: 18px;
+  font-size: 15px;
+  font-weight: 600;
+  opacity: 0.9;
+}
 .closingActions {
   display: flex;
   flex-wrap: wrap;
@@ -309,11 +318,11 @@
   outline-offset: 3px;
 }
 
-/* Deep indigo: from the Eyes shade family, so the page ends in colour, not black. */
+/* White like the sections above it, with the full-colour mark and ink text. */
 .footer {
   padding-block: 57px 34px;
-  background: #241a5c;
-  color: var(--color-white);
+  background: var(--color-white);
+  color: var(--color-ink);
 }
 .footerBrand img {
   width: 100%;
@@ -347,7 +356,7 @@
 }
 .footerNote {
   margin-top: 14px;
-  color: var(--color-on-dark);
+  color: var(--color-muted);
   font-size: 13px;
   line-height: 1.5;
 }
@@ -357,9 +366,8 @@
   justify-content: space-between;
   min-height: 51px;
   margin-top: 20px;
-  border-top: 1px solid var(--color-line-dark);
+  border-top: 1px solid var(--color-line);
   padding-top: 6px;
-  color: var(--color-on-dark);
 }
 
 .footerBase a {

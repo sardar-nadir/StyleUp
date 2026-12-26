@@ -7,6 +7,8 @@
   --color-paper: #f4f3ef;
   --color-white: #fff;
   --color-muted: #4b5563;
+  /* Reading text on white: darker than muted, softer than ink. */
+  --color-body: #2e2e37;
   --color-on-dark: #edeef2;
   --color-lavender: #edeef9;
   --color-line: #d4d5d9;
@@ -183,7 +185,7 @@ p {
 }
 
 /* The six World colours as soft lights over a deep indigo, slowly drifting.
-   Opens (hero) and closes (final call) the landing page, with white text.
+   Closes the landing page (final call), with white text.
    The darker Worlds (Hair, Eyes, Nails) light the centre; the lighter ones
    (Makeup, Body, Skin) stay at the edges, so text keeps WCAG AA contrast.
    The blur mixes neighbouring lights; the grain keeps the mix from banding. */

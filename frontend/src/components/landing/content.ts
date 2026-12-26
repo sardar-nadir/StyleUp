@@ -105,21 +105,19 @@ export const WORLD_STORIES: Record<
 };
 
 export const SECTION_LINKS = [
-  { label: "Beauty Worlds", href: "#beauty-worlds" },
-  { label: "GlowFeed", href: "#glowfeed" },
-  { label: "Booking", href: "#booking" },
-  { label: "Professionals", href: "#professionals" },
-  { label: "FAQ", href: "#faq" },
+  { label: "Beauty Worlds", href: "/#beauty-worlds" },
+  { label: "GlowFeed", href: "/#glowfeed" },
+  { label: "Booking", href: "/#booking" },
+  { label: "FAQ", href: "/#faq" },
 ];
 
 export const FOOTER_LINKS = [
-  { label: "Beauty Worlds", href: "#beauty-worlds" },
-  { label: "GlowFeed", href: "#glowfeed" },
-  { label: "GlowID", href: "#glow-id" },
-  { label: "Circles", href: "#circles" },
-  { label: "Booking", href: "#booking" },
-  { label: "Professionals", href: "#professionals" },
-  { label: "FAQ", href: "#faq" },
+  { label: "Beauty Worlds", href: "/#beauty-worlds" },
+  { label: "GlowFeed", href: "/#glowfeed" },
+  { label: "GlowID", href: "/#glow-id" },
+  { label: "Circles", href: "/#circles" },
+  { label: "Booking", href: "/#booking" },
+  { label: "FAQ", href: "/#faq" },
 ];
 
 export const FAQ = [
@@ -156,6 +154,6 @@ export const FAQ = [
   {
     question: "How can professionals join?",
     answer:
-      "Choose Join as a Professional, create your account, then add your services, hours and Looks. You decide when your page goes live, and you can keep using your current tools.",
+      "Choose Join as a Professional, create your account, then add your services, hours and Looks. Your GlowID, Looks and services stay yours whichever shop you work in. You decide when your page goes live, and you can keep using your current tools.",
   },
 ];

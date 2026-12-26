@@ -1,7 +1,9 @@
-/* Exactly one screen on every device, under the clear header and over the
-   six-colour blend (.world-blend in globals.css). Type and spacing follow the
-   screen height as well as its width, so short laptops fit too. */
+/* Exactly one screen on every device, on white under the clear header. The six
+   World dots and the violet action carry the colour. Type and spacing follow
+   the screen height as well as its width, so short laptops fit too. */
 .hero {
+  background: var(--color-white);
+  color: var(--color-ink);
   display: grid;
   min-height: 100svh;
   padding: calc(var(--header-height) + clamp(12px, 3svh, 40px)) 20px
@@ -34,23 +36,20 @@
   }
 }
 
-/* The six-dot arc of the mark, each dot in its World colour. A white ring
-   keeps each dot distinct from the colour blend behind it. */
+/* The six-dot arc of the mark, each dot solid in its World colour. */
 .mark {
   position: relative;
-  width: clamp(150px, 44vw, 260px);
+  width: clamp(150px, min(52vw, 32svh), 340px);
   aspect-ratio: 106 / 18;
   margin-bottom: clamp(22px, min(7vw, 5svh), 52px);
 }
 
 .mark span {
   position: absolute;
-  width: clamp(20px, 6.2vw, 38px);
+  width: 13.6%;
   aspect-ratio: 1;
-  border: clamp(3px, 0.8vw, 5px) solid var(--color-white);
   border-radius: 50%;
   background: var(--world-vivid);
-  box-shadow: 0 10px 24px -8px #0a072699;
   translate: -50% -50%;
 }
 
@@ -114,15 +113,10 @@
 
 .hero h1 {
   max-width: 11ch;
-  font: var(--display-weight) clamp(44px, min(13vw, 14.5svh), 128px) / 0.98
+  font: var(--display-weight) clamp(44px, min(13vw, 14svh), 128px) / 0.98
     var(--display);
   font-variation-settings: var(--display-axes);
   letter-spacing: -0.025em;
-}
-
-.hero h1 {
-  color: var(--color-white);
-  text-shadow: 0 2px 30px #0a072640;
 }
 
 .hero h1 span {
@@ -132,9 +126,8 @@
 .description {
   max-width: 40ch;
   margin-top: clamp(14px, 2.6svh, 28px);
-  color: var(--color-white);
   font-size: 19px;
-  font-weight: 700;
+  font-weight: 600;
   line-height: 1.4;
 }
 
@@ -151,7 +144,7 @@
   padding: 0 12px;
   border: 0;
   background: none;
-  color: var(--color-white);
+  color: inherit;
   font-size: 15px;
   font-weight: 650;
   text-decoration: underline;
@@ -159,51 +152,51 @@
 }
 
 .secondaryAction:focus-visible {
-  outline: 2px solid var(--color-white);
+  outline: 2px solid var(--world-eyes);
   outline-offset: 2px;
 }
 
-/* Frosted glass on the blend: the white button carries the emphasis. */
+/* An outlined field, so the solid button carries the emphasis. */
 .request label > span:last-child {
   min-height: 54px;
   padding-inline: 20px;
-  border-color: #ffffff4d;
+  border: 2px solid var(--world-eyes);
   border-radius: 999px;
-  background: #ffffff1f;
-  backdrop-filter: blur(14px) saturate(1.4);
-  color: #ffffffd9;
+  background: var(--color-white);
+  color: var(--world-eyes);
   font-weight: 650;
 }
 
 .request input {
-  color: var(--color-white);
+  color: var(--color-ink);
 }
 
 .request input::placeholder {
-  color: #ffffffb3;
+  color: var(--color-muted);
 }
 
 .request label > span:last-child:focus-within {
-  outline-color: var(--color-white);
+  outline-color: var(--world-eyes);
 }
 
 .hero .primaryAction {
   min-height: 54px;
   border-radius: 999px;
-  background: var(--color-white);
-  box-shadow: 0 12px 30px -12px #0a0726a6;
-  color: var(--color-ink);
+  background: var(--world-eyes);
+  color: var(--color-white);
   font-size: 15px;
   font-weight: 650;
   transition:
-    filter var(--motion-fast) var(--ease-out),
-    box-shadow var(--motion-base) var(--ease-out),
+    background-color var(--motion-fast) var(--ease-out),
     scale var(--motion-fast) var(--ease-out);
 }
 
 .hero .primaryAction:hover:not(:disabled) {
-  background: var(--color-lavender);
-  box-shadow: 0 16px 34px -12px #0a0726bf;
+  background: color-mix(
+    in srgb,
+    var(--world-eyes),
+    var(--world-eyes-shade) 30%
+  );
 }
 
 .hero .primaryAction:active {
@@ -223,6 +216,10 @@
 
 /* The smallest phones: tighter controls keep both actions on the first screen. */
 @media (max-width: 899px) and (max-height: 600px) {
+  .hero {
+    padding-bottom: 12px;
+  }
+
   .request label > span:last-child,
   .hero .primaryAction {
     min-height: 48px;

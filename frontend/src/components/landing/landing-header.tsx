@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 
 import { LANDING_MEDIA, SECTION_LINKS } from "./content";
@@ -12,7 +13,7 @@ const DIRECTION_THRESHOLD = 6;
 const TOP_ZONE = 24;
 
 /**
- * Clear over the hero, out of the way while reading down the page, and back
+ * Clear over the white hero, out of the way while reading down the page, and back
  * as a frosted bar when the visitor scrolls up.
  */
 function useHeaderState() {
@@ -62,31 +63,9 @@ function useHeaderState() {
   return state;
 }
 
-function Wordmark() {
-  return (
-    <span className={styles.wordmark}>
-      <Image
-        src={LANDING_MEDIA.footerWordmark}
-        alt=""
-        width={122}
-        height={41}
-        loading="eager"
-        data-tone="light"
-      />
-      <Image
-        src={LANDING_MEDIA.wordmark}
-        alt=""
-        width={122}
-        height={41}
-        loading="eager"
-        data-tone="ink"
-      />
-    </span>
-  );
-}
-
 export function LandingHeader() {
   const { hidden, solid } = useHeaderState();
+  const onLanding = usePathname() === "/";
   const menu = useRef<HTMLDialogElement>(null);
   const close = () => menu.current?.close();
 
@@ -96,16 +75,30 @@ export function LandingHeader() {
         className={styles.header}
         data-hidden={hidden || undefined}
         data-solid={solid || undefined}
-        data-dark={solid ? undefined : true}
       >
         <div className={styles.bar}>
-          <a
-            href="#top"
-            className={styles.logo}
-            aria-label="StyleUp, top of page"
-          >
-            <Wordmark />
-          </a>
+          {/* The logo always leads to the landing page; there it scrolls to the top. */}
+          {onLanding ? (
+            <a href="#top" className={styles.logo} aria-label="StyleUp home">
+              <Image
+                src={LANDING_MEDIA.wordmark}
+                alt=""
+                width={122}
+                height={41}
+                loading="eager"
+              />
+            </a>
+          ) : (
+            <Link href="/" className={styles.logo} aria-label="StyleUp home">
+              <Image
+                src={LANDING_MEDIA.wordmark}
+                alt=""
+                width={122}
+                height={41}
+                loading="eager"
+              />
+            </Link>
+          )}
           <nav className={styles.links} aria-label="Main">
             {SECTION_LINKS.map(({ label, href }) => (
               <a key={href} href={href}>

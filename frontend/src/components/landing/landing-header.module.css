@@ -1,19 +1,13 @@
-/* A full-width bar, not a floating pill: clear with white text over the hero,
-   frosted white with ink text once the page has moved. */
+/* A full-width bar, not a floating pill: clear over the white hero, frosted
+   white once the page has moved. */
 .header {
   position: fixed;
   z-index: 5;
   top: 0;
   right: 0;
   left: 0;
-  color: var(--color-white);
-  transition:
-    translate 620ms var(--ease-out),
-    color 420ms var(--ease-out);
-}
-
-.header[data-solid] {
   color: var(--color-ink);
+  transition: translate 620ms var(--ease-out);
 }
 
 .header[data-hidden]:not(:has(:focus-visible)) {
@@ -53,25 +47,9 @@
   align-items: center;
 }
 
-.wordmark {
-  display: grid;
-  align-items: center;
-}
-
-.wordmark img {
+.logo img {
   width: 108px;
   height: auto;
-  grid-area: 1 / 1;
-  transition: opacity 420ms var(--ease-out);
-}
-
-.wordmark [data-tone="ink"],
-.header[data-solid] .wordmark [data-tone="light"] {
-  opacity: 0;
-}
-
-.header[data-solid] .wordmark [data-tone="ink"] {
-  opacity: 1;
 }
 
 .links {
@@ -129,28 +107,18 @@
   align-items: center;
   padding-inline: 20px;
   border-radius: 999px;
-  background: var(--color-white);
-  color: var(--color-ink);
+  background: var(--color-ink);
+  color: var(--color-white);
   font-size: 15px;
   font-weight: 650;
   text-decoration: none;
   white-space: nowrap;
   transition:
-    background-color 420ms var(--ease-out),
-    color 420ms var(--ease-out),
+    background-color var(--motion-fast) var(--ease-out),
     scale var(--motion-fast) var(--ease-out);
 }
 
 .join:hover {
-  background: var(--color-lavender);
-}
-
-.header[data-solid] .join {
-  background: var(--color-ink);
-  color: var(--color-white);
-}
-
-.header[data-solid] .join:hover {
   background: #2f2f38;
 }
 
@@ -313,7 +281,7 @@ dialog.menu[open] {
     justify-self: start;
   }
 
-  .wordmark img {
+  .logo img {
     width: 122px;
   }
 

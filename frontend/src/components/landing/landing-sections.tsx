@@ -256,10 +256,6 @@ function Journey() {
           <p>Book the same service again from your visits.</p>
         </li>
       </ol>
-      <p className={styles.exampleNote}>
-        Example people, prices and times. Photo Looks come first; GlowClips,
-        Snips and Glow come later.
-      </p>
     </div>
   );
 }
@@ -308,7 +304,6 @@ export function GlowFeedSection() {
           ))}
         </div>
         <div className={styles.feedStage}>
-          <span className={styles.feedGlow} aria-hidden="true" />
           <div className={styles.phone} aria-hidden="true">
             <div className={styles.screen}>
               <div className={styles.screenTop}>
@@ -331,31 +326,6 @@ export function GlowFeedSection() {
                 ))}
               </div>
             </div>
-          </div>
-          <div className={styles.floater} data-pos="look" aria-hidden="true">
-            <span className={styles.floaterPhoto}>
-              <Portrait src={PHOTO.braids} sizes="170px" />
-            </span>
-            <span className={styles.floaterMeta}>
-              <WorldDot slug="hair" />
-              Crown braids
-            </span>
-          </div>
-          <div className={styles.floater} data-pos="pro" aria-hidden="true">
-            <Avatar src={PHOTO.noor} slug="hair" size={40} />
-            <span>
-              <strong>Noor Vale</strong>
-              <small>Hair · made this Look</small>
-            </span>
-            <span className={styles.floaterBook} data-world="hair">
-              Request
-            </span>
-          </div>
-          <div className={styles.floater} data-pos="glow" aria-hidden="true">
-            <span className={styles.floaterSpark}>
-              <Icon d={ICON.calendar} size={14} />
-            </span>
-            Next opening Fri 11 AM
           </div>
         </div>
         <ul className={styles.feedPoints}>
@@ -383,49 +353,6 @@ export function GlowFeedSection() {
         </ul>
       </div>
       <Journey />
-    </section>
-  );
-}
-
-/* ----------------------------------------------------------------- Explore */
-
-export function ExploreSection({
-  onWorld,
-}: {
-  onWorld: (world: World) => void;
-}) {
-  return (
-    <section
-      id="explore"
-      className={`${styles.section} ${styles.explore}`}
-      aria-labelledby="explore-heading"
-    >
-      <div className={styles.exploreLayout}>
-        <SectionHead id="explore-heading" title="Find What You’re After">
-          GlowFeed is for inspiration. Explore will be for finding a Look, a
-          professional or a service on purpose. Search is still being built, so
-          start with a World.
-        </SectionHead>
-        <ul className={styles.exploreWorlds}>
-          {WORLDS.map((world) => (
-            <li key={world.slug}>
-              <button
-                type="button"
-                data-world={world.slug}
-                aria-haspopup="dialog"
-                onClick={() => onWorld(world)}
-              >
-                <strong>{world.name}</strong>
-                <span>
-                  {world.slug === "hair"
-                    ? "See professionals"
-                    : "Join the waitlist"}
-                </span>
-              </button>
-            </li>
-          ))}
-        </ul>
-      </div>
     </section>
   );
 }
@@ -523,9 +450,6 @@ export function CreateSection() {
               <p>Publish your work and link it to a service you offer.</p>
             </div>
           </article>
-          <p className={styles.exampleNote}>
-            Example Look. GlowClips and Snips come later.
-          </p>
         </div>
       </div>
     </section>
@@ -538,6 +462,7 @@ const CIRCLE_STEPS = ["Ask", "Accept", "Connected"] as const;
 
 const CIRCLES: {
   name: string;
+  world: Slug;
   access: string;
   line: string;
   people: { src: string; slug: Slug }[];
@@ -545,6 +470,7 @@ const CIRCLES: {
 }[] = [
   {
     name: "My beauty team",
+    world: "nails",
     access: "Private",
     line: "Your barber, stylist, nail tech and esthetician in one place.",
     people: [
@@ -557,6 +483,7 @@ const CIRCLES: {
   },
   {
     name: "Wedding glam",
+    world: "makeup",
     access: "Invite only",
     line: "Friends, MoodBoards and honest opinions.",
     people: [
@@ -568,6 +495,7 @@ const CIRCLES: {
   },
   {
     name: "Studio referrals",
+    world: "skin",
     access: "Professional",
     line: "Trusted pros across Worlds who send clients each other's way.",
     people: [
@@ -580,6 +508,7 @@ const CIRCLES: {
   },
   {
     name: "Lash academy",
+    world: "eyes",
     access: "Paid",
     line: "Tutorials, perks and members-only content from a pro you love.",
     people: [
@@ -631,15 +560,19 @@ export function CirclesSection() {
           </ol>
         </div>
         <div className={styles.circleCards}>
-          {CIRCLES.map(({ name, access, line, people, chip }) => (
-            <article key={name} className={styles.circleCard}>
+          {CIRCLES.map(({ name, world, access, line, people, chip }) => (
+            <article
+              key={name}
+              className={styles.circleCard}
+              data-world={world}
+            >
               <div className={styles.circleTop}>
                 <span className={styles.stack}>
                   {people.map(({ src, slug }) => (
                     <Avatar key={src} src={src} slug={slug} size={38} />
                   ))}
                 </span>
-                <span className={styles.access} data-paid={access === "Paid"}>
+                <span className={styles.access}>
                   {access === "Paid" || access === "Private" ? (
                     <Icon d={ICON.lock} size={12} />
                   ) : null}
@@ -653,9 +586,9 @@ export function CirclesSection() {
           ))}
         </div>
         <p className={styles.footnote}>
-          Example people. Circles roll out after launch, and private,
-          professional and paid Circles follow. Joining one never shares your
-          visits, books for you or links you to a shop.
+          Circles roll out after launch, and private, professional and paid
+          Circles follow. Joining one never shares your visits, books for you or
+          links you to a shop.
         </p>
       </div>
     </section>
@@ -801,7 +734,6 @@ export function GlowIDSection({
               ))}
             </ul>
           </div>
-          <p className={styles.exampleNote}>Example profile</p>
         </div>
       </div>
     </section>
@@ -833,34 +765,77 @@ const STEP_WORLDS = ["hair", "nails", "makeup", "skin", "eyes"] as const;
 
 const TIMES = ["10 AM", "11 AM", "2 PM"];
 
+/** Scroll distance after the section locks, before the line starts. */
+const PIN_HOLD = 0.08;
+/** Share of the locked scroll the line takes; the rest holds the last step. */
+const PIN_DRAW = 0.8;
+
+/**
+ * Fills the connector between booking steps as the page scrolls. When the
+ * whole section fits on the screen, it locks in place first and the scroll
+ * draws the line from step to step; otherwise the line fills as the steps
+ * pass the lower third of the screen. Reduced motion shows every line drawn.
+ */
 function useScrollTimeline() {
+  const section = useRef<HTMLElement>(null);
+  const layout = useRef<HTMLDivElement>(null);
   const steps = useRef<HTMLOListElement>(null);
 
   useEffect(() => {
+    const root = section.current;
+    const content = layout.current;
     const timeline = steps.current;
-    if (!timeline) return;
+    if (!root || !content || !timeline) return;
     const items = timeline.querySelectorAll("li");
     const motion = window.matchMedia("(prefers-reduced-motion: no-preference)");
+    const wide = window.matchMedia("(min-width: 900px)");
     const clamp = (value: number) => Math.min(1, Math.max(0, value));
     let frame = 0;
+
+    const mark = (index: number, progress: number, reached: boolean) => {
+      items[index].style.setProperty("--progress", String(progress));
+      items[index].toggleAttribute("data-reached", reached);
+    };
 
     const update = () => {
       frame = 0;
       if (!motion.matches) {
+        root.removeAttribute("data-pinned");
         timeline.removeAttribute("data-scroll-timeline");
         return;
       }
-      const playhead = window.innerHeight * 0.66;
-      const bounds = Array.from(items, (item) => item.getBoundingClientRect());
-      items.forEach((item, index) => {
-        const { top, bottom } = bounds[index];
-        const next = bounds[index + 1]?.top ?? bottom;
-        item.style.setProperty(
-          "--progress",
-          String(clamp((playhead - top) / Math.max(next - top, 1))),
+      const header =
+        parseFloat(
+          getComputedStyle(root).getPropertyValue("--header-height"),
+        ) || 0;
+      const fits =
+        wide.matches &&
+        content.offsetHeight + header + 24 <= window.innerHeight;
+      root.toggleAttribute("data-pinned", fits);
+
+      if (fits) {
+        const { top, height } = root.getBoundingClientRect();
+        const locked = clamp(-top / Math.max(height - window.innerHeight, 1));
+        const drawn =
+          clamp((locked - PIN_HOLD) / PIN_DRAW) * (items.length - 1);
+        items.forEach((_, index) =>
+          mark(index, clamp(drawn - index), drawn >= index - 0.02),
         );
-        item.toggleAttribute("data-reached", playhead - top + 4 >= 0);
-      });
+      } else {
+        const playhead = window.innerHeight * 0.66;
+        const bounds = Array.from(items, (item) =>
+          item.getBoundingClientRect(),
+        );
+        items.forEach((_, index) => {
+          const { top, bottom } = bounds[index];
+          const next = bounds[index + 1]?.top ?? bottom;
+          mark(
+            index,
+            clamp((playhead - top) / Math.max(next - top, 1)),
+            playhead - top + 4 >= 0,
+          );
+        });
+      }
       timeline.setAttribute("data-scroll-timeline", "");
     };
     const schedule = () => {
@@ -868,21 +843,23 @@ function useScrollTimeline() {
     };
 
     const observer = new ResizeObserver(schedule);
-    observer.observe(timeline);
+    observer.observe(content);
     window.addEventListener("scroll", schedule, { passive: true });
     window.addEventListener("resize", schedule);
     motion.addEventListener("change", schedule);
+    wide.addEventListener("change", schedule);
     schedule();
     return () => {
       observer.disconnect();
       window.removeEventListener("scroll", schedule);
       window.removeEventListener("resize", schedule);
       motion.removeEventListener("change", schedule);
+      wide.removeEventListener("change", schedule);
       window.cancelAnimationFrame(frame);
     };
   }, []);
 
-  return steps;
+  return { section, layout, steps };
 }
 
 /** The same Booking tab from the professional's side. */
@@ -925,7 +902,7 @@ export function BookingSection({
 }: {
   onExploreHair: () => void;
 }) {
-  const steps = useScrollTimeline();
+  const { section, layout, steps } = useScrollTimeline();
   const [time, setTime] = useState("11 AM");
   const [status, setStatus] = useState<"idle" | "sent" | "confirmed">("idle");
   const [view, setView] = useState(0);
@@ -938,211 +915,151 @@ export function BookingSection({
 
   return (
     <section
+      ref={section}
       id="booking"
       className={`${styles.section} ${styles.booking}`}
       data-world="hair"
       aria-labelledby="booking-heading"
     >
-      <div className={styles.bookingLayout}>
-        <div className={styles.bookingLead}>
-          <SectionHead id="booking-heading" title="Book in a Few Taps">
-            Request a time from a Look or a profile and pay at the shop. Hair
-            comes first, with a pilot planned in Brooklyn.
-          </SectionHead>
-          <div
-            className={`${styles.segmented} ${styles.bookingViews}`}
-            style={{ "--tab": view, "--count": 2 } as CSSProperties}
-            role="group"
-            aria-label="Show booking as"
-          >
-            {["Client", "Professional"].map((label, index) => (
-              <button
-                key={label}
-                type="button"
-                aria-pressed={index === view}
-                onClick={() => setView(index)}
-              >
-                {label}
-              </button>
-            ))}
-          </div>
-          <div className={styles.bookingCard}>
-            <div className={styles.bookingPhoto}>
-              <Portrait
-                src={PHOTO.barber}
-                sizes="(min-width: 900px) 440px, 90vw"
-              />
-              <span className={styles.bookingBadge}>
-                <WorldDot slug="hair" />
-                Example
+      <div className={styles.bookingStage}>
+        <div ref={layout} className={styles.bookingLayout}>
+          <div className={styles.bookingLead}>
+            <SectionHead id="booking-heading" title="Book in a Few Taps">
+              {/* Both lines share one cell, so switching never moves the page. */}
+              <span className={styles.viewStack}>
+                <span data-active={view === 0}>
+                  Request a time from a Look or a profile and pay at the shop.
+                  Hair comes first, with a pilot planned in Brooklyn.
+                </span>
+                <span data-active={view === 1}>
+                  Your craft. Your business. Your world. Showcase your talent,
+                  manage your bookings and build trusted relationships. Past
+                  clients can book the same service again from their visits.
+                </span>
               </span>
-            </div>
-            {view === 1 ? (
-              <ProfessionalDay />
-            ) : (
-              <div className={styles.bookingClient}>
-                <div className={styles.bookingPro}>
-                  <Avatar src={PHOTO.noor} slug="hair" size={48} />
-                  <span>
-                    <strong>Cut and styling</strong>
-                    <small>Noor Vale · 60 min · $85</small>
-                  </span>
-                </div>
-                <fieldset className={styles.times}>
-                  <legend>Pick a time</legend>
-                  {TIMES.map((option) => (
-                    <label key={option}>
-                      <input
-                        type="radio"
-                        name="example-time"
-                        value={option}
-                        checked={time === option}
-                        onChange={() => {
-                          setTime(option);
-                          setStatus("idle");
-                        }}
-                      />
-                      <span>{option}</span>
-                    </label>
-                  ))}
-                </fieldset>
-                <button
-                  type="button"
-                  className={styles.requestButton}
-                  data-status={status}
-                  onClick={() => setStatus(status === "idle" ? "sent" : "idle")}
-                >
-                  <span className={styles.requestCheck} aria-hidden="true">
-                    <Icon d={ICON.check} size={16} />
-                  </span>
-                  {status === "idle" && `Request ${time}`}
-                  {status === "sent" && "Request sent"}
-                  {status === "confirmed" && `Confirmed for ${time}`}
-                </button>
-                <p className={styles.bookingStatus} role="status">
-                  {status === "idle"
-                    ? "Pick a time and send your request."
-                    : status === "sent"
-                      ? "Noor Vale is reviewing your request."
-                      : "Noor Vale accepted. Cancel any time before it starts."}
-                </p>
-              </div>
-            )}
-          </div>
-          <button
-            type="button"
-            className={styles.textLink}
-            aria-haspopup="dialog"
-            onClick={onExploreHair}
-          >
-            Explore Hair World
-          </button>
-        </div>
-        <ol ref={steps} className={styles.timeline}>
-          {BOOKING_STEPS.map(({ title, description }, index) => (
-            <li
-              key={title}
-              value={index + 1}
-              data-world={STEP_WORLDS[index]}
-              style={
-                {
-                  "--next-vivid": `var(--world-${STEP_WORLDS[index + 1] ?? STEP_WORLDS[index]}-vivid)`,
-                } as CSSProperties
-              }
+            </SectionHead>
+            <div
+              className={`${styles.segmented} ${styles.bookingViews}`}
+              style={{ "--tab": view, "--count": 2 } as CSSProperties}
+              role="group"
+              aria-label="Show booking as"
             >
-              <span className={styles.stepNumber} aria-hidden="true">
-                {index + 1}
-              </span>
-              <div>
-                <h3>{title}</h3>
-                <p>{description}</p>
+              {["Client", "Professional"].map((label, index) => (
+                <button
+                  key={label}
+                  type="button"
+                  aria-pressed={index === view}
+                  onClick={() => setView(index)}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+            <div className={styles.bookingCard}>
+              <div className={styles.bookingPhoto}>
+                <Portrait
+                  src={PHOTO.barber}
+                  sizes="(min-width: 900px) 440px, 90vw"
+                />
+                <span className={styles.bookingBadge}>
+                  <WorldDot slug="hair" />
+                  Example
+                </span>
               </div>
-            </li>
-          ))}
-        </ol>
-      </div>
-    </section>
-  );
-}
-
-/* ----------------------------------------------------------- Professionals */
-
-const BENEFITS = [
-  {
-    title: "A page that stays yours",
-    text: "Your GlowID, Looks and services belong to you, whichever shop you work in.",
-  },
-  {
-    title: "Looks that lead somewhere",
-    text: "Link a Look to a service so people can request what they just saw.",
-  },
-  {
-    title: "Clients who come back",
-    text: "Your past clients can book the same service again from their visits.",
-  },
-  {
-    title: "Room to grow",
-    text: "More ways to earn come later, once professionals show us what helps.",
-  },
-] as const;
-
-export function ProfessionalsSection({ onJoin }: { onJoin: () => void }) {
-  return (
-    <section
-      id="professionals"
-      className={`${styles.section} ${styles.pros}`}
-      aria-labelledby="professionals-heading"
-    >
-      <div className={styles.prosLayout}>
-        <div className={styles.prosPhoto}>
-          <Portrait src={PHOTO.noor} sizes="(min-width: 900px) 460px, 92vw" />
-        </div>
-        <div>
-          <SectionHead
-            id="professionals-heading"
-            title="Your Craft. Your Business. Your World."
-          >
-            Showcase your talent, manage your bookings, build trusted
-            relationships and grow your beauty business.
-          </SectionHead>
-          <dl className={styles.benefits}>
-            {BENEFITS.map(({ title, text }) => (
-              <div key={title}>
-                <dt>{title}</dt>
-                <dd>{text}</dd>
+              <div className={styles.viewStack}>
+                <div
+                  className={styles.bookingClient}
+                  data-active={view === 0}
+                  inert={view !== 0}
+                >
+                  <div className={styles.bookingPro}>
+                    <Avatar src={PHOTO.noor} slug="hair" size={48} />
+                    <span>
+                      <strong>Cut and styling</strong>
+                      <small>Noor Vale · 60 min · $85</small>
+                    </span>
+                  </div>
+                  <fieldset className={styles.times}>
+                    <legend>Pick a time</legend>
+                    {TIMES.map((option) => (
+                      <label key={option}>
+                        <input
+                          type="radio"
+                          name="example-time"
+                          value={option}
+                          checked={time === option}
+                          onChange={() => {
+                            setTime(option);
+                            setStatus("idle");
+                          }}
+                        />
+                        <span>{option}</span>
+                      </label>
+                    ))}
+                  </fieldset>
+                  <button
+                    type="button"
+                    className={styles.requestButton}
+                    data-status={status}
+                    onClick={() =>
+                      setStatus(status === "idle" ? "sent" : "idle")
+                    }
+                  >
+                    <span className={styles.requestCheck} aria-hidden="true">
+                      <Icon d={ICON.check} size={16} />
+                    </span>
+                    {status === "idle" && `Request ${time}`}
+                    {status === "sent" && "Request sent"}
+                    {status === "confirmed" && `Confirmed for ${time}`}
+                  </button>
+                  <p className={styles.bookingStatus} role="status">
+                    {status === "idle"
+                      ? "Pick a time and send your request."
+                      : status === "sent"
+                        ? "Noor Vale is reviewing your request."
+                        : "Noor Vale accepted. Cancel any time before it starts."}
+                  </p>
+                </div>
+                <div data-active={view === 1} inert={view !== 1}>
+                  <ProfessionalDay />
+                </div>
               </div>
-            ))}
-          </dl>
-          <button type="button" className={styles.inkButton} onClick={onJoin}>
-            Join as a Professional
-          </button>
-          <p className={styles.prosNote}>
-            You can join without giving up the tools you already use.
-          </p>
+            </div>
+          </div>
+          <div className={styles.bookingSteps}>
+            <ol ref={steps} className={styles.timeline}>
+              {BOOKING_STEPS.map(({ title, description }, index) => (
+                <li
+                  key={title}
+                  value={index + 1}
+                  data-world={STEP_WORLDS[index]}
+                  style={
+                    {
+                      "--next-vivid": `var(--world-${STEP_WORLDS[index + 1] ?? STEP_WORLDS[index]}-vivid)`,
+                    } as CSSProperties
+                  }
+                >
+                  <span className={styles.stepNumber} aria-hidden="true">
+                    {index + 1}
+                  </span>
+                  <div>
+                    <h3>{title}</h3>
+                    <p>{description}</p>
+                  </div>
+                </li>
+              ))}
+            </ol>
+            <button
+              type="button"
+              className={styles.textLink}
+              aria-haspopup="dialog"
+              onClick={onExploreHair}
+            >
+              Explore Hair World
+            </button>
+          </div>
         </div>
       </div>
-    </section>
-  );
-}
-
-/* ----------------------------------------------------------------- Founder */
-
-export function FounderSection() {
-  return (
-    <section
-      id="founder"
-      className={`${styles.section} ${styles.founder}`}
-      aria-labelledby="founder-heading"
-    >
-      <figure className={styles.founderLayout}>
-        <h2 id="founder-heading">Built from Behind the Chair</h2>
-        <blockquote>
-          I started StyleUp because beauty deserves more than fragmented tools.
-          We’re starting with real relationships, listening to professionals and
-          clients, and building a more connected beauty world together.
-        </blockquote>
-        <figcaption>The founder of StyleUp</figcaption>
-      </figure>
     </section>
   );
 }

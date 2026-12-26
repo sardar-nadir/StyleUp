@@ -72,7 +72,7 @@ export function GlowFeedHeader() {
   return (
     <header className={styles.header}>
       <div className={styles.headerBar}>
-        <Link href="/glowfeed" className={styles.logo} aria-label="GlowFeed">
+        <Link href="/" className={styles.logo} aria-label="StyleUp home">
           <Image
             src="/styleup/styleup-logo-light.svg"
             alt=""

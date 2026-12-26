@@ -22,11 +22,8 @@ import {
   BookingSection,
   CirclesSection,
   CreateSection,
-  ExploreSection,
-  FounderSection,
   GlowFeedSection,
   GlowIDSection,
-  ProfessionalsSection,
 } from "./landing-sections";
 import { SixWorlds } from "./world-showcase";
 import styles from "./landing-page.module.css";
@@ -35,7 +32,7 @@ function Questions() {
   return (
     <section id="faq" className={styles.faq} aria-labelledby="faq-heading">
       <div className={`site-container ${styles.faqLayout}`}>
-        <div id="about" className={styles.faqIntro}>
+        <div className={styles.faqIntro}>
           <span className={styles.faqDots} aria-hidden="true">
             {WORLDS.map(({ slug }) => (
               <span key={slug} data-world={slug} />
@@ -65,7 +62,7 @@ function Questions() {
 }
 
 /** The founding community: one registration for clients and professionals. */
-function Closing({ onJoin }: { onJoin: (role: AccountType) => void }) {
+export function Closing({ onJoin }: { onJoin: (role: AccountType) => void }) {
   return (
     <section
       id="join"
@@ -95,17 +92,20 @@ function Closing({ onJoin }: { onJoin: (role: AccountType) => void }) {
           Join as a Professional
         </button>
       </div>
+      <p className={styles.closingNote}>
+        Professionals can join without giving up the tools they already use.
+      </p>
     </section>
   );
 }
 
-function Footer() {
+export function Footer() {
   return (
-    <footer className={styles.footer} data-dark>
+    <footer className={styles.footer}>
       <div className={`site-container ${styles.footerLayout}`}>
         <div className={styles.footerBrand}>
           <Image
-            src={LANDING_MEDIA.footerWordmark}
+            src={LANDING_MEDIA.wordmark}
             alt="StyleUp"
             width={350}
             height={117}
@@ -157,7 +157,6 @@ export function LandingPage() {
         />
         <SixWorlds onWorld={setWorld} />
         <GlowFeedSection />
-        <ExploreSection onWorld={setWorld} />
         <CreateSection />
         <GlowIDSection
           handle={handle}
@@ -166,10 +165,8 @@ export function LandingPage() {
         />
         <CirclesSection />
         <BookingSection onExploreHair={() => setWorld(WORLDS[0])} />
-        <ProfessionalsSection onJoin={() => register("PROFESSIONAL")} />
-        <FounderSection />
-        <Closing onJoin={register} />
         <Questions />
+        <Closing onJoin={register} />
       </main>
       <Footer />
       {world && <LandingDialog world={world} onClose={() => setWorld(null)} />}
