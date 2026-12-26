@@ -113,10 +113,9 @@
 
 .hero h1 {
   max-width: 11ch;
-  font: var(--display-weight) clamp(44px, min(13vw, 14svh), 128px) / 0.98
+  font: 650 calc(clamp(44px, min(13vw, 14svh), 128px) * 0.95) / 0.98
     var(--display);
-  font-variation-settings: var(--display-axes);
-  letter-spacing: -0.025em;
+  letter-spacing: -0.045em;
 }
 
 .hero h1 span {

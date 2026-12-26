@@ -28,7 +28,7 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 - Use the semantic and Beauty World tokens in `src/app/globals.css`, with
   `data-world` to apply a World's accent. Keep feature layout in CSS Modules and
   reuse `src/components/ui/` for shared controls.
-- Use Bodoni Moda for display type and DM Sans for body and controls. Keep
+- Use Outfit for headings and display type and DM Sans for body and controls. Keep
   the editorial crop logic with the feature and use Next Image for photographs.
 - Keep groups, disclosures, dialog focus, form labels and keyboard operation
   native where possible. Use the existing same-origin API for current booking

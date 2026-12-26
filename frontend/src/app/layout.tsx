@@ -3,10 +3,10 @@ import localFont from "next/font/local";
 
 import "./globals.css";
 
-const bodoniModa = localFont({
-  src: "./fonts/bodoni-moda.woff2",
-  variable: "--font-bodoni-moda",
-  weight: "400 900",
+const outfit = localFont({
+  src: "./fonts/outfit.woff2",
+  variable: "--font-outfit",
+  weight: "100 900",
   display: "swap",
 });
 
@@ -28,7 +28,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      className={`${bodoniModa.variable} ${dmSans.variable}`}
+      className={`${outfit.variable} ${dmSans.variable}`}
       data-scroll-behavior="smooth"
     >
       <body>{children}</body>

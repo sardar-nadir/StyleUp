@@ -4,7 +4,7 @@ The [landing frame](https://www.figma.com/design/1458WP5ZBhhPIg1JK8EjTL/Untitled
 
 ## Design and implementation
 
-- Use the semantic and Beauty World tokens in `src/app/globals.css`. The header and footer use the light-surface wordmark; the full-screen menu, on the World blend, uses the dark-surface one. Bodoni Moda is the display face. DM Sans supports body copy and controls. Both fonts are served locally. The landing hero has its own fluid scale, while page, section, and card headings use the shared typography tokens.
+- Use the semantic and Beauty World tokens in `src/app/globals.css`. The header and footer use the light-surface wordmark and the full-screen menu uses the dark-surface one. Outfit is the display face for headings across the site. DM Sans supports body copy and controls. Both fonts are served locally. The landing hero has its own fluid scale, while page, section, and card headings use the shared typography tokens.
 - Keep Hair, Nails, Makeup, Skin, Eyes and Body in that order. Use `data-world` to apply a World's tokens. Each World has a deep tone (`--world-*`) for text on white and a vivid tone (`--world-*-vivid`) for fills, dots and colour fields, with `--world-on` as the text colour that passes WCAG AA on the vivid tone. The page canvas is pure white.
 - The landing page tells one story, and each section has its own visual so nothing repeats:
   1. Hero: exactly one screen tall (100svh) on every device, with type that follows screen height as well as width, on white under the clear header. The six-dot mark is drawn large, each dot solid in its World colour, floating; the headline and text are ink, the handle field is outlined in Eyes violet, and Request Your GlowID is solid Eyes violet above Join as a Professional. The handle typed here flows into signup and the example GlowID profile.
@@ -172,7 +172,7 @@ The landing sections reference interim photographs in `public/styleup/` through 
 
 ## Authentication and GlowID
 
-Phase 02 uses the same Bodoni Moda display and DM Sans form typography as the
+Phase 02 uses the same Outfit display and DM Sans form typography as the
 landing page. `AuthShell` applies one full-viewport background to registration,
 sign-in, verification, recovery, and onboarding. It draws on the existing
 landing gradients for lavender, cool grey, rose and warm cream. The registration
