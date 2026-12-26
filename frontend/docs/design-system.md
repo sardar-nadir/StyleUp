@@ -7,7 +7,7 @@ The [landing frame](https://www.figma.com/design/1458WP5ZBhhPIg1JK8EjTL/Untitled
 - Use the semantic and Beauty World tokens in `src/app/globals.css`. The header and footer use the light-surface wordmark and the full-screen menu uses the dark-surface one. Outfit is the display face for headings across the site. DM Sans supports body copy and controls. Both fonts are served locally. The landing hero has its own fluid scale, while page, section, and card headings use the shared typography tokens.
 - Keep Hair, Nails, Makeup, Skin, Eyes and Body in that order. Use `data-world` to apply a World's tokens. Each World has a deep tone (`--world-*`) for text on white and a vivid tone (`--world-*-vivid`) for fills, dots and colour fields, with `--world-on` as the text colour that passes WCAG AA on the vivid tone. The page canvas is pure white.
 - The landing page tells one story, and each section has its own visual so nothing repeats:
-  1. Hero: exactly one screen tall (100svh) on every device, with type that follows screen height as well as width, on white under the clear header. The six-dot mark is drawn large, each dot solid in its World colour, floating; the headline and text are ink, the handle field is outlined in Eyes violet, and Request Your GlowID is solid Eyes violet above Join as a Professional. The handle typed here flows into signup and the example GlowID profile.
+  1. Hero: exactly one screen tall (100svh) on every device, with type that follows screen height as well as width, on the soft World glow under the clear header. The six-dot mark is drawn large, each dot solid in its World colour, floating; the headline and text are ink, the handle field is outlined in Eyes violet, and Request Your GlowID is solid Eyes violet above Join as a Professional. The handle typed here flows into signup and the example GlowID profile.
   2. Six Worlds: one full-bleed sticky colour field that changes World as the page scrolls. Each World's photos wipe up over the last while its name passes through; nothing remounts, so scrolling back reverses it. Its action explores Hair or joins the chosen World's waitlist.
   3. GlowFeed: a phone switching between Looks, GlowClips and Snips, then one Hair example followed from the Look to the professional, the request and the next visit.
   4. Create: a composer that picks a photo, a type, a World and a linked service, then publishes. Client and professional cards sit beside it.
@@ -19,8 +19,9 @@ The [landing frame](https://www.figma.com/design/1458WP5ZBhhPIg1JK8EjTL/Untitled
 - About (`/about`): the founder's words ("Built from Behind the Chair") in the display face at its regular weight, white on a solid Eyes violet panel, under the bold heading. Then StyleUp's scope in the founder's brief wording: "One ecosystem. Six Beauty World communities. Five experiences. One GlowID." beside a diagram of the six Worlds joined to each other and to one GlowID; the five experiences (GlowFeed, Explore, Create, Booking, GlowID) as World-tinted rows, each with what works today or "Later"; content creation with photo Looks now and GlowClips, Snips, client posts and MoodBoards later; the six World communities as solid tiles; then the founding community and the footer. It shares the landing header, whose links point at `/#section`, so they scroll on the landing page and navigate from elsewhere.
 - Contact (`/contact`): five solid topic cards, one per kind of message, each in a World accent with white type (An idea: Eyes, A problem: Makeup, A question: Hair, Working together: Skin, Kind words: Nails). Five across on wide screens, two columns on tablets, a list on phones. Choosing one folds the cards into a row of pills, so the topic can still change, and opens a note panel in that colour: the topic's own prompt, a white writing area, optional "I'm" chips (client, beauty professional, just curious) and an "I'd like a reply" switch that shows Email and an optional Name. On wide screens the options sit beside the writing area. Messages go to one inbox set on the backend (`CONTACT_INBOX_EMAIL`); until it is set the page says messages cannot be delivered yet and keeps what was written. Below it, "Who we're listening to" (the founder's words on listening to professionals and clients) has three text-only cards on World tints (no photos): clients, beauty professionals, and salons, brands and press, each with a World-coloured heading, a short "for example" list marked with World dots, and a button that opens the note with the right topic (and role) chosen. Then "Quick answers": four questions from the landing FAQ in the same accordion, with a link to the full FAQ.
 - Lead paragraphs use `--color-body` (#2e2e37) at 18px, darker than `--color-muted`, which is kept for small meta text. Section headings wrap to two lines at most on desktop.
-- Colour: the Six Worlds field and the founding community ("Help shape what opens next.") are full-bleed colour. Every other section, the hero and the footer included, is pure white, and colour sits on solid objects instead: GlowFeed on an Eyes violet stage with a Hair-blue example, Create on Makeup coral, the dark GlowID panel, Circles with one World colour per card, Booking on a Hair-blue card beside World-tinted steps, and FAQ questions in a World tint that turns solid when open. White text sits on `--world-accent`; do not put white cards straight on the white page. White sections use half the vertical padding, since there is no colour edge between them.
+- Colour: the Six Worlds field and the founding community ("Help shape what opens next.") are full-bleed colour. Every other section, the footer included, is pure white (the hero sits on the page's soft glow), and colour sits on solid objects instead: GlowFeed on an Eyes violet stage with a Hair-blue example, Create on Makeup coral, the dark GlowID panel, Circles with one World colour per card, Booking on a Hair-blue card beside World-tinted steps, and FAQ questions in a World tint that turns solid when open. White text sits on `--world-accent`; do not put white cards straight on the white page. White sections use half the vertical padding, since there is no colour edge between them.
 - Headings on white are ink (black), with no World shade. World names on the Six Worlds field and FAQ questions on their tint take the deep shade of their colour (`--world-*-shade`): 3:1 or more on the vivid, 10:1 or more on the tint. Body text stays ink or white. Section headings keep their source casing, in title case with minor words lowercase.
+- The landing, About and Contact pages share the app canvas's soft World glow at the top of the page (on `.landing`, held in pixels so it lights only the first screen); the hero is transparent over it.
 - The header is a full-width bar, not a pill: ink text, clear over the hero, hidden while scrolling down, and back as frosted white when scrolling up. Below 1024 px its links move to a full-screen menu on the World blend.
 - The page has no visible scrollbar at any size.
 - Motion is one orchestrated moment per section and starts when the section is on screen. Movement uses `translate`, `scale`, `opacity` and `clip-path` rather than layout properties, with the longer easing tokens set on `.landing`. Section headings and lead visuals settle in with the scroll (`animation-timeline: view()`); browsers without it show them in place. Use `overflow: clip`, not `hidden`, on section wrappers, or those animations stop. With reduced motion, every section shows its finished state and nothing cycles.
@@ -73,35 +74,36 @@ and the public professional profile are not built yet.
 `/explore` is for finding a professional; GlowFeed stays for inspiration. Guests
 can browse everything and sign in only when they confirm a booking.
 
+- The page sits on the app canvas: white with soft World-colour glows at the
+  top, running behind the header, which stays clear until the page scrolls and
+  then turns frosted white.
 - One search field for a name, a GlowID (with or without `@`) or a service. It
   searches from three characters, 350 ms after typing stops, and says so below
   shorter text. An exact GlowID comes first.
 - A rail of the six Worlds plus All Worlds, in World tints, sits under the
   search. On phones it scrolls sideways to the screen edge; from 640 px it
   wraps.
-- Filters: Location (Anywhere, Near me with a radius of 5 to 100 km, or a
-  city), Price (bands in whole units of one currency), a "Taking bookings"
-  switch and Order (Best match, Nearest, price either way). Near me asks the
-  browser for the position only when chosen, keeps it in memory and never puts
-  it in the address. Nearby search only finds professionals whose address is
-  public. On phones the filters open as a bottom sheet from a Filters button
-  with a count; from 1024 px they are a sticky white panel beside the results.
+- Explore covers the Hair pilot: it always searches Brooklyn (the API's
+  `city` filter) and prices are in US dollars. There is no location or
+  currency choice and the browser's location is never asked for; bring Near
+  me, cities and currencies back when other places open.
+- Filters: Price (dollar bands), a "Taking bookings" switch and Order (Best
+  match, price either way, as a dropdown whose chevron sits inside the field).
+  On phones the filters open as a bottom sheet from a Filters button with a
+  count; from 1024 px they are a sticky white panel beside the results.
 - Search, World and filters live in the address, so links, reload and Back
   restore them.
 - Cards: the latest Look as the cover (linking to the Look) or the
   professional's initial on the World tint, the World tag, the profile photo,
-  name (linking to the GlowID), handle and business, specialty, then Location
-  with distance, From (lowest price in the first service's currency) and Next
-  opening when the API has them. Buttons: View profile, and Book only when the
+  name (linking to the GlowID), handle and business, specialty, then Location,
+  From (lowest dollar price) and Next opening when the API has them. Buttons: View profile, and Book only when the
   professional is ready for bookings; otherwise "Not taking bookings yet"
   (Hair) or "Booking coming soon" (other Worlds). One column on phones, two
   from 640 px.
 - Choosing a World other than Hair shows a solid World panel: booking is coming
   soon, with the same waitlist button as GlowFeed.
-- States: skeleton cards while loading, a retry for errors, a message and
-  "Search everywhere" when location is refused or unavailable, and empty states
-  that say what to change (clear search and filters, widen to 100 km, browse
-  Hair). Twelve results at a time, with "Show more professionals".
+- States: skeleton cards while loading, a retry for errors, and empty states
+  that say what to change (clear search and filters, or browse Hair). Twelve results at a time, with "Show more professionals".
 
 ## Booking
 

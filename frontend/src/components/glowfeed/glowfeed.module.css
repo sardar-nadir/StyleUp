@@ -26,10 +26,18 @@
 
 /* ------------------------------------------------------------- Header */
 
+/* Clear at the top, so the page's World glow runs behind it; frosted once
+   the page scrolls, so text and photos never sit under the links. */
 .header {
   position: sticky;
   z-index: 3;
   top: 0;
+  transition:
+    background-color var(--motion-base) var(--ease-out),
+    box-shadow var(--motion-base) var(--ease-out);
+}
+
+.header[data-solid] {
   background: #ffffffc7;
   box-shadow: 0 1px 0 #1111150d;
   backdrop-filter: blur(18px) saturate(1.5);

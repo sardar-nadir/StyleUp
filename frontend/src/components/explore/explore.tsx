@@ -26,13 +26,12 @@ import {
   discoveryQuery,
   filtersFromParams,
   filtersToParams,
+  CITY,
   PRICE_BANDS,
-  RADII,
   searchable,
   searchProfessionals,
   type DiscoveryProfessional,
   type Filters,
-  type Point,
   type Sort,
 } from "./explore-api";
 import styles from "./explore.module.css";
@@ -45,59 +44,15 @@ type Results = {
   error: string;
 };
 
-type Geo = "idle" | "locating" | "ready" | "denied" | "unavailable";
-
 const SORT_LABELS: Record<Sort, string> = {
   relevance: "Best match",
-  distance: "Nearest",
   price: "Price: low to high",
   "-price": "Price: high to low",
 };
 
-/** Currencies offered for price filters: common ones plus any on screen. */
-const CURRENCIES = ["USD", "GBP", "EUR", "CAD", "AUD"];
-
-/** The browser's location, asked for only when someone chooses Near me. */
-function useLocation(wanted: boolean) {
-  const [point, setPoint] = useState<Point | null>(null);
-  const [geo, setGeo] = useState<Geo>("idle");
-
-  const ask = useCallback(() => {
-    if (!("geolocation" in navigator)) {
-      void Promise.resolve().then(() => setGeo("unavailable"));
-      return;
-    }
-    navigator.geolocation.getCurrentPosition(
-      ({ coords }) => {
-        setPoint({ latitude: coords.latitude, longitude: coords.longitude });
-        setGeo("ready");
-      },
-      (error) =>
-        setGeo(
-          error.code === error.PERMISSION_DENIED ? "denied" : "unavailable",
-        ),
-      { enableHighAccuracy: false, timeout: 10_000, maximumAge: 300_000 },
-    );
-  }, []);
-
-  const locate = useCallback(() => {
-    setGeo("locating");
-    ask();
-  }, [ask]);
-
-  useEffect(() => {
-    // A shared link or reload with Near me on asks again; the browser
-    // remembers the person's answer.
-    if (wanted && geo === "idle") ask();
-  }, [ask, geo, wanted]);
-
-  // Asking has started as soon as Near me is on, before the browser answers.
-  return { point, geo: wanted && geo === "idle" ? "locating" : geo, locate };
-}
-
 /** Results for the current query, with "show more" pages appended. */
-function useResults(query: URLSearchParams | null) {
-  const key = query?.toString() ?? "";
+function useResults(query: URLSearchParams) {
+  const key = query.toString();
   const [attempt, setAttempt] = useState(0);
   /** Names one request: the query and how many times it was retried. */
   const request = `${attempt}:${key}`;
@@ -111,7 +66,6 @@ function useResults(query: URLSearchParams | null) {
   const controller = useRef<AbortController>(null);
 
   useEffect(() => {
-    if (query === null) return;
     controller.current?.abort();
     const current = new AbortController();
     controller.current = current;
@@ -179,7 +133,7 @@ function useResults(query: URLSearchParams | null) {
   return {
     ...results,
     /** True until the answer for this exact query arrives. */
-    loading: query !== null && results.key !== request,
+    loading: results.key !== request,
     more,
     retry: () => setAttempt((n) => n + 1),
   };
@@ -189,19 +143,16 @@ function Chip({
   pressed,
   onClick,
   children,
-  disabled,
 }: {
   pressed: boolean;
   onClick: () => void;
   children: ReactNode;
-  disabled?: boolean;
 }) {
   return (
     <button
       type="button"
       className={styles.chip}
       aria-pressed={pressed}
-      disabled={disabled}
       onClick={onClick}
     >
       {children}
@@ -209,127 +160,18 @@ function Chip({
   );
 }
 
-/** Location, price, booking and order. Shown as a sidebar or in a sheet. */
+/** Price, booking and order. Shown as a sidebar or in a sheet. */
 function FilterControls({
   filters,
   update,
-  geo,
-  locate,
-  currencies,
 }: {
   filters: Filters;
   update: (next: Partial<Filters>) => void;
-  geo: Geo;
-  locate: () => void;
-  currencies: string[];
 }) {
   const id = useId();
-  const [city, setCity] = useState(filters.city);
-  const place = filters.near ? "near" : filters.city ? "city" : "anywhere";
-  const [mode, setMode] = useState(place);
-  // Follow the URL when it changes elsewhere (the other panel, back button).
-  const [seen, setSeen] = useState({ city: filters.city, place });
-  if (seen.city !== filters.city || seen.place !== place) {
-    setSeen({ city: filters.city, place });
-    setCity(filters.city);
-    setMode(place);
-  }
 
   return (
     <div className={styles.controls}>
-      <fieldset>
-        <legend>Location</legend>
-        <div className={styles.chips}>
-          <Chip
-            pressed={mode === "anywhere"}
-            onClick={() => {
-              setMode("anywhere");
-              update({
-                near: false,
-                city: "",
-                sort: filters.sort === "distance" ? "relevance" : filters.sort,
-              });
-            }}
-          >
-            Anywhere
-          </Chip>
-          <Chip
-            pressed={mode === "near"}
-            onClick={() => {
-              setMode("near");
-              if (geo !== "ready") locate();
-              update({ near: true, city: "", sort: "distance" });
-            }}
-          >
-            Near me
-          </Chip>
-          <Chip pressed={mode === "city"} onClick={() => setMode("city")}>
-            A city
-          </Chip>
-        </div>
-        {mode === "near" && (
-          <>
-            <p className={styles.geo} role="status">
-              {geo === "locating" && "Finding your location…"}
-              {geo === "denied" &&
-                "Location is off for StyleUp. Allow it in your browser, or search a city."}
-              {geo === "unavailable" &&
-                "We couldn’t find your location. Try again, or search a city."}
-              {geo === "ready" && "Using your location. It isn’t saved."}
-            </p>
-            {(geo === "denied" || geo === "unavailable") && (
-              <button type="button" className={styles.link} onClick={locate}>
-                Try again
-              </button>
-            )}
-            <label className={styles.field} htmlFor={`${id}-radius`}>
-              <span>Within</span>
-              <select
-                id={`${id}-radius`}
-                value={filters.radiusKm}
-                onChange={(event) =>
-                  update({ radiusKm: Number(event.currentTarget.value) })
-                }
-              >
-                {RADII.map((km) => (
-                  <option key={km} value={km}>
-                    {km} km
-                  </option>
-                ))}
-              </select>
-            </label>
-          </>
-        )}
-        {mode === "city" && (
-          <form
-            className={styles.cityForm}
-            onSubmit={(event) => {
-              event.preventDefault();
-              update({ city: city.trim(), near: false });
-            }}
-          >
-            <label className={styles.field} htmlFor={`${id}-city`}>
-              <span>City</span>
-              <input
-                id={`${id}-city`}
-                value={city}
-                maxLength={100}
-                autoComplete="address-level2"
-                placeholder="Brooklyn"
-                onChange={(event) => setCity(event.currentTarget.value)}
-                onBlur={() =>
-                  city.trim() !== filters.city &&
-                  update({ city: city.trim(), near: false })
-                }
-              />
-            </label>
-            <button type="submit" className={styles.apply}>
-              Search
-            </button>
-          </form>
-        )}
-      </fieldset>
-
       <fieldset>
         <legend>Price</legend>
         <div className={styles.chips}>
@@ -346,22 +188,6 @@ function FilterControls({
             </Chip>
           ))}
         </div>
-        <label className={styles.field} htmlFor={`${id}-currency`}>
-          <span>Currency</span>
-          <select
-            id={`${id}-currency`}
-            value={filters.currency}
-            onChange={(event) =>
-              update({ currency: event.currentTarget.value })
-            }
-          >
-            {currencies.map((code) => (
-              <option key={code} value={code}>
-                {code}
-              </option>
-            ))}
-          </select>
-        </label>
       </fieldset>
 
       <fieldset>
@@ -382,24 +208,21 @@ function FilterControls({
         htmlFor={`${id}-sort`}
       >
         <span>Order</span>
-        <select
-          id={`${id}-sort`}
-          value={filters.sort}
-          onChange={(event) =>
-            update({ sort: event.currentTarget.value as Sort })
-          }
-        >
-          {(Object.keys(SORT_LABELS) as Sort[]).map((sort) => (
-            <option
-              key={sort}
-              value={sort}
-              disabled={sort === "distance" && !filters.near}
-            >
-              {SORT_LABELS[sort]}
-              {sort === "distance" && !filters.near ? " (turn on Near me)" : ""}
-            </option>
-          ))}
-        </select>
+        <span className={styles.select}>
+          <select
+            id={`${id}-sort`}
+            value={filters.sort}
+            onChange={(event) =>
+              update({ sort: event.currentTarget.value as Sort })
+            }
+          >
+            {(Object.keys(SORT_LABELS) as Sort[]).map((sort) => (
+              <option key={sort} value={sort}>
+                {SORT_LABELS[sort]}
+              </option>
+            ))}
+          </select>
+        </span>
       </label>
     </div>
   );
@@ -477,7 +300,7 @@ function ComingSoon({ slug }: { slug: string }) {
   );
 }
 
-/** Explore: find professionals by name, GlowID or service, World and place. */
+/** Explore: find Brooklyn professionals by name, GlowID or service and World. */
 export function Explore() {
   const router = useRouter();
   const pathname = usePathname();
@@ -489,7 +312,6 @@ export function Explore() {
   const [draft, setDraft] = useState(filters.q);
   const [sheet, setSheet] = useState(false);
   const sheetRef = useRef<HTMLDialogElement>(null);
-  const { point, geo, locate } = useLocation(filters.near);
 
   // Quick taps can land before the URL catches up: each change builds on
   // the latest one sent. A URL we didn't send (back button) starts afresh.
@@ -532,30 +354,13 @@ export function Explore() {
     return () => clearTimeout(timer);
   }, [draft, filters.q, update]);
 
-  // Near me without a position yet: wait rather than search everywhere.
-  const waiting = filters.near && !point;
-  const query = waiting ? null : discoveryQuery(filters, point);
-  const results = useResults(query);
-  const loading = waiting ? geo === "locating" : results.loading;
+  const results = useResults(discoveryQuery(filters));
+  const loading = results.loading;
 
   useEffect(() => {
     const element = sheetRef.current;
     if (sheet && element && !element.open) element.showModal();
   }, [sheet]);
-
-  const currencies = useMemo(
-    () =>
-      [
-        ...new Set([
-          ...CURRENCIES,
-          filters.currency,
-          ...results.items.flatMap(({ services }) =>
-            services.map(({ currency }) => currency),
-          ),
-        ]),
-      ].sort(),
-    [filters.currency, results.items],
-  );
 
   const world = WORLDS.find(({ slug }) => slug === filters.world);
   const searchText = searchable(filters.q);
@@ -563,26 +368,9 @@ export function Explore() {
   const anything = Boolean(searchText || filters.world || filterCount);
   const shortDraft = draft.trim().length > 0 && draft.trim().length < 3;
 
-  const heading = [
-    world ? `${world.name} professionals` : "Professionals",
-    filters.near && point
-      ? `within ${filters.radiusKm} km`
-      : filters.city
-        ? `in ${filters.city}`
-        : "",
-  ]
-    .filter(Boolean)
-    .join(" ");
+  const heading = `${world ? `${world.name} professionals` : "Professionals"} in ${CITY}`;
 
-  const controls = (
-    <FilterControls
-      filters={filters}
-      update={update}
-      geo={geo}
-      locate={locate}
-      currencies={currencies}
-    />
-  );
+  const controls = <FilterControls filters={filters} update={update} />;
 
   return (
     <div className={feedStyles.page}>
@@ -590,10 +378,7 @@ export function Explore() {
       <main id="main-content" className={styles.main}>
         <div className={styles.intro}>
           <h1>Explore</h1>
-          <p>
-            Find beauty professionals by name, GlowID or service, near you or in
-            your city.
-          </p>
+          <p>Find beauty professionals in {CITY} by name, GlowID or service.</p>
         </div>
 
         <form
@@ -681,9 +466,7 @@ export function Explore() {
                 <h2 id="explore-results">{heading}</h2>
                 <p role="status" className={styles.count}>
                   {loading
-                    ? waiting
-                      ? "Finding your location…"
-                      : "Searching…"
+                    ? "Searching…"
                     : results.status === "error" && !results.items.length
                       ? ""
                       : results.items.length === 0
@@ -710,32 +493,7 @@ export function Explore() {
 
             {world && world.slug !== "hair" && <ComingSoon slug={world.slug} />}
 
-            {waiting && (geo === "denied" || geo === "unavailable") ? (
-              <div className={styles.empty}>
-                <h3>
-                  {geo === "denied"
-                    ? "Location is off for StyleUp"
-                    : "We couldn’t find your location"}
-                </h3>
-                <p>Search a city instead, or look everywhere.</p>
-                <div className={styles.emptyActions}>
-                  <button
-                    type="button"
-                    className={styles.primaryButton}
-                    onClick={() => update({ near: false, sort: "relevance" })}
-                  >
-                    Search everywhere
-                  </button>
-                  <button
-                    type="button"
-                    className={styles.link}
-                    onClick={locate}
-                  >
-                    Try location again
-                  </button>
-                </div>
-              </div>
-            ) : loading ? (
+            {loading ? (
               <CardSkeletons />
             ) : results.status === "error" && !results.items.length ? (
               <div className={styles.error} role="alert">
@@ -771,11 +529,9 @@ export function Explore() {
                   <>
                     <h3>No professionals match</h3>
                     <p>
-                      {filters.near
-                        ? `No one within ${filters.radiusKm} km matches yet. Try a wider area or fewer filters.`
-                        : searchText
-                          ? `Nobody matches “${searchText}” with these choices. Check the spelling, or try a service like “silk press”.`
-                          : "Try fewer filters or another World."}
+                      {searchText
+                        ? `Nobody in ${CITY} matches “${searchText}” with these choices. Check the spelling, or try a service like “silk press”.`
+                        : "Try fewer filters or another World."}
                     </p>
                     <div className={styles.emptyActions}>
                       <button
@@ -788,15 +544,6 @@ export function Explore() {
                       >
                         Clear search and filters
                       </button>
-                      {filters.near && filters.radiusKm < 100 && (
-                        <button
-                          type="button"
-                          className={styles.link}
-                          onClick={() => update({ radiusKm: 100 })}
-                        >
-                          Search within 100 km
-                        </button>
-                      )}
                     </div>
                   </>
                 ) : (

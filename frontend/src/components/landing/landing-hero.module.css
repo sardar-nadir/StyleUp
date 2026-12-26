@@ -1,8 +1,8 @@
-/* Exactly one screen on every device, on white under the clear header. The six
-   World dots and the violet action carry the colour. Type and spacing follow
-   the screen height as well as its width, so short laptops fit too. */
+/* Exactly one screen on every device, on the page's soft World glow under the
+   clear header. The six World dots and the violet action carry the colour.
+   Type and spacing follow the screen height as well as its width, so short
+   laptops fit too. */
 .hero {
-  background: var(--color-white);
   color: var(--color-ink);
   display: grid;
   min-height: 100svh;

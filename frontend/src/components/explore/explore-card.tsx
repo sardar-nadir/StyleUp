@@ -11,11 +11,7 @@ import {
 } from "@/components/glowfeed/feed-api";
 import { LookPhoto, useNearView } from "@/components/glowfeed/feed-media";
 
-import {
-  formatDistance,
-  startingPrice,
-  type DiscoveryProfessional,
-} from "./explore-api";
+import { startingPrice, type DiscoveryProfessional } from "./explore-api";
 import styles from "./explore.module.css";
 
 const COVER_SIZES = "(min-width: 1280px) 380px, (min-width: 640px) 45vw, 100vw";
@@ -71,7 +67,6 @@ export function ProfessionalCard({
     pro.worlds.find(({ slug }) => slug === world) ?? pro.worlds[0] ?? null;
   const place =
     pro.locations.find(({ isPrimary }) => isPrimary) ?? pro.locations[0];
-  const distance = pro.distanceKm ?? place?.distanceKm ?? null;
   const price = startingPrice(pro.services);
   const look = pro.portfolio.latest;
   const specialty = [
@@ -122,15 +117,7 @@ export function ProfessionalCard({
           {place && (
             <div>
               <dt>Location</dt>
-              <dd>
-                {[place.city, place.region].filter(Boolean).join(", ")}
-                {distance !== null && (
-                  <span className={styles.distance}>
-                    {" "}
-                    · {formatDistance(distance)}
-                  </span>
-                )}
-              </dd>
+              <dd>{[place.city, place.region].filter(Boolean).join(", ")}</dd>
             </div>
           )}
           {price && (

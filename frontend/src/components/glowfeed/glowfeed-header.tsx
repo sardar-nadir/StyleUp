@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 
 import { useAccount } from "@/components/auth/auth-controls";
 import { request, type Account } from "@/lib/styleup-api";
@@ -51,6 +51,14 @@ function MainNav({ links }: { links: (typeof LINKS)[keyof typeof LINKS] }) {
   );
 }
 
+/** Whether the page has scrolled away from the top, for the frosted header. */
+function onScroll(changed: () => void) {
+  addEventListener("scroll", changed, { passive: true });
+  return () => removeEventListener("scroll", changed);
+}
+const scrolled = () => scrollY > 4;
+const atTop = () => false;
+
 /** The last photo shown, so it doesn't blink on every screen change. */
 let lastPhoto: { glowId: string; url: string | null } | undefined;
 
@@ -94,9 +102,10 @@ function useOwnPhoto(account: Account | null | undefined) {
 export function GlowFeedHeader() {
   const { account } = useAccount();
   const [photo, dropPhoto] = useOwnPhoto(account);
+  const solid = useSyncExternalStore(onScroll, scrolled, atTop);
 
   return (
-    <header className={styles.header}>
+    <header className={styles.header} data-solid={solid || undefined}>
       <div className={styles.headerBar}>
         <Link href="/" className={styles.logo} aria-label="StyleUp home">
           <Image

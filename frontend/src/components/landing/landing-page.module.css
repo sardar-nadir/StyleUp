@@ -9,7 +9,26 @@
   --panel-radius: 10px;
   --panel-border: color-mix(in srgb, var(--color-line) 68%, var(--color-paper));
   --control-height: 46px;
-  background: var(--color-white);
+  /* The app canvas's World glow (GlowFeed, Explore), held to the top of the
+     page in pixels so it lights the first screen and fades into white. */
+  background:
+    radial-gradient(
+      60% 520px at 0% 0%,
+      rgb(57 117 239 / 16%),
+      rgb(57 117 239 / 0%)
+    ),
+    radial-gradient(
+      52% 480px at 100% 0%,
+      rgb(235 165 43 / 13%),
+      rgb(235 165 43 / 0%)
+    ),
+    radial-gradient(
+      60% 640px at 100% 420px,
+      rgb(195 79 168 / 12%),
+      rgb(195 79 168 / 0%)
+    ),
+    var(--color-white);
+  background-repeat: no-repeat;
 }
 
 .landing main[id],

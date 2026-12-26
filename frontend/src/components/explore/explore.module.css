@@ -308,7 +308,7 @@
   font-weight: 600;
 }
 
-.chip:hover:not(:disabled) {
+.chip:hover {
   border-color: var(--color-ink);
 }
 
@@ -318,21 +318,6 @@
   color: var(--color-white);
 }
 
-.chip:disabled {
-  opacity: 0.45;
-  cursor: not-allowed;
-}
-
-.geo {
-  color: #4b4b57;
-  font-size: 14px;
-  line-height: 1.45;
-}
-
-.geo:empty {
-  display: none;
-}
-
 .field {
   display: grid;
   gap: 6px;
@@ -340,44 +325,49 @@
   font-weight: 650;
 }
 
-.field select,
-.field input {
+/* Our own chevron, inset from the edge like the text, instead of the
+   browser's arrow pressed against the border. */
+.select {
+  position: relative;
+  display: grid;
+}
+
+.select::after {
+  position: absolute;
+  top: 50%;
+  right: 22px;
+  width: 8px;
+  height: 8px;
+  border-right: 2px solid var(--color-ink);
+  border-bottom: 2px solid var(--color-ink);
+  content: "";
+  pointer-events: none;
+  translate: 0 -70%;
+  rotate: 45deg;
+}
+
+.field select {
   width: 100%;
-  min-height: 46px;
-  padding: 0 14px;
+  min-height: 48px;
+  padding: 0 52px 0 16px;
   border: 1.5px solid #11111526;
   border-radius: 14px;
+  appearance: none;
   background: var(--color-white);
   color: var(--color-ink);
   font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
 }
 
-.field select:focus,
-.field input:focus {
+.field select:hover {
+  border-color: var(--color-ink);
+}
+
+.field select:focus {
   border-color: var(--world-eyes);
   outline: 3px solid color-mix(in srgb, var(--world-eyes) 25%, transparent);
   outline-offset: 0;
-}
-
-.cityForm {
-  display: flex;
-  align-items: end;
-  gap: 8px;
-}
-
-.cityForm .field {
-  flex: 1;
-}
-
-.apply {
-  min-height: 46px;
-  padding: 0 18px;
-  border: 0;
-  border-radius: 14px;
-  background: var(--color-ink);
-  color: var(--color-white);
-  font-size: 15px;
-  font-weight: 650;
 }
 
 .toggle {
@@ -584,11 +574,6 @@
   color: var(--color-ink);
   font-size: 15px;
   font-weight: 600;
-}
-
-.distance {
-  color: #55555f;
-  font-weight: 500;
 }
 
 .actions {
@@ -892,7 +877,6 @@
 .outline:focus-visible,
 .clear:focus-visible,
 .close:focus-visible,
-.apply:focus-visible,
 .name a:focus-visible,
 .coverLink:focus-visible {
   outline: 2px solid var(--color-ink);
