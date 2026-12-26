@@ -7,7 +7,7 @@ import styles from "./studio.module.css";
 
 const TABS = [
   { href: "/glowfeed", label: "GlowFeed", icon: "feed" },
-  { href: null, label: "Explore", icon: "explore" },
+  { href: "/explore", label: "Explore", icon: "explore" },
   { href: "/studio/looks/new", label: "Create", icon: "create" },
   { href: "/studio/appointments", label: "Booking", icon: "booking" },
   { href: "/glowid", label: "GlowID", icon: "glowid" },
@@ -62,7 +62,7 @@ function TabIcon({ name }: { name: (typeof TABS)[number]["icon"] }) {
 
 /**
  * A professional's bottom tabs on phones. Create adds a Look; Booking opens
- * their appointments. Explore is disabled until that screen exists.
+ * their appointments.
  */
 export function ProTabs() {
   const path = usePathname();
@@ -71,22 +71,6 @@ export function ProTabs() {
       <div className={styles.tabsSpacer} aria-hidden="true" />
       <nav className={styles.tabs} aria-label="StyleUp">
         {TABS.map((tab) => {
-          // Not built yet: shown so the tabs keep their place, but not a link.
-          if (!tab.href)
-            return (
-              <span
-                key={tab.label}
-                className={styles.tab}
-                role="link"
-                aria-disabled="true"
-                aria-label={`${tab.label}, coming later`}
-              >
-                <span className={styles.tabIcon}>
-                  <TabIcon name={tab.icon} />
-                </span>
-                {tab.label}
-              </span>
-            );
           const current =
             tab.href === "/glowid"
               ? path.startsWith("/glowid") ||

@@ -34,8 +34,8 @@ const EXPERIENCES: {
     name: "Explore",
     need: "Help me find it",
     world: "skin",
-    line: "Intentional search across the six Worlds for people, services and Looks.",
-    status: "Later",
+    line: "Search across the six Worlds for professionals and services, near you or in a city.",
+    status: "Now",
   },
   {
     name: "Create",

@@ -36,7 +36,7 @@ export function LookPhoto({
   sizes,
   eager = false,
 }: {
-  image: LookImage;
+  image: Pick<LookImage, "accessUrl"> & Partial<LookImage>;
   alt: string;
   sizes: string;
   eager?: boolean;

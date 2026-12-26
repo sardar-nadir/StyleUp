@@ -25,7 +25,7 @@ The [landing frame](https://www.figma.com/design/1458WP5ZBhhPIg1JK8EjTL/Untitled
 - The page has no visible scrollbar at any size.
 - Motion is one orchestrated moment per section and starts when the section is on screen. Movement uses `translate`, `scale`, `opacity` and `clip-path` rather than layout properties, with the longer easing tokens set on `.landing`. Section headings and lead visuals settle in with the scroll (`animation-timeline: view()`); browsers without it show them in place. Use `overflow: clip`, not `hidden`, on section wrappers, or those animations stop. With reduced motion, every section shows its finished state and nothing cycles.
 - The booking card carries the page's one visible "Example" tag; the other sample people, prices and times are unlabelled by choice. Nothing shows invented follower counts or activity. Write "Request Your GlowID", never "Claim", because a handle is only saved when an account is created. Describe Hair booking as a pilot planned in Brooklyn until a live pilot is approved. Say plainly that GlowClips, Snips, Glow, Circles, client posts, MoodBoards, shopping, rescheduling, walk-ins and feedback come later.
-- The landing page has no Explore section until search exists; the brief defines Explore as search, not a grid of Worlds.
+- The landing page has no Explore section; Explore is search, at `/explore`, and the header and bottom tabs link to it.
 - Glow means appreciating a Look. A connection between people counts once both agree, and a named Circle needs its own invitation. Do not use "GlowBack" or "Glowing" until the founder settles those terms.
 - Inline navigation starts at 1024 px. Public discovery and waitlists use the existing gateway paths. Read availability from the World capabilities returned by the API. The footer links to Contact and says privacy and terms pages are still to come; replace that line with links once approved.
 
@@ -68,6 +68,41 @@ Real Look photos need `NEXT_PUBLIC_MEDIA_BASE_URL` set to the R2 download
 origin at build time, so the CSP allows them as images. Booking from a Look
 and the public professional profile are not built yet.
 
+## Explore
+
+`/explore` is for finding a professional; GlowFeed stays for inspiration. Guests
+can browse everything and sign in only when they confirm a booking.
+
+- One search field for a name, a GlowID (with or without `@`) or a service. It
+  searches from three characters, 350 ms after typing stops, and says so below
+  shorter text. An exact GlowID comes first.
+- A rail of the six Worlds plus All Worlds, in World tints, sits under the
+  search. On phones it scrolls sideways to the screen edge; from 640 px it
+  wraps.
+- Filters: Location (Anywhere, Near me with a radius of 5 to 100 km, or a
+  city), Price (bands in whole units of one currency), a "Taking bookings"
+  switch and Order (Best match, Nearest, price either way). Near me asks the
+  browser for the position only when chosen, keeps it in memory and never puts
+  it in the address. Nearby search only finds professionals whose address is
+  public. On phones the filters open as a bottom sheet from a Filters button
+  with a count; from 1024 px they are a sticky white panel beside the results.
+- Search, World and filters live in the address, so links, reload and Back
+  restore them.
+- Cards: the latest Look as the cover (linking to the Look) or the
+  professional's initial on the World tint, the World tag, the profile photo,
+  name (linking to the GlowID), handle and business, specialty, then Location
+  with distance, From (lowest price in the first service's currency) and Next
+  opening when the API has them. Buttons: View profile, and Book only when the
+  professional is ready for bookings; otherwise "Not taking bookings yet"
+  (Hair) or "Booking coming soon" (other Worlds). One column on phones, two
+  from 640 px.
+- Choosing a World other than Hair shows a solid World panel: booking is coming
+  soon, with the same waitlist button as GlowFeed.
+- States: skeleton cards while loading, a retry for errors, a message and
+  "Search everywhere" when location is refused or unavailable, and empty states
+  that say what to change (clear search and filters, widen to 100 km, browse
+  Hair). Twelve results at a time, with "Show more professionals".
+
 ## Booking
 
 The booking screens follow the "Book an appointment" Figma flow. Code is in
@@ -99,8 +134,9 @@ The booking screens follow the "Book an appointment" Figma flow. Code is in
 - Signed-in clients get bottom tabs on phones (GlowFeed, Explore, Booking, GlowID) and
   the same places in the header on desktop. The header puts the wordmark left,
   links in the middle, and the person's username and profile photo right, as
-  one link to their GlowID. Professionals get GlowFeed, Appointments and Add a
-  Look. Explore is shown but disabled in the bottom tabs until it is built.
+  one link to their GlowID. Professionals get GlowFeed, Explore, Appointments
+  and Add a Look. Guests see GlowFeed and Explore in the middle and Sign in and
+  Join StyleUp on the right.
 
 Not built, because the backend has no support yet: feedback after a visit,
 rescheduling, instant booking and Connect/Circles on the profile.

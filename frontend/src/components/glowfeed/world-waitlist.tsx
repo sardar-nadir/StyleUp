@@ -15,10 +15,11 @@ const isMember = (account: Account | null | undefined) =>
   account?.role === "CLIENT" || account?.role === "PROFESSIONAL";
 
 /**
- * Hair, then the five Worlds still to open. Tapping one joins its waitlist:
- * members in one tap (again to leave), guests with their email.
+ * Joining and leaving World waitlists: members in one tap (again to leave),
+ * guests with their email in the World dialog. Shared by GlowFeed's chips and
+ * Explore's Coming Soon banner.
  */
-export function WorldWaitlist() {
+export function useWorldWaitlist() {
   const { account } = useAccount();
   const member = isMember(account);
   const [joined, setJoined] = useState<string[]>([]);
@@ -84,6 +85,22 @@ export function WorldWaitlist() {
     }
   }
 
+  const dialog = asking && (
+    <LandingDialog
+      world={asking}
+      onClose={() => setAsking(null)}
+      onJoined={() => setJoined((now) => [...new Set([...now, asking.slug])])}
+    />
+  );
+
+  return { joined, pending, message, error, choose, dialog };
+}
+
+/** Hair, then the five Worlds still to open. Tapping one joins its waitlist. */
+export function WorldWaitlist() {
+  const { joined, pending, message, error, choose, dialog } =
+    useWorldWaitlist();
+
   return (
     <div className={styles.worldNote}>
       <ul aria-label="Beauty Worlds">
@@ -126,15 +143,7 @@ export function WorldWaitlist() {
             "Hair comes first. Tap another World to join its waitlist."}
         </p>
       )}
-      {asking && (
-        <LandingDialog
-          world={asking}
-          onClose={() => setAsking(null)}
-          onJoined={() =>
-            setJoined((now) => [...new Set([...now, asking.slug])])
-          }
-        />
-      )}
+      {dialog}
     </div>
   );
 }

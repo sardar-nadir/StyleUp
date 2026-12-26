@@ -14,15 +14,42 @@ import styles from "./glowfeed.module.css";
 const LINKS = {
   CLIENT: [
     { href: "/glowfeed", label: "GlowFeed" },
+    { href: "/explore", label: "Explore" },
     { href: "/bookings", label: "Bookings" },
   ],
   PROFESSIONAL: [
     { href: "/glowfeed", label: "GlowFeed" },
+    { href: "/explore", label: "Explore" },
     { href: "/studio/appointments", label: "Appointments" },
     { href: "/studio/looks/new", label: "Add a Look" },
   ],
-  ADMIN: [{ href: "/glowfeed", label: "GlowFeed" }],
+  ADMIN: [
+    { href: "/glowfeed", label: "GlowFeed" },
+    { href: "/explore", label: "Explore" },
+  ],
+  /** Guests browse GlowFeed and Explore; booking asks them to sign in. */
+  GUEST: [
+    { href: "/glowfeed", label: "GlowFeed" },
+    { href: "/explore", label: "Explore" },
+  ],
 } as const;
+
+function MainNav({ links }: { links: (typeof LINKS)[keyof typeof LINKS] }) {
+  const path = usePathname();
+  return (
+    <nav className={styles.headerNav} aria-label="Main">
+      {links.map(({ href, label }) => (
+        <Link
+          key={href}
+          href={href}
+          aria-current={path === href ? "page" : undefined}
+        >
+          {label}
+        </Link>
+      ))}
+    </nav>
+  );
+}
 
 /** The last photo shown, so it doesn't blink on every screen change. */
 let lastPhoto: { glowId: string; url: string | null } | undefined;
@@ -67,7 +94,6 @@ function useOwnPhoto(account: Account | null | undefined) {
 export function GlowFeedHeader() {
   const { account } = useAccount();
   const [photo, dropPhoto] = useOwnPhoto(account);
-  const path = usePathname();
 
   return (
     <header className={styles.header}>
@@ -83,17 +109,7 @@ export function GlowFeedHeader() {
         </Link>
         {account ? (
           <>
-            <nav className={styles.headerNav} aria-label="Main">
-              {LINKS[account.role].map(({ href, label }) => (
-                <Link
-                  key={href}
-                  href={href}
-                  aria-current={path === href ? "page" : undefined}
-                >
-                  {label}
-                </Link>
-              ))}
-            </nav>
+            <MainNav links={LINKS[account.role]} />
             <Link
               href="/glowid"
               className={styles.me}
@@ -120,12 +136,15 @@ export function GlowFeedHeader() {
             </Link>
           </>
         ) : account === null ? (
-          <nav className={styles.guest} aria-label="Account">
-            <Link href="/login">Sign in</Link>
-            <Link href="/signup" className={styles.join}>
-              Join StyleUp
-            </Link>
-          </nav>
+          <>
+            <MainNav links={LINKS.GUEST} />
+            <nav className={styles.guest} aria-label="Account">
+              <Link href="/login">Sign in</Link>
+              <Link href="/signup" className={styles.join}>
+                Join StyleUp
+              </Link>
+            </nav>
+          </>
         ) : (
           <span className={styles.mePending} aria-hidden="true" />
         )}

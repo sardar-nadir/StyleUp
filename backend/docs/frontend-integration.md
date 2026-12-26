@@ -529,15 +529,15 @@ the next applicable booking operation records the cancellation.
 Keep filters and sort fixed when passing `meta.nextCursor`. The page limit is
 1–50 and defaults to 20.
 
-| Query                                         | Behavior                                                                                                                                                                                    |
-| --------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `q`                                           | Literal case-insensitive substring, at least three characters. Display-name matches rank first, then business names, then active service names.                                             |
-| `world`, `service`, `serviceId`               | World slug, active service-name substring (at least three characters), and exact service UUID. A World without a service filter can also surface content-only professionals.                |
-| `city`, `region`, `postalCode`, `countryCode` | Case-insensitive exact matches on the same active location. Postal-code filtering requires an opted-in public address. Country codes are ISO alpha-2.                                       |
-| `latitude`, `longitude`, `radiusKm`           | Paired decimal coordinates. Radius defaults to 25 km and accepts 1–100 km. Nearby search uses opted-in locations and returns the nearest matching distance.                                 |
-| `minPriceMinor`, `maxPriceMinor`, `currency`  | Inclusive minor units. Supply the currency when filtering or sorting on price.                                                                                                              |
-| `bookingReady`                                | `true` or `false` based on the current account, matching offers and applicable weekly hours at matching locations.                                                                          |
-| `sort`                                        | `relevance`, `distance`, `price` or `-price`. Defaults to distance with coordinates, relevance otherwise. Price uses the minimum matching price in the chosen currency. GlowID breaks ties. |
+| Query                                         | Behavior                                                                                                                                                                                                |
+| --------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `q`                                           | Literal case-insensitive substring, at least three characters. An exact GlowID (with or without `@`) ranks first, then GlowID and display-name matches, then business names, then active service names. |
+| `world`, `service`, `serviceId`               | World slug, active service-name substring (at least three characters), and exact service UUID. A World without a service filter can also surface content-only professionals.                            |
+| `city`, `region`, `postalCode`, `countryCode` | Case-insensitive exact matches on the same active location. Postal-code filtering requires an opted-in public address. Country codes are ISO alpha-2.                                                   |
+| `latitude`, `longitude`, `radiusKm`           | Paired decimal coordinates. Radius defaults to 25 km and accepts 1–100 km. Nearby search uses opted-in locations and returns the nearest matching distance.                                             |
+| `minPriceMinor`, `maxPriceMinor`, `currency`  | Inclusive minor units. Supply the currency when filtering or sorting on price.                                                                                                                          |
+| `bookingReady`                                | `true` or `false` based on the current account, matching offers and applicable weekly hours at matching locations.                                                                                      |
+| `sort`                                        | `relevance`, `distance`, `price` or `-price`. Defaults to distance with coordinates, relevance otherwise. Price uses the minimum matching price in the chosen currency. GlowID breaks ties.             |
 
 Results include display name, business name, GlowID and share links, an optional
 verified public `profileImage.accessUrl`, eligible Worlds, matching locations

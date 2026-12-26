@@ -148,6 +148,34 @@
   color: var(--color-white);
 }
 
+.guest a {
+  white-space: nowrap;
+}
+
+/* The narrowest phones: keep the logo and both account links on one line. */
+@media (max-width: 374px) {
+  .headerBar {
+    gap: 8px;
+  }
+
+  .logo img {
+    width: 88px;
+  }
+
+  .guest {
+    gap: 2px;
+  }
+
+  .guest a {
+    padding-inline: 8px;
+    font-size: 13.5px;
+  }
+
+  .guest .join {
+    padding-inline: 12px;
+  }
+}
+
 .me:focus-visible,
 .headerNav a:focus-visible,
 .guest a:focus-visible,
@@ -858,6 +886,10 @@
 
   .logo {
     justify-self: start;
+  }
+
+  .guest {
+    justify-self: end;
   }
 
   .headerNav {

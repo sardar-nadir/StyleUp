@@ -89,7 +89,7 @@ export function ErrorBox({
 
 const TABS = [
   { href: "/glowfeed", label: "GlowFeed", icon: "feed" },
-  { href: null, label: "Explore", icon: "explore" },
+  { href: "/explore", label: "Explore", icon: "explore" },
   { href: "/bookings", label: "Booking", icon: "booking" },
   { href: "/glowid", label: "GlowID", icon: "glowid" },
 ] as const;
@@ -136,9 +136,8 @@ function TabIcon({ name }: { name: (typeof TABS)[number]["icon"] }) {
 }
 
 /**
- * The bottom tabs on phones. Clients get GlowFeed, Explore (disabled until
- * that screen exists), Booking and GlowID; professionals get their own tabs
- * with Create.
+ * The bottom tabs on phones. Clients get GlowFeed, Explore, Booking and
+ * GlowID; professionals get their own tabs with Create.
  */
 export function ClientTabs() {
   const { account } = useAccount();
@@ -150,22 +149,6 @@ export function ClientTabs() {
       <div className={styles.tabsSpacer} aria-hidden="true" />
       <nav className={styles.tabs} aria-label="StyleUp">
         {TABS.map((tab) => {
-          // Not built yet: shown so the tabs keep their place, but not a link.
-          if (!tab.href)
-            return (
-              <span
-                key={tab.label}
-                className={styles.tab}
-                role="link"
-                aria-disabled="true"
-                aria-label={`${tab.label}, coming later`}
-              >
-                <span className={styles.tabIcon}>
-                  <TabIcon name={tab.icon} />
-                </span>
-                {tab.label}
-              </span>
-            );
           const current = path === tab.href || path.startsWith(`${tab.href}/`);
           return (
             <Link
