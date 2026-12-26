@@ -1,16 +1,21 @@
 /**
- * Brings a guest back to the booking they started after they sign in or join.
- * Only StyleUp booking paths are kept, so this can never redirect off-site.
- * The path holds the chosen service, place and time, nothing private, and it
- * expires after an hour.
+ * Brings a guest back to the members' page they tried to open (GlowFeed,
+ * Explore, a profile, a Look or a booking) after they sign in or join. Only
+ * those StyleUp paths are kept, so this can never redirect off-site. A path
+ * holds what was on screen (a search, a service, a time), nothing private,
+ * and it expires after an hour.
  */
 const KEY = "styleup.return-to";
 const TTL_MS = 60 * 60 * 1000;
-const BOOKING_PATH = /^\/book\/[A-Za-z0-9_-]{3,40}(\?[A-Za-z0-9_\-=&.:%]*)?$/;
+const MEMBER_PATH =
+  /^\/(?:glowfeed(?:\/picks\/[A-Za-z0-9_-]{1,60})?|explore|(?:glowid|looks|p|book)\/[A-Za-z0-9_-]{3,64})(\?[A-Za-z0-9_\-=&.:%+]*)?$/;
 
 export function isReturnPath(value: unknown): value is string {
-  return typeof value === "string" && BOOKING_PATH.test(value);
+  return typeof value === "string" && MEMBER_PATH.test(value);
 }
+
+/** True for a booking someone started, which only clients can finish. */
+export const isBookingPath = (path: string) => path.startsWith("/book/");
 
 export function rememberReturn(path: string) {
   if (!isReturnPath(path)) return;

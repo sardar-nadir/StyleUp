@@ -12,7 +12,7 @@ import {
   signupPasswordProblem,
 } from "@/lib/account-validation";
 import { signupHref } from "@/lib/glow-id";
-import { peekReturn } from "@/lib/return-path";
+import { isBookingPath, peekReturn } from "@/lib/return-path";
 import {
   accountDestination,
   getAccount,
@@ -95,15 +95,18 @@ type ContinueTo = "onboarding" | "account" | "bookings";
 
 /**
  * Where a signed-in person goes next: an unfinished step first, then the page
- * they were sent from, then a booking a client started as a guest, else
- * GlowFeed for clients and the account page for professionals and admins.
+ * they were sent from, then the members' page they tried to open as a guest
+ * (a booking only for clients), else GlowFeed for clients and the account
+ * page for professionals and admins.
  */
 function signedInHome(account: Account, continueTo?: ContinueTo) {
   const destination = accountDestination(account);
   if (destination !== "/glowid") return destination;
   if (continueTo && continueTo !== "account") return `/${continueTo}`;
-  if (account.role !== "CLIENT") return destination;
-  return peekReturn() ?? "/glowfeed";
+  const back = peekReturn();
+  if (account.role !== "CLIENT")
+    return back && !isBookingPath(back) ? back : destination;
+  return back ?? "/glowfeed";
 }
 
 export function Credentials({

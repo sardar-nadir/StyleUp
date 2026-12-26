@@ -17,7 +17,7 @@ const noSubscription = () => () => {};
 
 import { Feedback, useSubmit } from "@/components/auth/auth-controls";
 import { WORLDS } from "@/components/landing/content";
-import { peekReturn } from "@/lib/return-path";
+import { isBookingPath, peekReturn } from "@/lib/return-path";
 import { request, write, type Account } from "@/lib/styleup-api";
 
 import {
@@ -642,8 +642,9 @@ function WorldsStep({
 
 function Welcome({ name, portrait }: { name: string; portrait: string }) {
   const router = useRouter();
-  // A booking started as a guest, read after hydration (storage is client-only).
-  const booking = useSyncExternalStore(
+  // The page they tried to open as a guest, often a booking, read after
+  // hydration (storage is client-only).
+  const back = useSyncExternalStore(
     noSubscription,
     peekReturn,
     () => undefined,
@@ -675,8 +676,12 @@ function Welcome({ name, portrait }: { name: string; portrait: string }) {
           )}
         </h1>
         <div className={styles.footer}>
-          <PrimaryButton onClick={() => router.push(booking ?? "/glowfeed")}>
-            {booking ? "Continue booking" : "Open GlowFeed"}
+          <PrimaryButton onClick={() => router.push(back ?? "/glowfeed")}>
+            {!back
+              ? "Open GlowFeed"
+              : isBookingPath(back)
+                ? "Continue booking"
+                : "Continue"}
           </PrimaryButton>
         </div>
       </div>

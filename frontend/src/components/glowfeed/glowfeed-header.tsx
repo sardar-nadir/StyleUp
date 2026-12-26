@@ -27,11 +27,6 @@ const LINKS = {
     { href: "/glowfeed", label: "GlowFeed" },
     { href: "/explore", label: "Explore" },
   ],
-  /** Guests browse GlowFeed and Explore; booking asks them to sign in. */
-  GUEST: [
-    { href: "/glowfeed", label: "GlowFeed" },
-    { href: "/explore", label: "Explore" },
-  ],
 } as const;
 
 function MainNav({ links }: { links: (typeof LINKS)[keyof typeof LINKS] }) {
@@ -145,15 +140,12 @@ export function GlowFeedHeader() {
             </Link>
           </>
         ) : account === null ? (
-          <>
-            <MainNav links={LINKS.GUEST} />
-            <nav className={styles.guest} aria-label="Account">
-              <Link href="/login">Sign in</Link>
-              <Link href="/signup" className={styles.join}>
-                Join StyleUp
-              </Link>
-            </nav>
-          </>
+          <nav className={styles.guest} aria-label="Account">
+            <Link href="/login">Sign in</Link>
+            <Link href="/signup" className={styles.join}>
+              Join StyleUp
+            </Link>
+          </nav>
         ) : (
           <span className={styles.mePending} aria-hidden="true" />
         )}

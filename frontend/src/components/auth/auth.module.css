@@ -683,3 +683,14 @@
 .waitlistEntries time {
   flex-shrink: 0;
 }
+
+/* The members-only gate when the session can't be checked. */
+.gate {
+  display: grid;
+  min-height: 100svh;
+  place-content: center;
+  gap: 12px;
+  padding: 24px;
+  color: var(--color-ink);
+  text-align: center;
+}

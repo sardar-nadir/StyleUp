@@ -57,7 +57,8 @@ to the media budget. `/looks/{publicId}` shows a Look with its photos (swipe
 on phones, sticky on desktop), services, prices and openings.
 
 The intro names Hair and the five Worlds still to open. Tapping one joins its
-waitlist: members in one tap (again to leave), guests with their email.
+waitlist in one tap (again to leave). Guests join waitlists by email from the
+landing page's World dialog.
 
 Until Hair professionals publish, and after the last real page, GlowFeed shows
 eight Hair picks from `src/components/glowfeed/hair-picks.ts` (photos in
@@ -69,10 +70,21 @@ Real Look photos need `NEXT_PUBLIC_MEDIA_BASE_URL` set to the R2 download
 origin at build time, so the CSP allows them as images. Booking from a Look
 and the public professional profile are not built yet.
 
+## Members only
+
+GlowFeed, Explore, GlowID profiles, Looks, professional pages and booking are
+for signed-in members. `MembersOnly` (route layouts in `src/app`) shows the
+StyleUp loader while the session is checked, then sends a guest to `/login`.
+The page they tried to open (path and search only, for an hour, StyleUp paths
+only, `src/lib/return-path.ts`) opens again after they sign in, or from
+"Continue" at the end of client onboarding; professionals return to any of
+these pages except a booking. The landing, About, Contact and account pages
+stay open to everyone. This decides what the browser shows; the API keeps its
+own rules for each request.
+
 ## Explore
 
-`/explore` is for finding a professional; GlowFeed stays for inspiration. Guests
-can browse everything and sign in only when they confirm a booking.
+`/explore` is for finding a professional; GlowFeed stays for inspiration.
 
 - The page sits on the app canvas: white with soft World-colour glows at the
   top, running behind the header, which stays clear until the page scrolls and
@@ -126,9 +138,10 @@ The booking screens follow the "Book an appointment" Figma flow. Code is in
 - Requests send an `Idempotency-Key` kept per request in session storage, so a
   double click or a retry books once. A taken or past time sends the client
   back to the times.
-- Guests choose freely; the review asks them to sign in or join. The started
-  booking (only its path) is kept for an hour in local storage and opened
-  again after sign-in, or from "Continue booking" at the end of onboarding.
+- Booking is for members, like the rest of the app (see Members only). If a
+  session ends mid-booking, the review asks them to sign in again and the
+  started booking (only its path) is opened again afterwards, or from
+  "Continue booking" at the end of onboarding.
 - `/bookings/{id}?sent=1` is "Request sent", worded from the real status.
   `/bookings` ("Your chair time") lists Upcoming, with cancelled future visits
   below, and Past with Book again. `/bookings/{id}` shows one appointment, its
@@ -137,8 +150,8 @@ The booking screens follow the "Book an appointment" Figma flow. Code is in
   the same places in the header on desktop. The header puts the wordmark left,
   links in the middle, and the person's username and profile photo right, as
   one link to their GlowID. Professionals get GlowFeed, Explore, Appointments
-  and Add a Look. Guests see GlowFeed and Explore in the middle and Sign in and
-  Join StyleUp on the right.
+  and Add a Look. A guest only meets this header where a page invites them to
+  sign in (Sign in and Join StyleUp on the right).
 
 Not built, because the backend has no support yet: feedback after a visit,
 rescheduling, instant booking and Connect/Circles on the profile.
