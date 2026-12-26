@@ -42,6 +42,7 @@ See [.env.example](.env.example) for the full annotated list.
 | `BETTER_AUTH_SECRET`                               | Auth                  | 32+ characters: `openssl rand -base64 32`.                          |
 | `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET`        | Optional              | Google sign-in. Both or neither.                                    |
 | `RESEND_API_KEY` / `EMAIL_FROM`                    | Optional              | Transactional email. Both or neither.                               |
+| `CONTACT_INBOX_EMAIL`                              | Optional              | Inbox for the `/contact` page. Needs Resend. Unset: 503.            |
 | `STYLEUP_PROXY_SECRET`                             | Deployed gateway      | Same 32-byte random hex value on both servers.                      |
 | `AUTH_RATE_LIMIT_SCALE`                            | Optional              | Multiplier for auth rate limits, 0.1 to 10. Default 1.              |
 | `DATABASE_URL`                                     | Runtime database      | Pooled URL on serverless.                                           |

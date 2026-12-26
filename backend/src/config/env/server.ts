@@ -5,6 +5,7 @@ import type { z } from "zod";
 import {
   appEnvSchema,
   bookingEnvSchema,
+  contactEnvSchema,
   authEnvSchema,
   databaseEnvSchema,
   emailEnvSchema,
@@ -31,6 +32,7 @@ export const getAuthEnv = lazyEnv(authEnvSchema);
 export const getProxyEnv = lazyEnv(proxyEnvSchema);
 export const getEmailVerificationEnv = lazyEnv(emailVerificationEnvSchema);
 export const getEmailEnv = lazyEnv(emailEnvSchema);
+export const getContactEnv = lazyEnv(contactEnvSchema);
 export const getDatabaseEnv = lazyEnv(databaseEnvSchema);
 export const getStorageEnv = lazyEnv(storageEnvSchema);
 export const getMediaEnv = lazyEnv(mediaEnvSchema);

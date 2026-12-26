@@ -92,10 +92,11 @@ async function studio(
     active?: boolean;
     verified?: boolean;
     accountId?: string;
+    glowId?: string;
   } = {},
 ) {
   const worldId = await world();
-  const glowId = "glow" + crypto.randomUUID().slice(0, 8);
+  const glowId = options.glowId ?? "glow" + crypto.randomUUID().slice(0, 8);
   let professionalId: string;
   let accountId: string;
   if (options.accountId) {
@@ -272,6 +273,25 @@ describe.skipIf(!dbEnabled)("Phase 06 discovery and minimal admin", () => {
     expect((await json(await search({ q: "york styles" }))).data).toMatchObject(
       [{ profileImage: null, portfolio: { latest: null } }],
     );
+  });
+
+  it("finds professionals by GlowID, with or without the @, exact handle first", async () => {
+    await studio("Ana Ortiz", { glowId: "curlsbyana" });
+    await studio("Bea Lind", { glowId: "curlsbyana_two" });
+    await studio("Hidden", { public: false, glowId: "curlsbyana_x" });
+    for (const q of ["curlsbyana", "@CurlsByAna"]) {
+      const page = await json(await search({ q }));
+      expect(page.data.map((item: { glowId: string }) => item.glowId)).toEqual([
+        "curlsbyana",
+        "curlsbyana_two",
+      ]);
+    }
+    // An underscore is literal, not a wildcard.
+    expect(
+      (await json(await search({ q: "byana_" }))).data.map(
+        (item: { glowId: string }) => item.glowId,
+      ),
+    ).toEqual(["curlsbyana_two"]);
   });
 
   it("combines world, service, location, price and readiness filters without duplicate professionals", async () => {

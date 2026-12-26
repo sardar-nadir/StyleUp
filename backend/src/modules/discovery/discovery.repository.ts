@@ -139,11 +139,17 @@ export async function listDiscoveryCandidates(
   );
   const priceSort = query.sort === "price" || query.sort === "-price";
   const pattern = query.q && substringPattern(query.q);
+  // People type GlowIDs with or without the @; handles are stored lowercase.
+  const handle = query.q?.replace(/^@/, "").toLowerCase();
   const ctes = [
     scopedLocations ? sql`places AS (${locationScope(query)})` : undefined,
     pattern
       ? sql`hits AS (
       SELECT id, max(weight)::int AS relevance FROM (
+        SELECT p.id, CASE WHEN g.glow_id = ${handle} THEN 4 ELSE 3 END AS weight
+        FROM professional_profiles p JOIN glow_ids g ON g.user_id = p.user_id
+        WHERE p.is_public AND g.glow_id LIKE ${substringPattern(handle ?? "")}
+        UNION ALL
         SELECT id, 3 AS weight FROM professional_profiles
         WHERE is_public AND lower(display_name) LIKE lower(${pattern})
         UNION ALL
