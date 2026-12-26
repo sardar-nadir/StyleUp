@@ -109,6 +109,7 @@ export const SECTION_LINKS = [
   { label: "GlowFeed", href: "/#glowfeed" },
   { label: "Booking", href: "/#booking" },
   { label: "FAQ", href: "/#faq" },
+  { label: "About", href: "/about" },
 ];
 
 export const FOOTER_LINKS = [
@@ -118,6 +119,7 @@ export const FOOTER_LINKS = [
   { label: "Circles", href: "/#circles" },
   { label: "Booking", href: "/#booking" },
   { label: "FAQ", href: "/#faq" },
+  { label: "About", href: "/about" },
 ];
 
 export const FAQ = [
