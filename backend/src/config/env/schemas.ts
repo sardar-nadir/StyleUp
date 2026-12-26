@@ -128,6 +128,11 @@ export const emailEnvSchema = z
     }
   });
 
+/** Where contact-page messages go. Unset: the contact endpoint answers 503. */
+export const contactEnvSchema = z.object({
+  CONTACT_INBOX_EMAIL: optional(z.email().max(254)),
+});
+
 export const storageEnvSchema = z.object({
   R2_ACCOUNT_ID: z.string().regex(/^[a-z0-9]+$/i, "must be alphanumeric"),
   R2_JURISDICTION: r2JurisdictionSchema,

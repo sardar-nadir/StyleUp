@@ -122,7 +122,7 @@ export function Footer() {
             ))}
           </nav>
           <p className={styles.footerNote}>
-            Contact, privacy and terms pages will be published before launch.
+            Privacy and terms pages will be published before launch.
           </p>
         </div>
         <div className={styles.footerBase}>

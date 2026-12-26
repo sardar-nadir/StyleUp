@@ -34,6 +34,7 @@ export function createResendTransport({
             subject: message.subject,
             text: message.text,
             html: message.html,
+            ...(message.replyTo && { reply_to: [message.replyTo] }),
           }),
           signal: AbortSignal.timeout(timeoutMs),
         });

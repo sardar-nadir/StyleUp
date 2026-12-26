@@ -364,6 +364,19 @@ read email entries with `GET /api/v1/admin/waitlist`, using the standard
 `limit` and `cursor` query parameters. Each entry contains the email, World,
 and signup time.
 
+## Contact page
+
+`POST /api/v1/contact` takes a message from the frontend's `/contact` page, from
+anyone, signed in or not: `{ topic, role?, message, name?, email?, website? }`.
+`topic` is `idea`, `problem`, `question`, `partnership` or `praise`; `role` is
+`client`, `professional` or `curious`; `message` is 10 to 2000 characters. `website` is a hidden field that people never see:
+a filled value is dropped silently with the same `{ data: { sent: true } }`.
+The message is emailed to `CONTACT_INBOX_EMAIL` (never to an address the visitor
+chooses); the visitor's `email`, when given, is only the Reply-To. Without that
+variable, or without Resend, the route answers 503 and the page says messages
+cannot be delivered yet. Limits: 5 per network per 10 minutes, and 120 per hour
+for the whole inbox.
+
 ## Image uploads (Phase 04A)
 
 1. Send `POST /api/v1/media/uploads` with `{ contentType, sizeBytes, purpose,

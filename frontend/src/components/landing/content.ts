@@ -110,6 +110,7 @@ export const SECTION_LINKS = [
   { label: "Booking", href: "/#booking" },
   { label: "FAQ", href: "/#faq" },
   { label: "About", href: "/about" },
+  { label: "Contact", href: "/contact" },
 ];
 
 export const FOOTER_LINKS = [
@@ -120,6 +121,7 @@ export const FOOTER_LINKS = [
   { label: "Booking", href: "/#booking" },
   { label: "FAQ", href: "/#faq" },
   { label: "About", href: "/about" },
+  { label: "Contact", href: "/contact" },
 ];
 
 export const FAQ = [

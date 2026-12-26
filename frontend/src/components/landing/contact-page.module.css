@@ -1,0 +1,612 @@
+/* Contact: white like the landing page. Five solid topic cards, one per kind
+   of message; the chosen one opens into a note in the same colour, and the
+   cards fold into a row of pills above it so the topic can still change. */
+.layout {
+  display: grid;
+  gap: clamp(24px, 3.5vw, 40px);
+  width: min(100% - 40px, 1180px);
+  margin-inline: auto;
+}
+
+.contact {
+  padding: calc(var(--header-height) + clamp(32px, 6vw, 80px)) 0
+    clamp(44px, 6.5vw, 84px);
+  color: var(--color-ink);
+}
+
+.intro h1,
+.head h2,
+.people h3,
+.topics strong,
+.note > label,
+.sent h2 {
+  text-transform: none;
+  font-family: var(--display);
+  font-variation-settings: var(--display-axes);
+  font-weight: var(--display-weight);
+}
+
+.intro h1 {
+  font-size: clamp(44px, 7.4vw, 104px);
+  line-height: 0.98;
+  letter-spacing: -0.03em;
+}
+
+.intro p {
+  max-width: 42ch;
+  margin-top: 16px;
+  color: var(--color-body);
+  font-size: 18px;
+  line-height: 1.55;
+}
+
+/* ------------------------------------------------------- Topic cards */
+
+.topics {
+  display: grid;
+  gap: 12px;
+  padding: 0;
+  list-style: none;
+}
+
+/* White text passes 5:1 on all six World accents; ink does not. */
+.topics button {
+  display: grid;
+  width: 100%;
+  height: 100%;
+  align-content: space-between;
+  gap: 10px;
+  padding: 22px 22px 24px;
+  border: 0;
+  border-radius: 26px;
+  background: var(--world-accent);
+  color: var(--color-white);
+  text-align: start;
+  cursor: pointer;
+  transition:
+    transform 200ms ease,
+    box-shadow 200ms ease,
+    opacity 200ms ease;
+}
+
+.topics strong {
+  font-size: clamp(26px, 1.4vw + 18px, 36px);
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+}
+
+.line {
+  max-width: 26ch;
+  font-size: 16px;
+  line-height: 1.45;
+  opacity: 0.92;
+}
+
+.topics button:focus-visible {
+  outline: 3px solid var(--color-ink);
+  outline-offset: 3px;
+}
+
+@media (hover: hover) {
+  .topics:not([data-compact]) button:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 14px 28px -18px var(--world-shade);
+  }
+}
+
+/* After a choice: one row of pills, the chosen one solid, the rest outlined. */
+.topics[data-compact] {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.topics[data-compact] button {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  padding: 0 18px;
+  border: 2px solid var(--world-accent);
+  border-radius: 999px;
+  background: var(--color-white);
+  color: var(--world-shade);
+}
+
+.topics[data-compact] button[aria-pressed="true"] {
+  background: var(--world-accent);
+  color: var(--color-white);
+}
+
+.topics[data-compact] strong {
+  font-family: inherit;
+  font-size: 16px;
+  font-weight: 650;
+  letter-spacing: 0;
+}
+
+.topics[data-compact] .line {
+  display: none;
+}
+
+/* ------------------------------------------------------------- Note */
+
+.panel {
+  padding: clamp(24px, 5vw, 64px);
+  border-radius: clamp(26px, 3vw, 40px);
+  background: var(--world-accent);
+  color: var(--color-white);
+  scroll-margin-top: calc(var(--header-height) + 20px);
+  transition: background-color 360ms ease;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .panel {
+    animation: open 380ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+}
+
+@keyframes open {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.98);
+  }
+}
+
+.note,
+.sent,
+.write,
+.side {
+  display: grid;
+  gap: 12px;
+}
+
+.note,
+.sent {
+  max-width: 760px;
+}
+
+.side {
+  gap: 16px;
+}
+
+.kicker {
+  font-size: 16px;
+  font-weight: 650;
+  opacity: 0.9;
+}
+
+.note > label {
+  margin-bottom: 10px;
+  font-size: clamp(28px, 2vw + 16px, 44px);
+  line-height: 1.08;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+.note textarea,
+.fields input {
+  width: 100%;
+  border: 0;
+  border-radius: 18px;
+  background: var(--color-white);
+  color: var(--color-ink);
+  font-family: inherit;
+  font-size: 18px;
+  line-height: 1.55;
+}
+
+.note textarea {
+  min-height: 180px;
+  padding: 18px 20px;
+  resize: vertical;
+}
+
+.note textarea::placeholder {
+  color: var(--color-muted);
+}
+
+.note textarea:focus,
+.fields input:focus {
+  outline: 3px solid var(--color-ink);
+  outline-offset: 2px;
+}
+
+.count {
+  justify-self: end;
+  font-size: 14px;
+  opacity: 0.9;
+}
+
+.choices {
+  margin: 6px 0 0;
+  padding: 0;
+  border: 0;
+}
+
+.choices legend {
+  margin-bottom: 10px;
+  font-size: 16px;
+  font-weight: 650;
+}
+
+.choices small,
+.fields small {
+  font-size: inherit;
+  font-weight: 500;
+  opacity: 0.85;
+}
+
+.choices div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.choices button,
+.toggle,
+.light {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  gap: 10px;
+  padding: 0 18px;
+  border: 1.5px solid var(--color-white);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--color-white);
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.choices button[aria-pressed="true"],
+.light {
+  background: var(--color-white);
+  color: var(--color-ink);
+}
+
+.choices button:focus-visible,
+.toggle:focus-visible,
+.light:focus-visible,
+.send:focus-visible {
+  outline: 3px solid var(--color-white);
+  outline-offset: 3px;
+}
+
+.reply {
+  display: grid;
+  gap: 14px;
+  margin-top: 8px;
+}
+
+.toggle {
+  justify-self: start;
+  padding-left: 8px;
+}
+
+/* A small switch: off is an outline, on is filled with the knob moved. */
+.switch {
+  position: relative;
+  width: 40px;
+  height: 24px;
+  border: 1.5px solid var(--color-white);
+  border-radius: 999px;
+}
+
+.switch::after {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  background: var(--color-white);
+  content: "";
+  transition: transform 180ms ease;
+}
+
+.toggle[aria-pressed="true"] .switch {
+  background: var(--color-white);
+}
+
+.toggle[aria-pressed="true"] .switch::after {
+  background: var(--world-accent);
+  transform: translateX(16px);
+}
+
+.fields {
+  display: grid;
+  gap: 12px;
+}
+
+.fields label {
+  display: grid;
+  gap: 6px;
+  font-size: 15px;
+  font-weight: 650;
+}
+
+.fields input {
+  min-height: 52px;
+  padding: 0 16px;
+}
+
+/* Kept out of view and out of the tab order; never shown to people. */
+.trap {
+  position: absolute;
+  left: -10000px;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px 20px;
+  margin-top: 14px;
+}
+
+.send {
+  min-height: 54px;
+  padding: 0 28px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--color-ink);
+  color: var(--color-white);
+  font-size: 17px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.send[aria-disabled="true"] {
+  opacity: 0.75;
+  cursor: progress;
+}
+
+.status {
+  flex: 1 1 240px;
+  font-size: 15.5px;
+  font-weight: 650;
+}
+
+.status:empty {
+  display: none;
+}
+
+/* ------------------------------------------------------------- Sent */
+
+.sentMark {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: var(--color-white)
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23111115' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E")
+    center / 28px no-repeat;
+}
+
+.sent h2 {
+  font-size: clamp(34px, 3vw + 16px, 56px);
+  line-height: 1.02;
+  letter-spacing: -0.025em;
+}
+
+.sent h2:focus {
+  outline: none;
+}
+
+.sent p {
+  max-width: 46ch;
+  font-size: 18px;
+  line-height: 1.55;
+}
+
+.light {
+  justify-self: start;
+  margin-top: 8px;
+}
+
+/* --------------------------------------------------- Who we listen to */
+
+.section {
+  padding-block: clamp(44px, 6.5vw, 84px);
+  color: var(--color-ink);
+}
+
+.head h2 {
+  max-width: 18ch;
+  font-size: var(--type-section);
+  line-height: 1.02;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+
+.head p {
+  max-width: 46ch;
+  margin-top: 16px;
+  color: var(--color-body);
+  font-size: 18px;
+  line-height: 1.55;
+}
+
+.head a {
+  color: var(--color-ink);
+  font-weight: 650;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.people {
+  display: grid;
+  gap: 16px;
+  padding: 0;
+  list-style: none;
+}
+
+/* Type only: a World-tinted card, the heading, what to tell us as a short
+   list marked with the World's dot, and a button into the note above. */
+.people > li {
+  display: grid;
+  grid-template-rows: auto auto 1fr auto;
+  align-content: start;
+  gap: 14px;
+  padding: clamp(24px, 3vw, 36px);
+  border-radius: 28px;
+  background: color-mix(in srgb, var(--world-vivid) 13%, white);
+}
+
+.people h3 {
+  color: var(--world-shade);
+  font-size: clamp(28px, 1.4vw + 18px, 38px);
+  line-height: 1.05;
+  letter-spacing: -0.015em;
+}
+
+.people p {
+  color: var(--color-body);
+  font-size: 16.5px;
+  line-height: 1.55;
+}
+
+.asks {
+  display: grid;
+  align-content: start;
+  gap: 10px;
+  margin-top: 4px;
+  padding: 16px 0 0;
+  border-top: 1.5px solid color-mix(in srgb, var(--world-accent) 30%, white);
+  list-style: none;
+}
+
+.asks li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--color-ink);
+  font-size: 16.5px;
+  font-weight: 600;
+}
+
+.asks li::before {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--world-accent);
+  content: "";
+}
+
+.personAction {
+  justify-self: start;
+  min-height: 46px;
+  margin-top: 6px;
+  padding: 0 20px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--world-accent);
+  color: var(--color-white);
+  font-size: 16px;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.personAction:focus-visible {
+  outline: 3px solid var(--color-ink);
+  outline-offset: 3px;
+}
+
+/* ---------------------------------------------------------- Answers */
+
+.answersLayout {
+  align-items: start;
+}
+
+@media (min-width: 620px) {
+  .topics:not([data-compact]) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .topics:not([data-compact]) button {
+    min-height: 200px;
+  }
+
+  .topics:not([data-compact]) li:last-child {
+    grid-column: span 2;
+  }
+
+  .fields {
+    grid-template-columns: 1.4fr 1fr;
+  }
+}
+
+@media (min-width: 700px) {
+  .people {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .people > li:last-child {
+    grid-column: span 2;
+  }
+}
+
+/* Wide: five cards in one row, tall enough to read as cards, not buttons. */
+@media (min-width: 1040px) {
+  .topics:not([data-compact]) {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+
+  .topics:not([data-compact]) li:last-child {
+    grid-column: auto;
+  }
+
+  .topics:not([data-compact]) button {
+    min-height: 280px;
+    padding: 26px 24px 28px;
+  }
+
+  /* The note beside its options, so Send stays in the first screen. */
+  .note {
+    max-width: none;
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+    column-gap: clamp(32px, 4vw, 56px);
+  }
+
+  .kicker,
+  .note > label {
+    grid-column: 1 / -1;
+  }
+
+  .write {
+    align-content: start;
+  }
+
+  .note textarea {
+    min-height: 280px;
+  }
+
+  .side {
+    align-content: start;
+  }
+
+  .choices {
+    margin-top: 0;
+  }
+
+  .fields {
+    grid-template-columns: 1fr;
+  }
+
+  .people {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .people > li:last-child {
+    grid-column: auto;
+  }
+
+  .answersLayout {
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+    column-gap: clamp(40px, 6vw, 96px);
+  }
+}

@@ -3,6 +3,8 @@ export interface EmailMessage {
   subject: string;
   text: string;
   html: string;
+  /** Optional reply address: the provider sets it as Reply-To. */
+  replyTo?: string;
 }
 
 /** Provider abstraction: swap Resend for another service without touching callers. */
