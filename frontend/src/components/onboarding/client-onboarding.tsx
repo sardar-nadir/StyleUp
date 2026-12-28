@@ -16,6 +16,7 @@ import {
 const noSubscription = () => () => {};
 
 import { Feedback, useSubmit } from "@/components/auth/auth-controls";
+import { MemberPage } from "@/components/glowfeed/glowfeed-header";
 import { WORLDS } from "@/components/landing/content";
 import { isBookingPath, peekReturn } from "@/lib/return-path";
 import { request, write, type Account } from "@/lib/styleup-api";
@@ -89,6 +90,14 @@ function savedStep(account: Account): Step {
 }
 
 export function ClientOnboarding({ account }: { account: Account }) {
+  return (
+    <MemberPage className={styles.canvas}>
+      <Steps account={account} />
+    </MemberPage>
+  );
+}
+
+function Steps({ account }: { account: Account }) {
   const [step, setStep] = useState<Step>(() => savedStep(account));
   const [photo, setPhoto] = useState<Photo>();
   const [crop, setCrop] = useState<Crop>(CENTERED);
@@ -241,14 +250,6 @@ function ProfilePreview({
   const area = city.trim();
   return (
     <aside className={`world-blend ${styles.aside}`} aria-hidden="true">
-      <Image
-        className={styles.asideMark}
-        src="/styleup/styleup-footer.svg"
-        alt=""
-        width={132}
-        height={44}
-        unoptimized
-      />
       <div className={styles.card}>
         <span className={styles.cardRing}>
           {photo ? (

@@ -163,6 +163,7 @@ export const currentAccount = () => checking ?? getAccount();
 
 export async function signOut() {
   await write("/api/auth/sign-out", {});
+  forgetPages();
   known = undefined;
   checking = undefined;
   memberHint(false);

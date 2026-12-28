@@ -7,7 +7,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Loading } from "@/components/ui/loading";
 import { useAccount } from "@/components/auth/auth-controls";
 import { formatPrice } from "@/components/glowfeed/feed-api";
-import { GlowFeedHeader } from "@/components/glowfeed/glowfeed-header";
+import { MemberPage } from "@/components/glowfeed/glowfeed-header";
 import { LookPhoto } from "@/components/glowfeed/feed-media";
 import { keepPage, pagesVersion, recallPage } from "@/lib/page-cache";
 import { errorMessage } from "@/lib/styleup-api";
@@ -21,7 +21,7 @@ import {
   type Booking,
   type BookingDetail,
 } from "./booking-api";
-import { ClientTabs, ErrorBox, useNow } from "./booking-shared";
+import { ErrorBox, useNow } from "./booking-shared";
 import { formatInZone, formatTime } from "./booking-time";
 import styles from "./booking.module.css";
 
@@ -248,11 +248,9 @@ type ListState = {
 /** "Your chair time": the client's upcoming and past appointments. */
 export function MyBookings() {
   return (
-    <div className={styles.appPage}>
-      <GlowFeedHeader />
+    <MemberPage className={styles.appPage} guestHeader>
       <ClientOnly continueTo="bookings">{() => <BookingList />}</ClientOnly>
-      <ClientTabs />
-    </div>
+    </MemberPage>
   );
 }
 

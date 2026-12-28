@@ -9,6 +9,7 @@ import { useAccount } from "@/components/auth/auth-controls";
 import { ErrorBox, useRemote } from "@/components/booking/booking-shared";
 import booking from "@/components/booking/booking.module.css";
 import { Profile } from "@/components/booking/professional-profile";
+import { MemberPage } from "@/components/glowfeed/glowfeed-header";
 import { OwnerProfile } from "@/components/studio/owner-profile";
 import { accountDestination, type Account } from "@/lib/styleup-api";
 
@@ -63,31 +64,35 @@ function PublicGlowId({
     "We couldn’t load this GlowID.",
   );
 
-  if (state.status === "loading")
-    return (
-      <main aria-busy="true">
-        <Loading screen label="Opening GlowID…" />
-      </main>
-    );
-  if (state.status === "error")
-    return (
-      <main className={booking.unavailable}>
-        <ErrorBox message={state.message} retry={retry} />
-      </main>
-    );
-  if (state.status === "missing")
-    return (
-      <main className={booking.unavailable}>
-        <h1>This GlowID isn’t available</h1>
-        <p>It may be private, or the link may have changed.</p>
-        <Link href="/glowfeed" className={booking.primary}>
-          Open GlowFeed
-        </Link>
-      </main>
-    );
-  if (state.data.type === "CLIENT")
-    return <ClientPage client={state.data} account={account} />;
-  return <Profile pro={state.data} />;
+  const card = state.status === "ready" && state.data.type === "CLIENT";
+  return (
+    <MemberPage
+      className={card ? "world-blend" : booking.underTabs}
+      blend={card}
+    >
+      {state.status === "loading" ? (
+        <main aria-busy="true">
+          <Loading screen label="Opening GlowID…" />
+        </main>
+      ) : state.status === "error" ? (
+        <main className={booking.unavailable}>
+          <ErrorBox message={state.message} retry={retry} />
+        </main>
+      ) : state.status === "missing" ? (
+        <main className={booking.unavailable}>
+          <h1>This GlowID isn’t available</h1>
+          <p>It may be private, or the link may have changed.</p>
+          <Link href="/glowfeed" className={booking.primary}>
+            Open GlowFeed
+          </Link>
+        </main>
+      ) : state.data.type === "CLIENT" ? (
+        <ClientPage client={state.data} account={account} />
+      ) : (
+        <Profile pro={state.data} />
+      )}
+    </MemberPage>
+  );
 }
 
 function ClientPage({
@@ -98,7 +103,7 @@ function ClientPage({
   account: Account | null;
 }) {
   return (
-    <main className={`world-blend ${styles.home}`}>
+    <main className={styles.home}>
       <div className={`${styles.homeInner} ${styles.public}`}>
         <PublicCard client={client} heading="h1" />
         <Link href={account ? "/glowfeed" : "/signup"} className={styles.white}>

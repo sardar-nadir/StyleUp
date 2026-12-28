@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useId, useState, type MouseEvent, type ReactNode } from "react";
 
 import { Loading } from "@/components/ui/loading";
-import { SignOutButton, useSignOut } from "@/components/auth/sign-out";
+import { useSignOut } from "@/components/auth/sign-out";
 import { isExpired, listBookings } from "@/components/booking/booking-api";
 import {
   BackLink,
@@ -16,12 +16,12 @@ import page from "@/components/booking/booking.module.css";
 import { ProfessionalProfile } from "@/components/booking/professional-profile";
 import { formatPrice } from "@/components/glowfeed/feed-api";
 import { LookPhoto } from "@/components/glowfeed/feed-media";
+import { MemberPage } from "@/components/glowfeed/glowfeed-header";
 import { fitName } from "@/lib/fit-name";
 import { type Account } from "@/lib/styleup-api";
 
 import styles from "./owner-profile.module.css";
 import { Panel } from "./panel";
-import { ProTabs } from "./pro-tabs";
 import {
   getExceptions,
   getLocations,
@@ -160,10 +160,10 @@ export function OwnerProfile({ account }: { account: Account }) {
         }}
       />
     );
-  if (state.status === "ready")
-    return (
-      // The page colour covers the room under the bottom tabs too.
-      <div className={page.underTabs}>
+  return (
+    // The page colour covers the navbar and the room under the bottom tabs too.
+    <MemberPage className={page.underTabs}>
+      {state.status === "ready" ? (
         <Owner
           studio={state.data}
           account={account}
@@ -173,26 +173,23 @@ export function OwnerProfile({ account }: { account: Account }) {
             window.scrollTo({ top: 0, behavior: "instant" });
           }}
         />
-        <ProTabs />
-      </div>
-    );
-  if (state.status === "loading")
-    return (
-      <main aria-busy="true">
-        <Loading screen label="Opening GlowID…" />
-      </main>
-    );
-  return (
-    <main className={page.unavailable}>
-      <ErrorNote
-        message={
-          state.status === "error"
-            ? state.message
-            : "We couldn’t find your GlowID."
-        }
-        retry={reload}
-      />
-    </main>
+      ) : state.status === "loading" ? (
+        <main aria-busy="true">
+          <Loading screen label="Opening GlowID…" />
+        </main>
+      ) : (
+        <main className={page.unavailable}>
+          <ErrorNote
+            message={
+              state.status === "error"
+                ? state.message
+                : "We couldn’t find your GlowID."
+            }
+            retry={reload}
+          />
+        </main>
+      )}
+    </MemberPage>
   );
 }
 
@@ -231,7 +228,7 @@ function Owner({
   }
 
   return (
-    <main className={`${page.profile} ${styles.owner}`}>
+    <main className={page.profile}>
       <div className={page.profilePhoto}>
         <StudioPhoto
           accessUrl={profile.avatar?.accessUrl}
@@ -249,10 +246,9 @@ function Owner({
           {profile.avatar ? "Change photo" : "Add a photo"}
         </button>
       </div>
-      <SignOutButton role={account.role} className={styles.leave} />
 
       <div className={page.profileBody}>
-        <div className={`${page.profileIntro} ${styles.intro}`}>
+        <div className={page.profileIntro}>
           <h1 className={page.profileName} style={fitName(profile.displayName)}>
             {profile.displayName}
           </h1>

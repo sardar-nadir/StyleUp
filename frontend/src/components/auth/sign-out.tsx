@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 
+import { forgetReturn } from "@/lib/return-path";
 import { signOut, type Account } from "@/lib/styleup-api";
 
 import { useSubmit } from "./auth-controls";
@@ -14,6 +15,8 @@ export function useSignOut(role?: Account["role"]) {
   const leave = () =>
     void run(async () => {
       await signOut();
+      // Signing in again starts at GlowFeed, not where this session began.
+      forgetReturn();
       if (role) router.replace(`/login?role=${role.toLowerCase()}`);
       else window.location.reload();
     }, "We couldn’t sign you out. Try again.");

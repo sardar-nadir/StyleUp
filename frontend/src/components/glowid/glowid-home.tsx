@@ -3,18 +3,14 @@
 import Link from "next/link";
 import { useId, useRef, useState, type ReactNode } from "react";
 
-import { SignOutButton } from "@/components/auth/sign-out";
+import { MemberPage } from "@/components/glowfeed/glowfeed-header";
 import { Loading } from "@/components/ui/loading";
 import {
   listBookings,
   statusLabel,
   type Booking,
 } from "@/components/booking/booking-api";
-import {
-  ClientTabs,
-  useNow,
-  useRemote,
-} from "@/components/booking/booking-shared";
+import { useNow, useRemote } from "@/components/booking/booking-shared";
 import { formatInZone, formatTime } from "@/components/booking/booking-time";
 import { zoneOf } from "@/components/booking/my-bookings";
 import { WORLDS } from "@/components/landing/content";
@@ -59,18 +55,11 @@ export function GlowIdHome({ account }: { account: Account }) {
     "glowid",
   );
   return (
-    // The blend covers the room under the bottom tabs too, not just the card.
-    <div className={`world-blend ${styles.page}`}>
+    // The blend covers the navbar and the room under the bottom tabs too.
+    <MemberPage className={`world-blend ${styles.page}`} blend>
       <main className={styles.home}>
         <div className={styles.homeInner}>
-          <header className={styles.homeTop}>
-            <h1>GlowID</h1>
-            <nav aria-label="StyleUp" className={styles.homeNav}>
-              <Link href="/glowfeed">GlowFeed</Link>
-              <Link href="/bookings">Bookings</Link>
-            </nav>
-            <SignOutButton role={account.role} />
-          </header>
+          <h1 className={styles.srOnly}>GlowID</h1>
           {state.status === "ready" ? (
             <Home {...state.data} account={account} />
           ) : state.status === "loading" ? (
@@ -87,8 +76,7 @@ export function GlowIdHome({ account }: { account: Account }) {
           )}
         </div>
       </main>
-      <ClientTabs />
-    </div>
+    </MemberPage>
   );
 }
 

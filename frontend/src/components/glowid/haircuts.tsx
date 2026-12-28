@@ -10,7 +10,7 @@ import {
   type Booking,
   type BookingDetail,
 } from "@/components/booking/booking-api";
-import { ClientTabs, useRemote } from "@/components/booking/booking-shared";
+import { useRemote } from "@/components/booking/booking-shared";
 import { formatInZone } from "@/components/booking/booking-time";
 import {
   ReferencePhoto,
@@ -32,12 +32,9 @@ export function HaircutsPage() {
   return (
     <StudioGate role="CLIENT">
       {() => (
-        <>
-          <StudioScreen title="Haircut history">
-            <Haircuts />
-          </StudioScreen>
-          <ClientTabs />
-        </>
+        <StudioScreen title="Haircut history">
+          <Haircuts />
+        </StudioScreen>
       )}
     </StudioGate>
   );

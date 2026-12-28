@@ -14,7 +14,7 @@ import {
   type PublicLook,
 } from "./feed-api";
 import { LookPhoto, StaticPhoto } from "./feed-media";
-import { GlowFeedHeader } from "./glowfeed-header";
+import { MemberPage } from "./glowfeed-header";
 import styles from "./glowfeed.module.css";
 import type { HairPick } from "./hair-picks";
 import { ShareButton } from "./share-button";
@@ -41,8 +41,7 @@ function LookLayout({
   children: ReactNode;
 }) {
   return (
-    <div className={styles.page}>
-      <GlowFeedHeader />
+    <MemberPage className={styles.page}>
       <main
         id="main-content"
         className={styles.look}
@@ -54,7 +53,7 @@ function LookLayout({
           {children}
         </div>
       </main>
-    </div>
+    </MemberPage>
   );
 }
 

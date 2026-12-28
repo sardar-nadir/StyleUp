@@ -10,6 +10,7 @@ import {
   type PublicLook,
 } from "@/components/glowfeed/feed-api";
 import { LookPhoto } from "@/components/glowfeed/feed-media";
+import { MemberPage } from "@/components/glowfeed/glowfeed-header";
 import { ShareButton } from "@/components/glowfeed/share-button";
 
 import { fitName } from "@/lib/fit-name";
@@ -34,16 +35,22 @@ function cover(look: PublicLook) {
  * A professional's public profile: their work, their menu, and a way to book.
  * With `preview`, the signed-in owner's own page, shown even while hidden.
  */
-export function ProfessionalProfile({
-  identifier,
-  preview = false,
-  onExit,
-}: {
+export function ProfessionalProfile(props: ProfileProps) {
+  return (
+    <MemberPage className={styles.underTabs}>
+      <LoadedProfile {...props} />
+    </MemberPage>
+  );
+}
+
+type ProfileProps = {
   identifier: string;
   preview?: boolean;
   /** Leaves "View as public" when opened from the owner's GlowID page. */
   onExit?: () => void;
-}) {
+};
+
+function LoadedProfile({ identifier, preview = false, onExit }: ProfileProps) {
   const [state, retry] = useRemote(
     preview ? "preview" : identifier,
     (signal) =>

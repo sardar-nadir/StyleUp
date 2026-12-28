@@ -17,7 +17,7 @@
 }
 
 .home {
-  min-height: 100svh;
+  min-height: calc(100svh - var(--bar, 0px));
 }
 
 .homeInner {
@@ -26,38 +26,18 @@
   padding: max(22px, env(safe-area-inset-top)) var(--gutter) 28px;
 }
 
-.homeTop {
-  display: flex;
-  min-height: 48px;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
+/* The navbar above already leaves room. */
+.page .homeInner {
+  padding-top: 0;
 }
 
-.homeTop h1 {
-  font: var(--display-weight) 38px / 1 var(--display);
-  font-variation-settings: var(--display-axes);
-  letter-spacing: -0.02em;
-}
-
-.homeNav {
-  display: none;
-  gap: 26px;
-}
-
-.homeNav a {
-  display: inline-flex;
-  min-height: 44px;
-  align-items: center;
-  color: inherit;
-  font-size: 15px;
-  font-weight: 650;
-  text-decoration: none;
-}
-
-.homeNav a:hover {
-  text-decoration: underline;
-  text-underline-offset: 4px;
+.srOnly {
+  position: absolute;
+  overflow: hidden;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 .homeGrid,
@@ -233,7 +213,7 @@
   min-width: 0;
   gap: 16px;
   /* Clear of the bottom tabs when it is scrolled into view. */
-  scroll-margin-block: 16px 100px;
+  scroll-margin-block: calc(var(--bar, 0px) + 16px) 100px;
 }
 
 .action {
@@ -529,21 +509,7 @@
 @media (min-width: 960px) {
   .page .homeInner {
     width: min(100%, 1040px);
-    padding: 32px 40px;
-  }
-
-  /* Links in the middle, as in the app header. */
-  .homeTop {
-    display: grid;
-    grid-template-columns: 1fr auto 1fr;
-  }
-
-  .homeTop > :last-child {
-    justify-self: end;
-  }
-
-  .homeNav {
-    display: flex;
+    padding: 0 40px 32px;
   }
 
   .homeGrid {

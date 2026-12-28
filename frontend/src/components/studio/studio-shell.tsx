@@ -17,6 +17,7 @@ import { Loading } from "@/components/ui/loading";
 import { useAccount } from "@/components/auth/auth-controls";
 import { StepBar } from "@/components/ui/step-bar";
 import { signedImageUrl } from "@/components/glowfeed/feed-api";
+import { MemberPage } from "@/components/glowfeed/glowfeed-header";
 import {
   accountDestination,
   type Account,
@@ -111,23 +112,25 @@ export function StudioGate({
     );
   if (account && account.role !== role)
     return (
-      <main className={styles.screen}>
-        <div className={styles.screenInner}>
-          <h1 className={styles.title}>
-            {role === "CLIENT" ? "For clients" : "For professionals"}
-          </h1>
-          <p className={styles.lede}>
-            {role === "CLIENT"
-              ? "These settings are part of a client account."
-              : "Studio tools are part of a professional account."}
-          </p>
-          <p className={styles.note}>
-            <Link href="/glowid" className={styles.outline}>
-              Open your GlowID
-            </Link>
-          </p>
-        </div>
-      </main>
+      <MemberPage className={styles.canvas}>
+        <main className={styles.screen}>
+          <div className={styles.screenInner}>
+            <h1 className={styles.title}>
+              {role === "CLIENT" ? "For clients" : "For professionals"}
+            </h1>
+            <p className={styles.lede}>
+              {role === "CLIENT"
+                ? "These settings are part of a client account."
+                : "Studio tools are part of a professional account."}
+            </p>
+            <p className={styles.note}>
+              <Link href="/glowid" className={styles.outline}>
+                Open your GlowID
+              </Link>
+            </p>
+          </div>
+        </main>
+      </MemberPage>
     );
   return (
     <main aria-busy="true">
@@ -262,41 +265,43 @@ export function StudioScreen({
     );
 
   return (
-    <main className={styles.screen}>
-      <div className={styles.screenInner}>
-        {step >= 0 && (
-          <div className={styles.setup}>
-            <div className={styles.setupLine}>
-              <span>
-                Step {step + 1} of {SETUP.length}
-              </span>
-              <Link href="/glowid" className={styles.later} onClick={leave}>
-                Set up later
-              </Link>
+    <MemberPage className={styles.canvas} onLeave={leave}>
+      <main className={styles.screen}>
+        <div className={styles.screenInner}>
+          {step >= 0 && (
+            <div className={styles.setup}>
+              <div className={styles.setupLine}>
+                <span>
+                  Step {step + 1} of {SETUP.length}
+                </span>
+                <Link href="/glowid" className={styles.later} onClick={leave}>
+                  Set up later
+                </Link>
+              </div>
+              <StepBar current={step + 1} total={SETUP.length} />
             </div>
-            <StepBar current={step + 1} total={SETUP.length} />
+          )}
+          <div className={styles.screenTop}>
+            <Link
+              href={step > 0 ? SETUP[step - 1]!.href : back}
+              className={styles.back}
+              aria-label={
+                step > 0 ? `Back to ${SETUP[step - 1]!.label}` : backLabel
+              }
+              onClick={leave}
+            >
+              <BackIcon />
+            </Link>
+            {action}
           </div>
-        )}
-        <div className={styles.screenTop}>
-          <Link
-            href={step > 0 ? SETUP[step - 1]!.href : back}
-            className={styles.back}
-            aria-label={
-              step > 0 ? `Back to ${SETUP[step - 1]!.label}` : backLabel
-            }
-            onClick={leave}
-          >
-            <BackIcon />
-          </Link>
-          {action}
+          <h1 className={styles.title} ref={heading} tabIndex={-1}>
+            {title}
+          </h1>
+          {lede && <p className={styles.lede}>{lede}</p>}
+          {children}
         </div>
-        <h1 className={styles.title} ref={heading} tabIndex={-1}>
-          {title}
-        </h1>
-        {lede && <p className={styles.lede}>{lede}</p>}
-        {children}
-      </div>
-    </main>
+      </main>
+    </MemberPage>
   );
 }
 

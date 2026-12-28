@@ -114,6 +114,7 @@ export function Onboarding({ account }: { account: Account }) {
   if (professional)
     return (
       <AuthShell
+        member
         role="PROFESSIONAL"
         progress={{ current: 1, total: SETUP.length }}
         title="Find your Beauty Worlds"
@@ -125,6 +126,7 @@ export function Onboarding({ account }: { account: Account }) {
 
   return (
     <AuthShell
+      member
       role="CLIENT"
       progress={{ current: step, total: 2 }}
       title={step === 1 ? "Where are you based?" : "Find your Beauty Worlds"}
@@ -526,7 +528,7 @@ export function AccountHome({ account }: { account: Account }) {
   const task = useSubmit(true);
 
   return (
-    <AuthShell title="Your StyleUp account" description={account.name}>
+    <AuthShell member title="Your StyleUp account" description={account.name}>
       <div className={styles.accountInfo}>
         <p>{account.email}</p>
         <p>Administrator account</p>

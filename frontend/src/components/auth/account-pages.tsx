@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 
 import { Loading } from "@/components/ui/loading";
+import { MemberPage } from "@/components/glowfeed/glowfeed-header";
 import { ClientOnboarding } from "@/components/onboarding/client-onboarding";
 
 import { AccountHome, Onboarding, ProtectedAccount } from "./glowid-onboarding";
@@ -31,9 +32,11 @@ function OwnPage({ glowId }: { glowId: string | null }) {
     );
   }, [glowId, router]);
   return (
-    <main aria-busy="true">
-      <Loading screen label="Opening GlowID…" />
-    </main>
+    <MemberPage>
+      <main aria-busy="true">
+        <Loading screen label="Opening GlowID…" />
+      </main>
+    </MemberPage>
   );
 }
 

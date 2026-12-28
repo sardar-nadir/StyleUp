@@ -87,7 +87,9 @@ StyleUp loader while the session is checked, then sends a guest to `/login`.
 The page they tried to open (path and search only, for an hour, StyleUp paths
 only, `src/lib/return-path.ts`) opens again after they sign in, or from
 "Continue" at the end of client onboarding; professionals return to any of
-these pages except a booking. The landing, About, Contact and account pages
+these pages except a booking. Otherwise signing in opens GlowFeed for clients
+and professionals alike, never their own GlowID, and signing out forgets the
+saved page. The landing, About, Contact and account pages
 stay open to everyone. This decides what the browser shows; the API keeps its
 own rules for each request.
 
@@ -161,13 +163,14 @@ The booking screens follow the "Book an appointment" Figma flow. Code is in
   `/bookings` ("Your chair time") lists Upcoming, with cancelled future visits
   below, and Past with Book again. `/bookings/{id}` shows one appointment, its
   references and Cancel visit.
-- Signed-in clients get bottom tabs on phones (GlowFeed, Explore, Booking, GlowID) and
-  the same places in the header on desktop. The header puts the wordmark left,
-  links in the middle with GlowID last, and Sign out right. On phones the middle
-  shows only GlowID. Professionals get GlowFeed, Explore, Appointments, Add a
-  Look and GlowID. Sign out (`auth/sign-out.tsx`) is also at the top right of
-  both owners' GlowID pages, and stays in Settings. A guest only meets this header where a page invites them to
-  sign in (Sign in and Join StyleUp on the right).
+- `MemberPage` supplies the shared navbar for signed-in app screens, including
+  GlowFeed, Explore, GlowID, onboarding, studio editors and booking. Desktop
+  places the wordmark on the left, destinations in the middle and Sign out on
+  the right. Mobile keeps GlowID in the header and places the full set of tabs
+  at the bottom. Clients get Bookings. Professionals get Appointments and Add
+  a Look, shown as Booking and Create in the mobile bar. Studio and booking
+  actions sit above the mobile tabs. Both bars respect unsaved editor changes.
+  Landing, About and Contact use the public site menu.
 
 Not built, because the backend has no support yet: feedback after a visit,
 rescheduling, instant booking and Connect/Circles on the profile.
@@ -240,7 +243,7 @@ per World and take the World colour when chosen. A chosen photo opens in a
 framing editor in the portrait shape: drag (or arrow keys) to reposition,
 pinch, the slider or +/− to zoom up to 3×. Only the framed area is uploaded.
 From 960px the steps move to the right half and the whole left half, edge to
-edge, is the World blend: the logo at the top, a white profile card in the
+edge, is the World blend: a white profile card in the
 middle (the framed photo in a six-World ring, name, GlowID, then area and
 chosen Worlds as tinted chips), and "One GlowID. Six Beauty Worlds." in large
 white display type at the bottom. The card updates as the client answers and

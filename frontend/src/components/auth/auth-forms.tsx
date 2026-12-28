@@ -15,6 +15,7 @@ import { signupHref } from "@/lib/glow-id";
 import { isBookingPath, peekReturn } from "@/lib/return-path";
 import {
   accountDestination,
+  ownGlowIdPath,
   getAccount,
   RequestError,
   write,
@@ -96,17 +97,22 @@ type ContinueTo = "onboarding" | "account" | "bookings";
 /**
  * Where a signed-in person goes next: an unfinished step first, then the page
  * they were sent from, then the members' page they tried to open as a guest
- * (a booking only for clients), else GlowFeed for clients and the account
- * page for professionals and admins.
+ * (a booking only for clients), else GlowFeed. Their own GlowID is never
+ * reopened, and admins, who have no feed of their own, get the account page.
  */
 function signedInHome(account: Account, continueTo?: ContinueTo) {
   const destination = accountDestination(account);
-  if (destination !== "/glowid") return destination;
-  if (continueTo && continueTo !== "account") return `/${continueTo}`;
+  if (destination !== "/glowid" || account.role === "ADMIN") return destination;
+  if (continueTo === "onboarding") return "/onboarding";
+  if (continueTo === "bookings" && account.role === "CLIENT")
+    return "/bookings";
   const back = peekReturn();
-  if (account.role !== "CLIENT")
-    return back && !isBookingPath(back) ? back : destination;
-  return back ?? "/glowfeed";
+  const usable =
+    back &&
+    back.split("?")[0]?.toLowerCase() !==
+      ownGlowIdPath(account).toLowerCase() &&
+    (account.role === "CLIENT" || !isBookingPath(back));
+  return usable ? back : "/glowfeed";
 }
 
 export function Credentials({
@@ -175,6 +181,7 @@ export function Credentials({
         accent="StyleUp"
         description="How will you use StyleUp?"
         accountPicker
+        member={Boolean(session.account)}
       >
         {initialGlowId && !session.account && (
           <p className={styles.pickerHandle}>
@@ -589,7 +596,7 @@ export function VerifyEmail({
 
   if (shouldContinue) {
     return (
-      <AuthShell title="Continue to StyleUp">
+      <AuthShell title="Continue to StyleUp" member={Boolean(account)}>
         <p className={styles.related}>
           <Link href={next}>Continue</Link>
         </p>
@@ -608,6 +615,7 @@ export function VerifyEmail({
   return (
     <AuthShell
       title="Verify your email"
+      member={Boolean(account)}
       description={
         failed
           ? "This verification link is invalid or has expired. Request a fresh link below."
@@ -627,9 +635,7 @@ export function VerifyEmail({
         <Feedback error={policyError} />
       ) : account?.emailVerified ? (
         <p className={styles.related}>
-          <Link href={accountDestination(account)}>
-            Continue to your account
-          </Link>
+          <Link href={next}>Continue to StyleUp</Link>
         </p>
       ) : account || (session.account === null && policy) ? (
         <>

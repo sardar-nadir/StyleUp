@@ -14,6 +14,7 @@ import {
   type PublicLook,
 } from "@/components/glowfeed/feed-api";
 import { LookPhoto } from "@/components/glowfeed/feed-media";
+import { MemberPage } from "@/components/glowfeed/glowfeed-header";
 import { uploadPrivateImage } from "@/components/onboarding/profile-photo";
 import { forgetReturn, rememberReturn } from "@/lib/return-path";
 import { errorMessage, request, RequestError } from "@/lib/styleup-api";
@@ -103,6 +104,14 @@ const place = (location?: PublicLocation) =>
  * refresh and shared links keep it; times come only from the server.
  */
 export function BookingFlow({ identifier }: { identifier: string }) {
+  return (
+    <MemberPage>
+      <Flow identifier={identifier} />
+    </MemberPage>
+  );
+}
+
+function Flow({ identifier }: { identifier: string }) {
   const router = useRouter();
   const params = useSearchParams();
   const selection = useMemo(

@@ -12,8 +12,7 @@ import {
   type ReactNode,
 } from "react";
 
-import { ClientTabs } from "@/components/booking/booking-shared";
-import { GlowFeedHeader } from "@/components/glowfeed/glowfeed-header";
+import { MemberPage } from "@/components/glowfeed/glowfeed-header";
 import feedStyles from "@/components/glowfeed/glowfeed.module.css";
 import { useWorldWaitlist } from "@/components/glowfeed/world-waitlist";
 import { WORLDS } from "@/components/landing/content";
@@ -385,8 +384,7 @@ export function Explore() {
   const controls = <FilterControls filters={filters} update={update} />;
 
   return (
-    <div className={feedStyles.page}>
-      <GlowFeedHeader />
+    <MemberPage className={feedStyles.page}>
       <main id="main-content" className={styles.main}>
         <div className={styles.intro}>
           <h1>Explore</h1>
@@ -664,7 +662,6 @@ export function Explore() {
           </div>
         </dialog>
       )}
-      <ClientTabs />
-    </div>
+    </MemberPage>
   );
 }

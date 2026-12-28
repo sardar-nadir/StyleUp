@@ -54,7 +54,7 @@
 
 .loading[data-screen] {
   --dot: 30px;
-  min-height: 100svh;
+  min-height: calc(100svh - var(--bar, 0px));
   align-content: center;
   gap: 40px;
   background:

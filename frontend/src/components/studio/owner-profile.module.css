@@ -15,29 +15,10 @@
   font-size: 96px;
 }
 
-.owner {
-  position: relative;
-}
-
-/* Top right of the page: over the photo on phones, beside it on desktop. */
-.leave {
-  position: absolute;
-  z-index: 1;
-  top: max(14px, env(safe-area-inset-top));
-  right: 14px;
-}
-
-.owner .leave button {
-  border-color: transparent;
-  background: var(--color-white);
-  box-shadow: 0 6px 16px -8px #11111566;
-}
-
-/* Beside the back button on phones, which leaves the right to Sign out. */
 .photoEdit {
   position: absolute;
   top: max(14px, env(safe-area-inset-top));
-  left: 66px;
+  right: 14px;
   display: inline-flex;
   min-height: 44px;
   align-items: center;
@@ -267,26 +248,5 @@
 @media (max-width: 359px) {
   .actions {
     flex-wrap: wrap;
-  }
-}
-
-@media (min-width: 960px) {
-  .leave {
-    right: 28px;
-  }
-
-  .owner .leave button {
-    border-color: #11111533;
-    box-shadow: none;
-  }
-
-  .photoEdit {
-    right: 14px;
-    left: auto;
-  }
-
-  /* Keeps a large name clear of Sign out on short windows. */
-  .owner .intro {
-    margin-top: clamp(72px, 8vh, 96px);
   }
 }

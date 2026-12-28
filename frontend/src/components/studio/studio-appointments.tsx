@@ -34,7 +34,6 @@ import { formatPrice } from "@/components/glowfeed/feed-api";
 import { LookPhoto } from "@/components/glowfeed/feed-media";
 import { errorMessage, RequestError } from "@/lib/styleup-api";
 
-import { ProTabs } from "./pro-tabs";
 import { getStudio } from "./studio-api";
 import { ErrorNote, StudioScreen } from "./studio-shell";
 import styles from "./studio.module.css";
@@ -578,83 +577,79 @@ export function StudioAppointments() {
   }
 
   return (
-    <>
-      <StudioScreen title="Appointments">
-        <div className={styles.segments} role="tablist" aria-label="Show">
-          {VIEWS.map((item) => (
+    <StudioScreen title="Appointments">
+      <div className={styles.segments} role="tablist" aria-label="Show">
+        {VIEWS.map((item) => (
+          <button
+            key={item.key}
+            type="button"
+            role="tab"
+            id={`appointments-${item.key}`}
+            aria-selected={view === item.key}
+            aria-controls="appointments-panel"
+            className={styles.segment}
+            onClick={() => {
+              setMessage("");
+              setNow(Date.now());
+              router.replace(
+                item.key === "requests"
+                  ? "/studio/appointments"
+                  : `/studio/appointments?view=${item.key}`,
+                { scroll: false },
+              );
+            }}
+          >
+            {item.label}
+          </button>
+        ))}
+      </div>
+      <p className={styles.status} role="status">
+        {message}
+      </p>
+      <div
+        id="appointments-panel"
+        role="tabpanel"
+        aria-labelledby={`appointments-${view}`}
+      >
+        {state.status === "loading" ? (
+          <Loading label="Loading appointments…" />
+        ) : state.status !== "ready" ? (
+          <ErrorNote
+            message={
+              state.status === "error"
+                ? state.message
+                : "We couldn’t find your studio."
+            }
+            retry={retry}
+          />
+        ) : (
+          <ViewBody
+            view={view}
+            lists={state.data}
+            more={extraPage?.items ?? []}
+            now={now}
+            onChanged={changed}
+          />
+        )}
+        {state.status === "ready" && cursor && (
+          <div className={styles.more}>
             <button
-              key={item.key}
               type="button"
-              role="tab"
-              id={`appointments-${item.key}`}
-              aria-selected={view === item.key}
-              aria-controls="appointments-panel"
-              className={styles.segment}
-              onClick={() => {
-                setMessage("");
-                setNow(Date.now());
-                router.replace(
-                  item.key === "requests"
-                    ? "/studio/appointments"
-                    : `/studio/appointments?view=${item.key}`,
-                  { scroll: false },
-                );
-              }}
+              className={styles.outline}
+              onClick={() => void loadMore()}
+              disabled={extraPage?.status === "loading"}
             >
-              {item.label}
+              {extraPage?.status === "loading" ? "Loading…" : "Show more"}
             </button>
-          ))}
-        </div>
-        <p className={styles.status} role="status">
-          {message}
-        </p>
-        <div
-          id="appointments-panel"
-          role="tabpanel"
-          aria-labelledby={`appointments-${view}`}
-        >
-          {state.status === "loading" ? (
-            <Loading label="Loading appointments…" />
-          ) : state.status !== "ready" ? (
-            <ErrorNote
-              message={
-                state.status === "error"
-                  ? state.message
-                  : "We couldn’t find your studio."
-              }
-              retry={retry}
-            />
-          ) : (
-            <ViewBody
-              view={view}
-              lists={state.data}
-              more={extraPage?.items ?? []}
-              now={now}
-              onChanged={changed}
-            />
-          )}
-          {state.status === "ready" && cursor && (
-            <div className={styles.more}>
-              <button
-                type="button"
-                className={styles.outline}
-                onClick={() => void loadMore()}
-                disabled={extraPage?.status === "loading"}
-              >
-                {extraPage?.status === "loading" ? "Loading…" : "Show more"}
-              </button>
-              {extraPage?.status === "error" && (
-                <p className={styles.fieldError} role="alert">
-                  We couldn’t load more. Try again.
-                </p>
-              )}
-            </div>
-          )}
-        </div>
-        <div className={styles.tabsSpacer} />
-      </StudioScreen>
-      <ProTabs />
-    </>
+            {extraPage?.status === "error" && (
+              <p className={styles.fieldError} role="alert">
+                We couldn’t load more. Try again.
+              </p>
+            )}
+          </div>
+        )}
+      </div>
+    </StudioScreen>
   );
 }
 

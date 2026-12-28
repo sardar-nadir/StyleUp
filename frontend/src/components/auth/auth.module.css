@@ -12,6 +12,10 @@
   color: var(--color-ink);
 }
 
+.member {
+  display: grid;
+}
+
 .header {
   display: flex;
   width: min(100% - 36px, 1320px);

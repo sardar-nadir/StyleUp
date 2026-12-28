@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 
 import type { AccountType } from "@/lib/styleup-api";
 
+import { MemberPage } from "@/components/glowfeed/glowfeed-header";
 import { StepBar } from "@/components/ui/step-bar";
 
 import styles from "./auth.module.css";
@@ -34,6 +35,7 @@ export function AuthShell({
   role,
   progress,
   accountPicker = false,
+  member = false,
 }: {
   title: string;
   accent?: string;
@@ -42,7 +44,48 @@ export function AuthShell({
   role?: AccountType;
   progress?: { current: number; total: number };
   accountPicker?: boolean;
+  /** Signed in: the app navbar instead of the public header. */
+  member?: boolean;
 }) {
+  const content = (
+    <div
+      className={
+        accountPicker ? styles.picker : role ? styles.split : styles.centered
+      }
+    >
+      {role && (
+        <div className={styles.art} data-role={role}>
+          <Image
+            src={AUTH_ART[role]}
+            alt=""
+            fill
+            sizes="(min-width: 768px) 48vw, 100vw"
+          />
+        </div>
+      )}
+      <div className={styles.panel}>
+        {progress && (
+          <div className={styles.progress}>
+            <span>
+              Step {progress.current} of {progress.total}
+            </span>
+            <StepBar {...progress} />
+          </div>
+        )}
+        <h1 id="auth-heading" tabIndex={-1}>
+          <Title title={title} accent={accent} />
+        </h1>
+        {description && <p className={styles.description}>{description}</p>}
+        {children}
+      </div>
+    </div>
+  );
+  if (member)
+    return (
+      <MemberPage className={styles.shell}>
+        <main className={styles.member}>{content}</main>
+      </MemberPage>
+    );
   return (
     <main className={styles.shell}>
       <header className={styles.header}>
@@ -57,37 +100,7 @@ export function AuthShell({
         </Link>
         <Link href="/#beauty-worlds">Explore Beauty Worlds</Link>
       </header>
-      <div
-        className={
-          accountPicker ? styles.picker : role ? styles.split : styles.centered
-        }
-      >
-        {role && (
-          <div className={styles.art} data-role={role}>
-            <Image
-              src={AUTH_ART[role]}
-              alt=""
-              fill
-              sizes="(min-width: 768px) 48vw, 100vw"
-            />
-          </div>
-        )}
-        <div className={styles.panel}>
-          {progress && (
-            <div className={styles.progress}>
-              <span>
-                Step {progress.current} of {progress.total}
-              </span>
-              <StepBar {...progress} />
-            </div>
-          )}
-          <h1 id="auth-heading" tabIndex={-1}>
-            <Title title={title} accent={accent} />
-          </h1>
-          {description && <p className={styles.description}>{description}</p>}
-          {children}
-        </div>
-      </div>
+      {content}
     </main>
   );
 }

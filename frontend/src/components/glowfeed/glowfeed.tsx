@@ -8,9 +8,7 @@ import { errorMessage } from "@/lib/styleup-api";
 
 import { formatOpening, getFeedPage, type PublicLook } from "./feed-api";
 import { LookPhoto, StaticPhoto, useNearView } from "./feed-media";
-import { ClientTabs } from "@/components/booking/booking-shared";
-
-import { GlowFeedHeader } from "./glowfeed-header";
+import { MemberPage } from "./glowfeed-header";
 import styles from "./glowfeed.module.css";
 import { HAIR_PICKS } from "./hair-picks";
 import { WorldWaitlist } from "./world-waitlist";
@@ -231,8 +229,7 @@ export function GlowFeed() {
   const hasLooks = feed.looks.length > 0;
 
   return (
-    <div className={styles.page}>
-      <GlowFeedHeader />
+    <MemberPage className={styles.page}>
       <main id="main-content" className={styles.main}>
         <div className={styles.intro}>
           <h1>GlowFeed</h1>
@@ -286,7 +283,6 @@ export function GlowFeed() {
           </section>
         )}
       </main>
-      <ClientTabs />
-    </div>
+    </MemberPage>
   );
 }
