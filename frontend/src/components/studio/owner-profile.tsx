@@ -586,7 +586,11 @@ function Owner({
             {open.kind === "share" && <StudioShare />}
             {open.kind === "look" && <LookEditor lookId={open.id} />}
             {open.kind === "service" && <ServiceEditor serviceId={open.id} />}
-            {open.kind === "settings" && <Settings account={account} />}
+            {open.kind === "settings" && (
+              <StudioScreen title="Settings">
+                <AccountSettings account={account} />
+              </StudioScreen>
+            )}
           </div>
         </Panel>
       )}
@@ -595,7 +599,7 @@ function Owner({
 }
 
 /** Email and sign out, for clients and professionals alike. */
-export function Settings({
+export function AccountSettings({
   account,
   children,
 }: {
@@ -605,7 +609,7 @@ export function Settings({
   const router = useRouter();
   const task = useSubmit(true);
   return (
-    <StudioScreen title="Settings">
+    <>
       <dl className={styles.facts}>
         <dt>Email</dt>
         <dd>{account.email}</dd>
@@ -632,7 +636,7 @@ export function Settings({
         Sign out
       </button>
       {task.error && <ErrorNote message={task.error} />}
-    </StudioScreen>
+    </>
   );
 }
 

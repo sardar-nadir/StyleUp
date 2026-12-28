@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState, type ReactNode } from "react";
+import { useId, useRef, useState, type ReactNode } from "react";
 
 import { Loading } from "@/components/ui/loading";
 import {
@@ -17,7 +17,7 @@ import {
 import { formatInZone, formatTime } from "@/components/booking/booking-time";
 import { zoneOf } from "@/components/booking/my-bookings";
 import { WORLDS } from "@/components/landing/content";
-import { Edit, Settings } from "@/components/studio/owner-profile";
+import { AccountSettings, Edit } from "@/components/studio/owner-profile";
 import { Panel } from "@/components/studio/panel";
 import { QrCode } from "@/components/studio/qr-code";
 import type { Account } from "@/lib/styleup-api";
@@ -30,19 +30,20 @@ import {
 import { getClient, shortUrl, type ClientProfile } from "./client-api";
 import { EditProfile, EditWorlds, Visibility } from "./client-editors";
 import styles from "./glowid.module.css";
+import { Haircuts } from "./haircuts";
 import { PublicCard, Sparkles } from "./public-card";
 import { ShareSheet } from "./share-sheet";
 
 async function loadHome(signal: AbortSignal) {
-  const [profile, next] = await Promise.all([
+  const [profile, visits] = await Promise.all([
     getClient(signal),
     // The card still works when bookings can't be read.
-    listBookings({ view: "upcoming", limit: "1" }, signal).then(
-      ({ data }) => data[0] ?? null,
+    listBookings({ view: "upcoming", limit: "3" }, signal).then(
+      ({ data }) => data,
       () => undefined,
     ),
   ]);
-  return { profile, next };
+  return { profile, visits };
 }
 
 /**
@@ -91,12 +92,12 @@ export function GlowIdHome({ account }: { account: Account }) {
 
 function Home({
   profile: initial,
-  next,
+  visits,
   account,
 }: {
   profile: ClientProfile;
   account: Account;
-  next: Booking | null | undefined;
+  visits: Booking[] | undefined;
 }) {
   const [profile, setProfile] = useState(initial);
   // A quiet refresh of the page brings a newer copy.
@@ -107,8 +108,7 @@ function Home({
   }
   const [sharing, setSharing] = useState(false);
   const [asPublic, setAsPublic] = useState(false);
-  const [open, setOpen] = useState<"profile" | "worlds" | "settings">();
-  const now = useNow();
+  const [open, setOpen] = useState<"profile" | "worlds">();
   const worlds = WORLDS.filter(({ slug }) => profile.worlds.includes(slug));
 
   if (asPublic)
@@ -195,21 +195,6 @@ function Home({
           </button>
         </div>
 
-        {next !== undefined && (
-          <Link
-            href={next ? `/bookings/${next.id}` : "/glowfeed"}
-            className={styles.next}
-          >
-            <span>
-              <strong>{next ? next.service.name : "No upcoming visit"}</strong>
-              {next
-                ? `${formatInZone(zoneOf(next), next.startsAt, { weekday: "short", day: "numeric", month: "short" })}, ${formatTime(zoneOf(next), next.startsAt)}. ${statusLabel(next, now)}`
-                : "Find a Look in GlowFeed"}
-            </span>
-            <Arrow />
-          </Link>
-        )}
-
         <section className={styles.block}>
           <div>
             <h2>Beauty Worlds</h2>
@@ -231,26 +216,9 @@ function Home({
           )}
         </section>
 
-        <ul className={styles.actions}>
-          <Action href="/bookings" label="Bookings" world="hair">
-            <rect x="4" y="5" width="16" height="15" rx="3" />
-            <path d="M8 3v4M16 3v4M8.5 13l2.5 2.5 4.5-5" />
-          </Action>
-          <Action href="/bookings/haircuts" label="Haircuts" world="eyes">
-            <circle cx="6" cy="6.5" r="2.5" />
-            <circle cx="6" cy="17.5" r="2.5" />
-            <path d="M8.2 8L20 17M8.2 16L20 7" />
-          </Action>
-          <Action
-            onClick={() => setOpen("settings")}
-            label="Settings"
-            world="nails"
-          >
-            <path d="M4 7h9M19 7h1M4 17h1M11 17h9" />
-            <circle cx="16" cy="7" r="2.5" />
-            <circle cx="8" cy="17" r="2.5" />
-          </Action>
-        </ul>
+        <Sections account={account} visits={visits}>
+          <Visibility profile={profile} onProfile={setProfile} />
+        </Sections>
       </div>
       <ShareSheet
         profile={profile}
@@ -266,51 +234,170 @@ function Home({
           {open === "worlds" && (
             <EditWorlds profile={profile} onProfile={setProfile} />
           )}
-          {open === "settings" && (
-            <Settings account={account}>
-              <Visibility profile={profile} onProfile={setProfile} />
-            </Settings>
-          )}
         </Panel>
       )}
     </div>
   );
 }
 
-function Action({
-  href,
-  onClick,
-  label,
-  world,
+const SECTIONS = [
+  {
+    key: "bookings",
+    label: "Bookings",
+    world: "hair",
+    icon: (
+      <>
+        <rect x="4" y="5" width="16" height="15" rx="3" />
+        <path d="M8 3v4M16 3v4M8.5 13l2.5 2.5 4.5-5" />
+      </>
+    ),
+  },
+  {
+    key: "haircuts",
+    label: "Haircuts",
+    world: "eyes",
+    icon: (
+      <>
+        <circle cx="6" cy="6.5" r="2.5" />
+        <circle cx="6" cy="17.5" r="2.5" />
+        <path d="M8.2 8L20 17M8.2 16L20 7" />
+      </>
+    ),
+  },
+  {
+    key: "settings",
+    label: "Settings",
+    world: "nails",
+    icon: (
+      <>
+        <path d="M4 7h9M19 7h1M4 17h1M11 17h9" />
+        <circle cx="16" cy="7" r="2.5" />
+        <circle cx="8" cy="17" r="2.5" />
+      </>
+    ),
+  },
+] as const;
+type SectionKey = (typeof SECTIONS)[number]["key"];
+
+/** Bookings, haircuts and settings: the chosen one opens right below. */
+function Sections({
+  account,
+  visits,
   children,
 }: {
-  href?: string;
-  onClick?: () => void;
-  label: string;
-  world: string;
+  account: Account;
+  visits: Booking[] | undefined;
   children: ReactNode;
 }) {
-  const content = (
-    <>
-      <span data-world={world}>
-        <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
-          {children}
-        </svg>
-      </span>
-      {label}
-    </>
+  // The address keeps the choice, so coming back from a visit restores it.
+  const [current, setCurrent] = useState<SectionKey>(
+    () =>
+      SECTIONS.find(({ key }) => window.location.hash === `#${key}`)?.key ??
+      "bookings",
   );
+  const id = useId();
+  const box = useRef<HTMLDivElement>(null);
+
+  function choose(key: SectionKey) {
+    setCurrent(key);
+    window.history.replaceState(null, "", `#${key}`);
+    // On phones the section can open below the screen.
+    requestAnimationFrame(() =>
+      box.current?.scrollIntoView({ block: "nearest" }),
+    );
+  }
+
   return (
-    <li>
-      {href ? (
-        <Link href={href} className={styles.action}>
-          {content}
+    <div className={styles.sections} ref={box}>
+      <div className={styles.actions} role="tablist" aria-label="Your account">
+        {SECTIONS.map(({ key, label, world, icon }, i) => (
+          <button
+            key={key}
+            type="button"
+            role="tab"
+            id={`${id}-${key}`}
+            aria-controls={`${id}-panel`}
+            aria-selected={current === key}
+            tabIndex={current === key ? 0 : -1}
+            className={styles.action}
+            data-world={world}
+            onClick={() => choose(key)}
+            onKeyDown={(event) => {
+              const step =
+                event.key === "ArrowRight"
+                  ? 1
+                  : event.key === "ArrowLeft"
+                    ? SECTIONS.length - 1
+                    : 0;
+              if (!step) return;
+              event.preventDefault();
+              const next = SECTIONS[(i + step) % SECTIONS.length]!.key;
+              choose(next);
+              document.getElementById(`${id}-${next}`)?.focus();
+            }}
+          >
+            <span>
+              <svg
+                viewBox="0 0 24 24"
+                width="24"
+                height="24"
+                aria-hidden="true"
+              >
+                {icon}
+              </svg>
+            </span>
+            {label}
+          </button>
+        ))}
+      </div>
+      <section
+        role="tabpanel"
+        id={`${id}-panel`}
+        aria-labelledby={`${id}-${current}`}
+        className={styles.panel}
+      >
+        {current === "bookings" && <Visits visits={visits} />}
+        {current === "haircuts" && <Haircuts />}
+        {current === "settings" && (
+          <AccountSettings account={account}>{children}</AccountSettings>
+        )}
+      </section>
+    </div>
+  );
+}
+
+/** The next visits, and the way to all of them. */
+function Visits({ visits }: { visits: Booking[] | undefined }) {
+  const now = useNow();
+  return (
+    <>
+      {visits?.map((visit) => (
+        <Link
+          key={visit.id}
+          href={`/bookings/${visit.id}`}
+          className={styles.next}
+        >
+          <span>
+            <strong>{visit.service.name}</strong>
+            {`${formatInZone(zoneOf(visit), visit.startsAt, { weekday: "short", day: "numeric", month: "short" })}, ${formatTime(zoneOf(visit), visit.startsAt)}. ${statusLabel(visit, now)}`}
+          </span>
+          <Arrow />
         </Link>
-      ) : (
-        <button type="button" className={styles.action} onClick={onClick}>
-          {content}
-        </button>
+      ))}
+      {!visits?.length && (
+        <Link href="/glowfeed" className={styles.next}>
+          <span>
+            <strong>
+              {visits ? "No upcoming visit" : "We couldn’t load your visits"}
+            </strong>
+            Find a Look in GlowFeed
+          </span>
+          <Arrow />
+        </Link>
       )}
-    </li>
+      <Link href="/bookings" className={styles.allVisits}>
+        All bookings
+      </Link>
+    </>
   );
 }

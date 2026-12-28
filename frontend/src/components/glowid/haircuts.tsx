@@ -33,7 +33,9 @@ export function HaircutsPage() {
     <StudioGate role="CLIENT">
       {() => (
         <>
-          <Haircuts />
+          <StudioScreen title="Haircut history">
+            <Haircuts />
+          </StudioScreen>
           <ClientTabs />
         </>
       )}
@@ -41,7 +43,8 @@ export function HaircutsPage() {
   );
 }
 
-function Haircuts() {
+/** Completed cuts, newest first. Also opens inside the GlowID page. */
+export function Haircuts() {
   const [first, retry] = useRemote(
     "haircuts",
     (signal) => getHaircuts(undefined, signal),
@@ -58,14 +61,12 @@ function Haircuts() {
   const cursor = more ? more.cursor : ready?.meta.nextCursor;
 
   return (
-    <StudioScreen
-      title="Haircut history"
-      lede={
-        items.length
-          ? "Each picture is the reference you sent for that visit."
-          : undefined
-      }
-    >
+    <>
+      {items.length > 0 && (
+        <p className={studio.lede}>
+          Each picture is the reference you sent for that visit.
+        </p>
+      )}
       {first.status === "loading" ? (
         <Loading label="Loading your haircuts…" />
       ) : !ready ? (
@@ -110,7 +111,7 @@ function Haircuts() {
         </button>
       )}
       {task.error && <ErrorNote message={task.error} />}
-    </StudioScreen>
+    </>
   );
 }
 

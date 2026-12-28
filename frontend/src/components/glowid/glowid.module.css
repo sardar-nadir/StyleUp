@@ -226,8 +226,14 @@
 .actions {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  padding: 0;
-  list-style: none;
+}
+
+.sections {
+  display: grid;
+  min-width: 0;
+  gap: 16px;
+  /* Clear of the bottom tabs when it is scrolled into view. */
+  scroll-margin-block: 16px 100px;
 }
 
 .action {
@@ -257,6 +263,12 @@
   transition: scale var(--motion-fast) var(--ease-out);
 }
 
+.action[aria-selected="true"] > span {
+  background: var(--color-white);
+  box-shadow: 0 0 0 4px #ffffff40;
+  color: var(--world-accent);
+}
+
 .action:active > span {
   scale: 0.95;
 }
@@ -270,15 +282,27 @@
   stroke-width: 1.7;
 }
 
+.panel {
+  min-width: 0;
+  padding: 18px 20px 20px;
+  border-radius: 24px;
+  background: var(--color-white);
+  color: var(--color-ink);
+  font-size: 14px;
+}
+
+.panel > :first-child {
+  margin-top: 0;
+}
+
 .next {
   display: flex;
   min-height: 64px;
   align-items: center;
   justify-content: space-between;
   gap: 14px;
-  padding: 11px 20px;
-  border-radius: 24px;
-  background: var(--color-white);
+  padding-bottom: 14px;
+  border-bottom: 1px solid #11111514;
   color: #3f3f4c;
   font-size: 13.5px;
   line-height: 1.4;
@@ -293,6 +317,21 @@
 
 .next svg {
   flex: none;
+}
+
+.next + .next {
+  padding-top: 14px;
+}
+
+.allVisits {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  margin: 8px 0 -10px;
+  color: var(--color-ink);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 .pair {
@@ -481,6 +520,10 @@
   .cuts {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
+
+  .panel .cuts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
 @media (min-width: 960px) {
@@ -495,7 +538,7 @@
 
   .homeGrid {
     grid-template-columns: minmax(0, 460px) minmax(0, 1fr);
-    align-items: center;
+    align-items: start;
     gap: 64px;
     margin-top: 32px;
   }
@@ -550,7 +593,8 @@
   font-variation-settings: var(--display-axes);
 }
 
-.block button:focus-visible {
+.block button:focus-visible,
+.panel :is(a, button):focus-visible {
   outline-color: var(--color-ink);
 }
 
