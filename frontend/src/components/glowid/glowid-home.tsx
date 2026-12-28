@@ -16,7 +16,6 @@ import {
 } from "@/components/booking/booking-shared";
 import { formatInZone, formatTime } from "@/components/booking/booking-time";
 import { zoneOf } from "@/components/booking/my-bookings";
-import { GlowFeedHeader } from "@/components/glowfeed/glowfeed-header";
 import { WORLDS } from "@/components/landing/content";
 import { Edit, Settings } from "@/components/studio/owner-profile";
 import { Panel } from "@/components/studio/panel";
@@ -60,10 +59,15 @@ export function GlowIdHome({ account }: { account: Account }) {
   return (
     // The blend covers the room under the bottom tabs too, not just the card.
     <div className={`world-blend ${styles.page}`}>
-      <GlowFeedHeader />
       <main className={styles.home}>
-        <div className={`${styles.homeInner} ${styles.underHeader}`}>
-          <h1 className="sr-only">GlowID</h1>
+        <div className={styles.homeInner}>
+          <header className={styles.homeTop}>
+            <h1>GlowID</h1>
+            <nav aria-label="StyleUp" className={styles.homeNav}>
+              <Link href="/glowfeed">GlowFeed</Link>
+              <Link href="/bookings">Bookings</Link>
+            </nav>
+          </header>
           {state.status === "ready" ? (
             <Home {...state.data} account={account} />
           ) : state.status === "loading" ? (

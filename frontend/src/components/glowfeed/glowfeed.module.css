@@ -26,32 +26,31 @@
 
 /* ------------------------------------------------------------- Header */
 
-/* The same bar of glass as the website header (`.glass` in globals.css): it
-   stays in place while the page's glow, text and photos move behind it. */
+/* Clear at the top, so the page's World glow runs behind it; frosted once
+   the page scrolls, so text and photos never sit under the links. */
 .header {
   position: sticky;
   z-index: 3;
   top: 0;
-  padding-top: 8px;
-  pointer-events: none;
+  transition:
+    background-color var(--motion-base) var(--ease-out),
+    box-shadow var(--motion-base) var(--ease-out);
 }
 
-.header[data-over] {
-  margin-bottom: -64px;
+.header[data-solid] {
+  background: #ffffffc7;
+  box-shadow: 0 1px 0 #1111150d;
+  backdrop-filter: blur(18px) saturate(1.5);
 }
 
 .headerBar {
   display: flex;
-  width: min(100% - 20px, 1280px);
-  min-height: 56px;
+  width: min(100% - 40px, 1240px);
+  min-height: 64px;
   align-items: center;
   justify-content: space-between;
   gap: 16px;
   margin-inline: auto;
-  padding-inline: 18px 8px;
-  /* Also on the dark World blend: the glass is always light enough for ink. */
-  color: var(--color-ink);
-  pointer-events: auto;
 }
 
 .logo {
@@ -75,15 +74,15 @@
   align-items: center;
   padding-inline: 18px;
   border-radius: 999px;
-  color: inherit;
+  color: #55555f;
   font-size: 15px;
   font-weight: 600;
   text-decoration: none;
-  transition: background-color var(--motion-base) var(--ease-out);
+  transition: color var(--motion-base) var(--ease-out);
 }
 
 .headerNav a:hover {
-  background: #1111150a;
+  color: var(--color-ink);
 }
 
 .headerNav a[aria-current="page"] {
@@ -155,12 +154,6 @@
   border-radius: 999px;
   background: var(--color-ink);
   color: var(--color-white);
-  /* Polished, so it belongs to the glass it sits in. */
-  box-shadow:
-    inset 0 1px 0 #ffffff59,
-    inset 0 10px 12px -9px #ffffff4d,
-    inset 0 -6px 10px -8px #ffffff26,
-    0 4px 8px -3px #11111566;
 }
 
 .guest a {
@@ -171,7 +164,6 @@
 @media (max-width: 374px) {
   .headerBar {
     gap: 8px;
-    padding-inline: 12px 6px;
   }
 
   .logo img {
@@ -574,19 +566,9 @@
     gap: 24px;
   }
 
-  .header[data-over] {
-    margin-bottom: -72px;
-  }
-
   .headerBar {
-    width: min(100% - 48px, 1280px);
-    min-height: 64px;
-    padding-inline: 10px;
-  }
-
-  /* Inside the logo's own column, so the links stay centred in the bar. */
-  .logo {
-    margin-left: 14px;
+    width: min(100% - 80px, 1240px);
+    min-height: 72px;
   }
 
   .main {

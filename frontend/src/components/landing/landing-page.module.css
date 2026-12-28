@@ -42,14 +42,6 @@
   scroll-margin-top: 0;
 }
 
-/* On phones these two start closer to the edge, so their headings need a
-   little more room to clear the glass header. */
-@media (max-width: 1023px) {
-  .landing main > section:is([id="circles"], [id="booking"]) {
-    scroll-margin-top: 40px;
-  }
-}
-
 .skipLink {
   position: fixed;
   z-index: 10;

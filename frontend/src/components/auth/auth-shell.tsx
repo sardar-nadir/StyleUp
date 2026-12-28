@@ -4,7 +4,6 @@ import type { ReactNode } from "react";
 
 import type { AccountType } from "@/lib/styleup-api";
 
-import { LiquidGlass } from "@/components/ui/liquid-glass";
 import { StepBar } from "@/components/ui/step-bar";
 
 import styles from "./auth.module.css";
@@ -47,19 +46,16 @@ export function AuthShell({
   return (
     <main className={styles.shell}>
       <header className={styles.header}>
-        <div className={`glass ${styles.headerBar}`}>
-          <LiquidGlass />
-          <Link href="/" aria-label="StyleUp home">
-            <Image
-              src="/styleup/styleup-logo-light.svg"
-              alt=""
-              width={122}
-              height={41}
-              priority
-            />
-          </Link>
-          <Link href="/#beauty-worlds">Explore Beauty Worlds</Link>
-        </div>
+        <Link href="/" aria-label="StyleUp home">
+          <Image
+            src="/styleup/styleup-logo-light.svg"
+            alt=""
+            width={140}
+            height={47}
+            priority
+          />
+        </Link>
+        <Link href="/#beauty-worlds">Explore Beauty Worlds</Link>
       </header>
       <div
         className={
