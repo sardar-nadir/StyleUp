@@ -6,6 +6,7 @@ import { useContext, useState, type ChangeEvent } from "react";
 
 import { Loading } from "@/components/ui/loading";
 import { useSubmit } from "@/components/auth/auth-controls";
+import { COMES_TO_YOU } from "@/components/booking/booking-api";
 import { useRemote } from "@/components/booking/booking-shared";
 import { zoneName } from "@/components/booking/booking-time";
 import { COUNTRY_OPTIONS } from "@/lib/countries";
@@ -37,6 +38,10 @@ import styles from "./studio.module.css";
 
 const ZONES = Intl.supportedValuesOf("timeZone");
 
+/** Setup is for the pilot only, so its place is fixed. */
+const PILOT = { city: "Brooklyn", countryCode: "US" };
+const PILOT_ZONE = "America/New_York";
+
 type Form = {
   displayName: string;
   businessName: string;
@@ -48,6 +53,8 @@ type Form = {
   postalCode: string;
   countryCode: string;
   isAddressPublic: boolean;
+  /** Works at the client's place, so there is no address to give. */
+  travels: boolean;
 };
 
 type Errors = Partial<Record<keyof Form, string>>;
@@ -57,19 +64,30 @@ function deviceZone() {
   return ZONES.includes(zone) ? zone : "UTC";
 }
 
-function formFrom(profile: StudioProfile, primary?: Location): Form {
+function formFrom(
+  profile: StudioProfile,
+  setup: boolean,
+  primary?: Location,
+): Form {
   return {
     displayName: profile.displayName,
     businessName: profile.businessName ?? "",
     bio: profile.bio ?? "",
     websiteUrl: profile.websiteUrl ?? "",
-    // New profiles start in UTC; suggest the device's zone instead.
-    timezone: profile.timezone === "UTC" ? deviceZone() : profile.timezone,
+    // New profiles start in UTC; suggest the pilot's or the device's zone.
+    timezone:
+      profile.timezone !== "UTC"
+        ? profile.timezone
+        : setup
+          ? PILOT_ZONE
+          : deviceZone(),
     addressLine1: primary?.addressLine1 ?? "",
     city: primary?.city ?? "",
     postalCode: primary?.postalCode ?? "",
     countryCode: primary?.countryCode ?? "",
     isAddressPublic: primary?.isAddressPublic ?? false,
+    travels: primary?.label === COMES_TO_YOU,
+    ...(setup && PILOT),
   };
 }
 
@@ -157,7 +175,7 @@ function Details({
   const [locations, setLocations] = useState(initialLocations);
   const active = locations.filter((location) => location.isActive);
   const primary = active.find((location) => location.isPrimary) ?? active[0];
-  const [saved, setSaved] = useState(() => formFrom(initial, primary));
+  const [saved, setSaved] = useState(() => formFrom(initial, setup, primary));
   const [form, setForm] = useState(saved);
   const [errors, setErrors] = useState<Errors>({});
   const [coordinates, setCoordinates] = useState<{
@@ -229,17 +247,26 @@ function Details({
       if (orNull(form.websiteUrl) !== profile.websiteUrl)
         patch.websiteUrl = orNull(form.websiteUrl);
       if (form.timezone !== profile.timezone) patch.timezone = form.timezone;
+      const { travels } = form;
+      const studioName = orNull(form.businessName)?.slice(0, 80) ?? "Studio";
       const place: LocationFields = {
-        addressLine1: orNull(form.addressLine1),
+        // A place keeps its own name unless it starts or stops being a visit.
+        label: travels
+          ? COMES_TO_YOU
+          : !primary || primary.label === COMES_TO_YOU
+            ? studioName
+            : primary.label,
+        addressLine1: travels ? null : orNull(form.addressLine1),
         city: form.city.trim(),
-        postalCode: orNull(form.postalCode),
+        postalCode: travels ? null : orNull(form.postalCode),
         countryCode: form.countryCode,
-        isAddressPublic: form.isAddressPublic,
-        ...coordinates,
+        isAddressPublic: !travels && form.isAddressPublic,
+        ...(travels ? { latitude: null, longitude: null } : coordinates),
       };
       const placeChanged =
         !primary ||
         coordinates !== undefined ||
+        place.label !== primary.label ||
         place.addressLine1 !== primary.addressLine1 ||
         place.city !== primary.city ||
         place.postalCode !== primary.postalCode ||
@@ -254,10 +281,7 @@ function Details({
       if (placeChanged) {
         const location = primary
           ? await updateLocation(primary.id, place)
-          : await createLocation({
-              ...place,
-              label: orNull(form.businessName)?.slice(0, 80) ?? "Studio",
-            });
+          : await createLocation(place);
         setLocations((current) => [
           ...current.filter((item) => item.id !== location.id),
           location,
@@ -338,83 +362,125 @@ function Details({
           <input
             {...described("details-addressLine1", errors.addressLine1)}
             {...text("addressLine1")}
+            value={form.travels ? "" : form.addressLine1}
             autoComplete="address-line1"
-            placeholder="Add your street address"
+            placeholder={
+              form.travels ? "Not needed" : "Add your street address"
+            }
             maxLength={120}
+            disabled={form.travels}
           />
         </Field>
-        <div className={styles.pair}>
-          <Field label="City" id="details-city" error={errors.city}>
+        <div>
+          <label className={styles.check}>
             <input
-              {...described("details-city", errors.city)}
+              type="checkbox"
+              checked={form.travels}
+              onChange={(event) => {
+                set("travels", event.currentTarget.checked);
+                setCoordinates(undefined);
+                setLocating("");
+              }}
+              aria-describedby="details-travels-hint"
+            />
+            I travel to my clients
+          </label>
+          <p className={styles.fieldHint} id="details-travels-hint">
+            {form.travels
+              ? `Your page says “${COMES_TO_YOU}”. Clients give their address when they book.`
+              : "For barbers and stylists who go to the client’s place."}
+          </p>
+        </div>
+        <div className={form.travels ? undefined : styles.pair}>
+          <Field
+            label="City"
+            id="details-city"
+            error={errors.city}
+            hint={setup ? "Only Brooklyn for now." : undefined}
+          >
+            <input
+              {...described(
+                "details-city",
+                errors.city,
+                setup ? "hint" : undefined,
+              )}
               {...text("city")}
               autoComplete="address-level2"
               maxLength={100}
+              readOnly={setup}
               required
             />
           </Field>
+          {!form.travels && (
+            <Field
+              label="Postal code"
+              id="details-postalCode"
+              error={errors.postalCode}
+            >
+              <input
+                {...described("details-postalCode", errors.postalCode)}
+                {...text("postalCode")}
+                autoComplete="postal-code"
+                maxLength={20}
+              />
+            </Field>
+          )}
+        </div>
+        {!setup && (
           <Field
-            label="Postal code"
-            id="details-postalCode"
-            error={errors.postalCode}
+            label="Country"
+            id="details-countryCode"
+            error={errors.countryCode}
           >
-            <input
-              {...described("details-postalCode", errors.postalCode)}
-              {...text("postalCode")}
-              autoComplete="postal-code"
-              maxLength={20}
-            />
-          </Field>
-        </div>
-        <Field
-          label="Country"
-          id="details-countryCode"
-          error={errors.countryCode}
-        >
-          <select
-            {...described("details-countryCode", errors.countryCode)}
-            {...text("countryCode")}
-            autoComplete="country"
-            required
-          >
-            <option value="" disabled>
-              Choose a country
-            </option>
-            {COUNTRY_OPTIONS.map(({ code, label }) => (
-              <option key={code} value={code}>
-                {label}
+            <select
+              {...described("details-countryCode", errors.countryCode)}
+              {...text("countryCode")}
+              autoComplete="country"
+              required
+            >
+              <option value="" disabled>
+                Choose a country
               </option>
-            ))}
-          </select>
-        </Field>
-        <label className={styles.check}>
-          <input
-            type="checkbox"
-            checked={form.isAddressPublic}
-            onChange={(event) =>
-              set("isAddressPublic", event.currentTarget.checked)
-            }
-          />
-          Show the street address on my public page
-        </label>
-        <p className={styles.fieldHint}>
-          {form.isAddressPublic
-            ? "Clients see your street and postal code."
-            : "Clients see only your city until you confirm their visit."}
-        </p>
-        <div>
-          <button
-            type="button"
-            className={styles.quiet}
-            onClick={locate}
-            disabled={locating === "Finding your location…"}
-          >
-            Use my current location for the map
-          </button>
-          <p className={styles.status} role="status">
-            {locating}
-          </p>
-        </div>
+              {COUNTRY_OPTIONS.map(({ code, label }) => (
+                <option key={code} value={code}>
+                  {label}
+                </option>
+              ))}
+            </select>
+          </Field>
+        )}
+        {!form.travels && (
+          <>
+            <label className={styles.check}>
+              <input
+                type="checkbox"
+                checked={form.isAddressPublic}
+                onChange={(event) =>
+                  set("isAddressPublic", event.currentTarget.checked)
+                }
+              />
+              Show the street address on my public page
+            </label>
+            <p className={styles.fieldHint}>
+              {form.isAddressPublic
+                ? "Clients see your street and postal code."
+                : "Clients see only your city until you confirm their visit."}
+            </p>
+            <div>
+              <button
+                type="button"
+                className={styles.quiet}
+                onClick={locate}
+                disabled={locating === "Finding your location…"}
+              >
+                Use my current location for the map
+              </button>
+              <p className={styles.status} role="status">
+                {locating}
+              </p>
+            </div>
+          </>
+        )}
 
         <details
           className={styles.disclosure}

@@ -19,6 +19,7 @@ import { forgetReturn, rememberReturn } from "@/lib/return-path";
 import { errorMessage, request, RequestError } from "@/lib/styleup-api";
 
 import {
+  COMES_TO_YOU,
   bookingProblem,
   createBooking,
   getBookingEntry,
@@ -723,6 +724,12 @@ function ReviewStep({
     !!account && account.emailVerificationRequired && !account.emailVerified;
   const canRequest = account?.role === "CLIENT" && !needsVerification;
 
+  // The professional travels, so the request says where to.
+  const homeVisit = location.label === COMES_TO_YOU;
+  const [address, setAddress] = useState("");
+  const [addressMissing, setAddressMissing] = useState(false);
+  const addressInput = useRef<HTMLInputElement>(null);
+
   const [uploads, setUploads] = useState<Upload[]>([]);
   const [pending, setPending] = useState(false);
   const busy = useRef(false);
@@ -789,6 +796,11 @@ function ReviewStep({
   async function submit() {
     if (busy.current) return;
     if (uploads.some((item) => item.status === "uploading")) return;
+    if (homeVisit && !address.trim()) {
+      setAddressMissing(true);
+      addressInput.current?.focus();
+      return;
+    }
     busy.current = true;
     setPending(true);
     setProblem(undefined);
@@ -796,6 +808,7 @@ function ReviewStep({
       serviceId: entry.serviceId,
       locationId: location.id,
       startsAt: start,
+      ...(homeVisit ? { clientNote: `Visit address: ${address.trim()}` } : {}),
       ...(origin && lookLinked ? { lookPublicId: origin.publicId } : {}),
       ...(origin && !lookLinked
         ? { referenceLookPublicId: origin.publicId }
@@ -994,6 +1007,32 @@ function ReviewStep({
         <p className={styles.refHint} role="status">
           A photo didn’t upload. Remove it, then try a JPG or PNG under 5 MB.
         </p>
+      )}
+
+      {homeVisit && canRequest && (
+        <div className={styles.visitAddress}>
+          <label htmlFor="visit-address">Your address</label>
+          <input
+            ref={addressInput}
+            id="visit-address"
+            value={address}
+            onChange={(event) => {
+              setAddress(event.currentTarget.value);
+              setAddressMissing(false);
+            }}
+            autoComplete="street-address"
+            placeholder="Street, apartment and postal code"
+            maxLength={300}
+            required
+            aria-invalid={addressMissing || undefined}
+            aria-describedby="visit-address-help"
+          />
+          <small id="visit-address-help">
+            {addressMissing
+              ? `Enter the address ${first} should come to.`
+              : `${first} comes to you. Only they see this address.`}
+          </small>
+        </div>
       )}
 
       <section className={styles.ticket} aria-label="Your appointment">

@@ -15,6 +15,7 @@ import { Loading } from "@/components/ui/loading";
 import {
   cancelledBy,
   changeBooking,
+  COMES_TO_YOU,
   getBooking,
   isExpired,
   listBookings,
@@ -107,11 +108,16 @@ function clientName(booking: Booking) {
   return booking.client?.displayName ?? "Your client";
 }
 
+/** A visit at the client's address reads from the professional's side here. */
+function placeName(label: string) {
+  return label === COMES_TO_YOU ? "At your client’s place" : label;
+}
+
 function where(booking: Booking) {
   const location = booking.location;
   if (!location?.label) return null;
   return [
-    location.label,
+    placeName(location.label),
     location.addressLine1,
     location.addressLine2,
     location.city,
@@ -771,7 +777,7 @@ function AppointmentRow({
         <span className={styles.apptClient}>{clientName(booking)}</span>
         <span className={styles.changeMeta}>
           {when(zone, booking)}
-          {booking.location?.label && ` · ${booking.location.label}`}
+          {booking.location?.label && ` · ${placeName(booking.location.label)}`}
           {" · "}
           {formatPrice(booking.service.priceMinor, booking.service.currency)}
         </span>

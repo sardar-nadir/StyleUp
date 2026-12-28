@@ -52,7 +52,7 @@ export const REQUIREMENTS: Record<
   email_verified: { label: "Verify your email", href: "/verify-email" },
   booking_world: { label: "Join the Hair World", href: "/onboarding" },
   active_location: {
-    label: "Add your studio address",
+    label: "Add where you work",
     href: "/studio/details",
   },
   active_service: {

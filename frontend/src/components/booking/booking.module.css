@@ -1038,6 +1038,48 @@
   font-size: 13px;
 }
 
+.visitAddress {
+  display: grid;
+  gap: 7px;
+  margin-top: 20px;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.visitAddress input {
+  width: 100%;
+  min-height: 48px;
+  padding: 12px 14px;
+  border: 1px solid transparent;
+  border-radius: 14px;
+  background: var(--color-white);
+  color: var(--color-ink);
+  font: 500 16px / 1.4 var(--body);
+}
+
+.visitAddress input::placeholder {
+  color: #6b6b76;
+}
+
+.visitAddress input:focus-visible {
+  outline: 2px solid var(--color-white);
+  outline-offset: 2px;
+}
+
+.visitAddress small {
+  color: #c9c9d3;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.visitAddress [aria-invalid="true"] {
+  border-color: #ff9aa8;
+}
+
+.visitAddress [aria-invalid="true"] + small {
+  color: #ffb3bd;
+}
+
 .ticket {
   margin-top: 20px;
   border-radius: 6px;

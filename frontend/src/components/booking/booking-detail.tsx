@@ -10,6 +10,7 @@ import { GlowFeedHeader } from "@/components/glowfeed/glowfeed-header";
 import { LookPhoto } from "@/components/glowfeed/feed-media";
 
 import {
+  COMES_TO_YOU,
   BOOKING_ID,
   getBooking,
   isExpired,
@@ -194,11 +195,13 @@ function Appointment({
                 ]
                   .filter(Boolean)
                   .join(", ")}
-                {booking.status === "pending" && !isExpired(booking) && (
-                  <small className={styles.addressNote}>
-                    The full address is shared once your visit is confirmed.
-                  </small>
-                )}
+                {booking.status === "pending" &&
+                  !isExpired(booking) &&
+                  location.label !== COMES_TO_YOU && (
+                    <small className={styles.addressNote}>
+                      The full address is shared once your visit is confirmed.
+                    </small>
+                  )}
               </dd>
             </>
           )}

@@ -183,6 +183,8 @@ export type LocationFields = Partial<
     | "region"
     | "postalCode"
     | "countryCode"
+    | "latitude"
+    | "longitude"
     | "isAddressPublic"
   >
 > & { isPrimary?: true; isActive?: boolean };

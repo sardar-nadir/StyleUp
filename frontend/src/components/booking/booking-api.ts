@@ -29,6 +29,12 @@ export type PublicLocation = {
   postalCode?: string | null;
 };
 
+/**
+ * The name of the place kept for a professional who travels to their clients.
+ * It has a city but no street address; the client gives theirs with a request.
+ */
+export const COMES_TO_YOU = "Comes to you";
+
 export type Professional = {
   glowId: string;
   slug: string;
@@ -216,6 +222,7 @@ export type BookingRequest = {
   serviceId: string;
   locationId: string;
   startsAt: string;
+  clientNote?: string;
   lookPublicId?: string;
   referenceLookPublicId?: string;
   referenceMediaIds: string[];
