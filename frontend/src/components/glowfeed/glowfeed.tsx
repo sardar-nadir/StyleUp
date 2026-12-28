@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 
+import { keepPage, recallPage } from "@/lib/page-cache";
 import { errorMessage } from "@/lib/styleup-api";
 
 import { formatOpening, getFeedPage, type PublicLook } from "./feed-api";
@@ -24,12 +25,37 @@ type Feed = {
   error: string;
 };
 
+type Kept = Pick<Feed, "looks" | "cursor">;
+
+/** The newest page on top of what was already loaded, if the two still meet. */
+function refreshed(
+  { looks, cursor }: Kept,
+  page: Awaited<ReturnType<typeof getFeedPage>>,
+): Kept {
+  const last = page.data.at(-1)?.publicId;
+  const at = looks.findIndex((look) => look.publicId === last);
+  const rest =
+    at < 0
+      ? []
+      : looks
+          .slice(at + 1)
+          .filter((look) =>
+            page.data.every((fresh) => fresh.publicId !== look.publicId),
+          );
+  return page.meta.nextCursor && rest.length
+    ? { looks: [...page.data, ...rest], cursor }
+    : { looks: page.data, cursor: page.meta.nextCursor };
+}
+
 function useHairFeed() {
-  const [feed, setFeed] = useState<Feed>({
-    looks: [],
-    cursor: undefined,
-    status: "loading",
-    error: "",
+  const [feed, setFeed] = useState<Feed>(() => {
+    const kept = recallPage<Kept>("glowfeed");
+    return {
+      looks: kept?.looks ?? [],
+      cursor: kept?.cursor,
+      status: kept ? "idle" : "loading",
+      error: "",
+    };
   });
   const busy = useRef(false);
   /** Identifies the newest request, so a cancelled one cannot clear `busy`. */
@@ -75,13 +101,30 @@ function useHairFeed() {
   }, []);
 
   useEffect(() => {
-    load();
+    // Opened before in this tab: refresh it quietly. If that fails, the Looks
+    // already on screen stay.
+    const refresh = new AbortController();
+    if (recallPage("glowfeed"))
+      getFeedPage(undefined, refresh.signal).then(
+        (page) =>
+          !refresh.signal.aborted &&
+          setFeed((current) => ({ ...current, ...refreshed(current, page) })),
+        () => undefined,
+      );
+    else load();
     return () => {
+      refresh.abort();
       controller.current?.abort();
       token.current += 1;
       busy.current = false;
     };
   }, [load]);
+
+  const { looks, cursor, status } = feed;
+  useEffect(() => {
+    if (status === "idle" && cursor !== undefined)
+      keepPage("glowfeed", { looks, cursor } satisfies Kept);
+  }, [cursor, looks, status]);
 
   return { ...feed, load };
 }

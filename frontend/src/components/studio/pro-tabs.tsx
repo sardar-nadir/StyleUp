@@ -3,6 +3,9 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
+import { useAccount } from "@/components/auth/auth-controls";
+import { ownGlowIdPath } from "@/lib/styleup-api";
+
 import styles from "./studio.module.css";
 
 const TABS = [
@@ -66,6 +69,7 @@ function TabIcon({ name }: { name: (typeof TABS)[number]["icon"] }) {
  */
 export function ProTabs() {
   const path = usePathname();
+  const { account } = useAccount();
   return (
     <>
       <div className={styles.tabsSpacer} aria-hidden="true" />
@@ -81,7 +85,8 @@ export function ProTabs() {
           return (
             <Link
               key={tab.href}
-              href={tab.href}
+              href={tab.href === "/glowid" ? ownGlowIdPath(account) : tab.href}
+              prefetch
               className={styles.tab}
               data-create={tab.icon === "create" || undefined}
               aria-current={current ? "page" : undefined}

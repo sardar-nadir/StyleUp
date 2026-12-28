@@ -84,6 +84,7 @@ export function StudioServices() {
     "services",
     (signal) => getServices(signal),
     "We couldn’t load your menu.",
+    "studio:services",
   );
   const query = setup ? "?setup=1" : "";
 

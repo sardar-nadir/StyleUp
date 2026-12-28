@@ -46,6 +46,7 @@ function Haircuts() {
     "haircuts",
     (signal) => getHaircuts(undefined, signal),
     "We couldn’t load your haircut history.",
+    "haircuts",
   );
   const [more, setMore] = useState<{
     items: Booking[];

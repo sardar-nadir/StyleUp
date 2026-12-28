@@ -17,6 +17,7 @@ import { GlowFeedHeader } from "@/components/glowfeed/glowfeed-header";
 import feedStyles from "@/components/glowfeed/glowfeed.module.css";
 import { useWorldWaitlist } from "@/components/glowfeed/world-waitlist";
 import { WORLDS } from "@/components/landing/content";
+import { keepPage, pagesVersion, recallPage } from "@/lib/page-cache";
 import { errorMessage } from "@/lib/styleup-api";
 
 import { CardSkeletons, ProfessionalCard } from "./explore-card";
@@ -64,22 +65,28 @@ function useResults(query: URLSearchParams) {
     error: "",
   });
   const controller = useRef<AbortController>(null);
+  const page = `explore:${key}`;
+  const kept = useMemo(() => recallPage<DiscoveryProfessional[]>(page), [page]);
 
   useEffect(() => {
     controller.current?.abort();
     const current = new AbortController();
     controller.current = current;
+    const asked = pagesVersion();
     searchProfessionals(new URLSearchParams(key), current.signal).then(
-      ({ data, meta }) =>
+      ({ data, meta }) => {
+        keepPage(page, data, asked);
         setResults({
           key: request,
           items: data,
           cursor: meta.nextCursor,
           status: "idle",
           error: "",
-        }),
+        });
+      },
       (cause) => {
-        if (current.signal.aborted) return;
+        // A failed refresh doesn't take away results already on screen.
+        if (current.signal.aborted || recallPage(page)) return;
         setResults({
           key: request,
           items: [],
@@ -130,10 +137,15 @@ function useResults(query: URLSearchParams) {
     );
   }
 
+  // Seen before in this tab: those results show while the new ones load.
+  const waiting = results.key !== request;
   return {
     ...results,
-    /** True until the answer for this exact query arrives. */
-    loading: results.key !== request,
+    ...(waiting && kept
+      ? { items: kept, cursor: null, status: "idle" as const, error: "" }
+      : null),
+    /** True until there is an answer for this exact query. */
+    loading: waiting && !kept,
     more,
     retry: () => setAttempt((n) => n + 1),
   };

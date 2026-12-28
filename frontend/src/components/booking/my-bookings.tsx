@@ -2,13 +2,14 @@
 
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { Loading } from "@/components/ui/loading";
 import { useAccount } from "@/components/auth/auth-controls";
 import { formatPrice } from "@/components/glowfeed/feed-api";
 import { GlowFeedHeader } from "@/components/glowfeed/glowfeed-header";
 import { LookPhoto } from "@/components/glowfeed/feed-media";
+import { keepPage, pagesVersion, recallPage } from "@/lib/page-cache";
 import { errorMessage } from "@/lib/styleup-api";
 
 import {
@@ -270,12 +271,19 @@ function BookingList() {
     status: "loading",
     error: "",
   });
+  // After a change here, wait for the new list instead of the old one.
+  const page = version ? undefined : `bookings:${view}`;
+  const kept = useMemo(
+    () => recallPage<Pick<ListState, "items" | "cancelled">>(page),
+    [page],
+  );
   const [featured, setFeatured] = useState<BookingDetail>();
   const token = useRef(0);
 
   const fetchPage = useCallback(
     (cursor?: string) => {
       const id = ++token.current;
+      const asked = pagesVersion();
       const query: Record<string, string> = { view, limit: "20" };
       if (cursor) query.cursor = cursor;
       Promise.all([
@@ -289,19 +297,27 @@ function BookingList() {
             })
           : Promise.resolve(undefined),
       ]).then(
-        ([page, cancelled]) => {
+        ([first, cancelled]) => {
           if (token.current !== id) return;
+          if (page && !cursor)
+            keepPage(
+              page,
+              { items: first.data, cancelled: cancelled?.data ?? [] },
+              asked,
+            );
           setState((current) => ({
             key,
-            items: cursor ? [...current.items, ...page.data] : page.data,
+            items: cursor ? [...current.items, ...first.data] : first.data,
             cancelled: cancelled?.data ?? (cursor ? current.cancelled : []),
-            cursor: page.meta.nextCursor,
+            cursor: first.meta.nextCursor,
             status: "idle",
             error: "",
           }));
         },
         (cause) => {
           if (token.current !== id) return;
+          // A failed refresh doesn't take away a list that already works.
+          if (!cursor && recallPage(page)) return;
           setState((current) => ({
             ...(cursor ? current : { items: [], cancelled: [], cursor: null }),
             key,
@@ -311,7 +327,7 @@ function BookingList() {
         },
       );
     },
-    [key, view],
+    [key, page, view],
   );
 
   useEffect(() => {
@@ -327,10 +343,10 @@ function BookingList() {
     state.key === key
       ? state
       : {
-          items: [],
-          cancelled: [],
+          items: kept?.items ?? [],
+          cancelled: kept?.cancelled ?? [],
           cursor: null,
-          status: "loading",
+          status: kept ? "idle" : "loading",
           error: "",
         };
 

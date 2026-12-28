@@ -49,6 +49,7 @@ export function StudioLooks() {
     "looks",
     (signal) => getMyLooks(signal),
     "We couldn’t load your Looks.",
+    "studio:looks",
   );
   const add = setup ? "/studio/looks/new?setup=1" : "/studio/looks/new";
 

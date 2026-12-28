@@ -147,6 +147,7 @@ export function OwnerProfile({ account }: { account: Account }) {
     "studio",
     (signal) => loadStudio(signal, now),
     "We couldn’t load your GlowID.",
+    "studio",
   );
 
   if (asPublic)

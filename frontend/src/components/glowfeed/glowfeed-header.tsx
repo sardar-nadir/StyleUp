@@ -6,7 +6,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState, useSyncExternalStore } from "react";
 
 import { useAccount } from "@/components/auth/auth-controls";
-import { request, type Account } from "@/lib/styleup-api";
+import { ownGlowIdPath, request, type Account } from "@/lib/styleup-api";
 
 import { signedImageUrl } from "./feed-api";
 import styles from "./glowfeed.module.css";
@@ -115,7 +115,8 @@ export function GlowFeedHeader() {
           <>
             <MainNav links={LINKS[account.role]} />
             <Link
-              href="/glowid"
+              href={ownGlowIdPath(account)}
+              prefetch
               className={styles.me}
               aria-label={`Your GlowID${account.glowId ? `, @${account.glowId}` : ""}`}
             >

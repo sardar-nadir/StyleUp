@@ -512,6 +512,8 @@ export function StudioAppointments() {
     `${view}:${version}`,
     (signal) => loadView(view, signal),
     "We couldn’t load your appointments.",
+    // After a change here, wait for the new list instead of the old one.
+    version ? undefined : `appointments:${view}`,
   );
   const [message, setMessage] = useState("");
   // Clock for this load; a reload after each change refreshes it.

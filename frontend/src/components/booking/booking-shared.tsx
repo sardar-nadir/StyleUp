@@ -2,11 +2,12 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 
 import { useAccount } from "@/components/auth/auth-controls";
 import { ProTabs } from "@/components/studio/pro-tabs";
-import { errorMessage, RequestError } from "@/lib/styleup-api";
+import { keepPage, pagesVersion, recallPage } from "@/lib/page-cache";
+import { errorMessage, ownGlowIdPath, RequestError } from "@/lib/styleup-api";
 
 import styles from "./booking.module.css";
 
@@ -25,12 +26,17 @@ export type Remote<T> =
 /**
  * Loads data for a key, aborting stale requests. A 404 is its own state, so a
  * screen can say the thing is unavailable rather than broken.
+ *
+ * With `keep`, a screen opened before in this tab shows its last copy at once
+ * and is refreshed quietly. Leave it out where the data fills a form.
  */
 export function useRemote<T>(
   key: string | null,
   load: (signal: AbortSignal) => Promise<T>,
   fallback: string,
+  keep?: string,
 ) {
+  const kept = useMemo(() => recallPage<T>(keep), [keep]);
   const [state, setState] = useState<{ key: string | null; value: Remote<T> }>({
     key: null,
     value: { status: "loading" },
@@ -40,19 +46,27 @@ export function useRemote<T>(
   useEffect(() => {
     if (key === null) return;
     const controller = new AbortController();
+    const asked = pagesVersion();
     load(controller.signal).then(
       (data) => {
-        if (!controller.signal.aborted)
-          setState({ key, value: { status: "ready", data } });
+        if (controller.signal.aborted) return;
+        if (keep) {
+          // Something was saved meanwhile, so this answer may predate it.
+          if (asked !== pagesVersion()) return setAttempt((n) => n + 1);
+          keepPage(keep, data);
+        }
+        setState({ key, value: { status: "ready", data } });
       },
       (cause) => {
         if (controller.signal.aborted) return;
+        const gone = cause instanceof RequestError && cause.status === 404;
+        // A failed refresh doesn't take away a screen that already works.
+        if (!gone && recallPage(keep) !== undefined) return;
         setState({
           key,
-          value:
-            cause instanceof RequestError && cause.status === 404
-              ? { status: "missing" }
-              : { status: "error", message: errorMessage(cause, fallback) },
+          value: gone
+            ? { status: "missing" }
+            : { status: "error", message: errorMessage(cause, fallback) },
         });
       },
     );
@@ -62,7 +76,11 @@ export function useRemote<T>(
   }, [key, attempt]);
 
   const value: Remote<T> =
-    state.key === key ? state.value : { status: "loading" };
+    state.key === key
+      ? state.value
+      : kept !== undefined
+        ? { status: "ready", data: kept }
+        : { status: "loading" };
   return [value, () => setAttempt((n) => n + 1)] as const;
 }
 
@@ -153,7 +171,8 @@ export function ClientTabs() {
           return (
             <Link
               key={tab.href}
-              href={tab.href}
+              href={tab.href === "/glowid" ? ownGlowIdPath(account) : tab.href}
+              prefetch
               className={styles.tab}
               aria-current={current ? "page" : undefined}
             >

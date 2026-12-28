@@ -1,3 +1,5 @@
+import { forgetPages } from "./page-cache";
+
 export type AccountType = "CLIENT" | "PROFESSIONAL";
 
 export type Account = {
@@ -54,10 +56,14 @@ export async function request<T>(
   path: `/api/${string}`,
   options?: RequestInit,
 ): Promise<T> {
+  const reads = !options?.method || options.method === "GET";
   const response = await fetch(path, {
     ...options,
     credentials: "same-origin",
     cache: "no-store",
+  }).finally(() => {
+    // Whatever was changed, kept screens may now be out of date.
+    if (!reads) forgetPages();
   });
   // 204: done, nothing to read (deleting an availability rule, for example).
   if (response.status === 204) return undefined as T;
@@ -134,6 +140,8 @@ export function getAccount() {
         account && accountDestination(account) === "/glowid"
           ? account
           : undefined;
+      // Someone else, or nobody, is signed in now.
+      if (known && known.email !== account?.email) forgetPages();
       // The same account keeps its identity, so screens don't render again.
       if (JSON.stringify(next) !== JSON.stringify(known)) known = next;
       return known ?? account;
@@ -166,6 +174,10 @@ export async function getAuthPolicy(signal?: AbortSignal) {
   }>("/api/v1/auth-policy", { signal });
   return data;
 }
+
+/** Straight to their own page; `/glowid` has to look up whose it is first. */
+export const ownGlowIdPath = (account: Account | null | undefined) =>
+  account?.glowId ? `/glowid/${encodeURIComponent(account.glowId)}` : "/glowid";
 
 export function accountDestination(account: Account | null) {
   if (!account) return "/login";

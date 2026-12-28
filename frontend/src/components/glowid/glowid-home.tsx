@@ -54,6 +54,7 @@ export function GlowIdHome({ account }: { account: Account }) {
     "glowid",
     loadHome,
     "We couldn’t load your GlowID.",
+    "glowid",
   );
   return (
     // The blend covers the room under the bottom tabs too, not just the card.
@@ -98,6 +99,12 @@ function Home({
   next: Booking | null | undefined;
 }) {
   const [profile, setProfile] = useState(initial);
+  // A quiet refresh of the page brings a newer copy.
+  const [latest, setLatest] = useState(initial);
+  if (latest !== initial) {
+    setLatest(initial);
+    setProfile(initial);
+  }
   const [sharing, setSharing] = useState(false);
   const [asPublic, setAsPublic] = useState(false);
   const [open, setOpen] = useState<"profile" | "worlds" | "settings">();
