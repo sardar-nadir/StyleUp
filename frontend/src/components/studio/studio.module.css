@@ -192,7 +192,6 @@
 .lookCard:focus-visible,
 .dayToggle:focus-visible,
 .chip:focus-visible,
-.photoButton:focus-within,
 .serviceRow:focus-visible {
   outline: 2px solid var(--color-ink);
   outline-offset: 3px;
@@ -484,22 +483,18 @@
   font: var(--display-weight) 30px / 1 var(--display);
 }
 
-.photoButton {
-  position: relative;
-  display: inline-flex;
-  min-height: 44px;
-  align-items: center;
-  border-radius: 8px;
-  font-size: 14px;
-  font-weight: 700;
-  cursor: pointer;
+.photoActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
 }
 
-.photoButton input {
-  position: absolute;
-  inset: 0;
-  opacity: 0;
-  cursor: pointer;
+.photoActions > button {
+  flex: 1 1 auto;
+}
+
+.photoActions > button:disabled {
+  opacity: 0.6;
 }
 
 .cropper {

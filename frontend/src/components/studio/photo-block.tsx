@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type ChangeEvent } from "react";
+import { useRef, useState, type ChangeEvent } from "react";
 
 import { useSubmit } from "@/components/auth/auth-controls";
 import {
@@ -35,6 +35,7 @@ export function PhotoBlock<T>({
   onSaved: (saved: T) => void;
 }) {
   const task = useSubmit(true);
+  const photoInput = useRef<HTMLInputElement>(null);
   const [photo, setPhoto] = useState<Photo>();
   const [crop, setCrop] = useState<Crop>(CENTERED);
   const supported = avatar !== undefined;
@@ -110,19 +111,27 @@ export function PhotoBlock<T>({
           className={styles.photo}
         />
         {supported ? (
-          <div>
-            <label className={styles.photoButton}>
+          <div className={styles.photoActions}>
+            <button
+              type="button"
+              className={styles.outline}
+              disabled={task.pending}
+              onClick={() => photoInput.current?.click()}
+            >
               {avatar ? "Change photo" : "Add a photo"}
-              <input
-                type="file"
-                accept="image/jpeg,image/png,image/webp,image/heic,image/heif"
-                onChange={choose}
-              />
-            </label>
+            </button>
+            <input
+              ref={photoInput}
+              type="file"
+              accept="image/jpeg,image/png,image/webp,image/heic,image/heif"
+              disabled={task.pending}
+              onChange={choose}
+              hidden
+            />
             {avatar && (
               <button
                 type="button"
-                className={styles.quiet}
+                className={styles.danger}
                 disabled={task.pending}
                 onClick={() =>
                   void task.run(async () => {
