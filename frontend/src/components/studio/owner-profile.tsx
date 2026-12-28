@@ -162,7 +162,8 @@ export function OwnerProfile({ account }: { account: Account }) {
     );
   if (state.status === "ready")
     return (
-      <>
+      // The page colour covers the room under the bottom tabs too.
+      <div className={page.underTabs}>
         <Owner
           studio={state.data}
           account={account}
@@ -173,7 +174,7 @@ export function OwnerProfile({ account }: { account: Account }) {
           }}
         />
         <ProTabs />
-      </>
+      </div>
     );
   if (state.status === "loading")
     return (

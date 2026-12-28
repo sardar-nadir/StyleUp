@@ -56,8 +56,9 @@ export function GlowIdHome({ account }: { account: Account }) {
     "We couldn’t load your GlowID.",
   );
   return (
-    <div className={styles.page}>
-      <main className={`world-blend ${styles.home}`}>
+    // The blend covers the room under the bottom tabs too, not just the card.
+    <div className={`world-blend ${styles.page}`}>
+      <main className={styles.home}>
         <div className={styles.homeInner}>
           <header className={styles.homeTop}>
             <h1>GlowID</h1>

@@ -286,6 +286,10 @@
   background: var(--color-paper);
 }
 
+.underTabs {
+  background: var(--color-paper);
+}
+
 .profilePhoto {
   position: relative;
   height: min(58svh, 520px);

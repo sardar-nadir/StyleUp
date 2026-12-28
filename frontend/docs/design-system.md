@@ -173,7 +173,9 @@ so `/glowid` shows them their plain account page.
 - Clients (`glowid/glowid-home.tsx`) see the dark GlowID card with a six-World
   ring and QR code, edit it in place, and find Bookings, Haircuts and Settings
   beside it. Profiles are private until the owner makes them public, and client
-  photos are never public, so initials stand in.
+  photos are never public, so initials stand in. The World gradient covers the
+  whole page, including the room behind the bottom tabs, and
+  the professional page does the same with its paper colour.
 - `/bookings/haircuts` shows the reference sent with each completed visit,
   since the backend stores no photo of the result.
 - Large names use `fitName`, so the longest word always fits its container.
