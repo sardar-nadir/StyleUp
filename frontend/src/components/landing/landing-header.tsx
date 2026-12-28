@@ -7,6 +7,7 @@ import { useEffect, useRef, useState, type CSSProperties } from "react";
 
 import { LANDING_MEDIA, SECTION_LINKS } from "./content";
 import styles from "./landing-header.module.css";
+import { useSignedIn } from "./use-signed-in";
 
 /** Scroll distance that counts as a change of direction, in pixels. */
 const DIRECTION_THRESHOLD = 6;
@@ -64,6 +65,7 @@ function useHeaderState() {
 }
 
 export function LandingHeader() {
+  const { signedIn, path } = useSignedIn();
   const { hidden, solid } = useHeaderState();
   const onLanding = usePathname() === "/";
   const menu = useRef<HTMLDialogElement>(null);
@@ -106,13 +108,24 @@ export function LandingHeader() {
               </a>
             ))}
           </nav>
-          <div className={styles.actions}>
-            <Link href="/login" className={styles.signIn}>
-              Sign in
-            </Link>
-            <Link href="/signup" className={styles.join}>
-              Join StyleUp
-            </Link>
+          <div
+            className={styles.actions}
+            data-pending={signedIn === undefined || undefined}
+          >
+            {signedIn ? (
+              <Link href={path} className={styles.join}>
+                Your GlowID
+              </Link>
+            ) : (
+              <>
+                <Link href="/login" className={styles.signIn}>
+                  Sign in
+                </Link>
+                <Link href="/signup" className={styles.join}>
+                  Join StyleUp
+                </Link>
+              </>
+            )}
             <button
               type="button"
               className={styles.menuButton}
@@ -162,10 +175,16 @@ export function LandingHeader() {
             ))}
           </nav>
           <div className={styles.menuActions}>
-            <Link href="/signup">Join StyleUp</Link>
-            <Link href="/login" data-variant="glass">
-              Sign in
-            </Link>
+            {signedIn ? (
+              <Link href={path}>Your GlowID</Link>
+            ) : (
+              <>
+                <Link href="/signup">Join StyleUp</Link>
+                <Link href="/login" data-variant="glass">
+                  Sign in
+                </Link>
+              </>
+            )}
           </div>
         </div>
       </dialog>

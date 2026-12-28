@@ -302,8 +302,10 @@
   gap: 10px;
   margin-top: 30px;
 }
-.closingActions button {
+.closingActions :is(a, button) {
+  display: grid;
   min-height: 54px;
+  place-items: center;
   padding: 0 28px;
   border: 1px solid transparent;
   border-radius: 999px;
@@ -312,27 +314,28 @@
   color: var(--color-ink);
   font-size: 15px;
   font-weight: 700;
+  text-decoration: none;
   transition:
     background-color var(--motion-fast) var(--ease-out),
     scale var(--motion-fast) var(--ease-out);
 }
 /* Frosted glass, so the client action leads. */
-.closingActions button[data-variant="glass"] {
+.closingActions :is(a, button)[data-variant="glass"] {
   border-color: #ffffff4d;
   background: #ffffff1f;
   backdrop-filter: blur(14px) saturate(1.4);
   color: var(--color-white);
 }
-.closingActions button:hover {
+.closingActions :is(a, button):hover {
   background: var(--color-lavender);
 }
-.closingActions button[data-variant="glass"]:hover {
+.closingActions :is(a, button)[data-variant="glass"]:hover {
   background: #ffffff33;
 }
-.closingActions button:active {
+.closingActions :is(a, button):active {
   scale: 0.97;
 }
-.closingActions button:focus-visible {
+.closingActions :is(a, button):focus-visible {
   outline: 2px solid var(--color-white);
   outline-offset: 3px;
 }

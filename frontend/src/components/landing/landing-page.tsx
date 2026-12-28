@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
@@ -25,6 +26,7 @@ import {
   GlowFeedSection,
   GlowIDSection,
 } from "./landing-sections";
+import { useSignedIn } from "./use-signed-in";
 import { SixWorlds } from "./world-showcase";
 import styles from "./landing-page.module.css";
 
@@ -63,6 +65,7 @@ function Questions() {
 
 /** The founding community: one registration for clients and professionals. */
 export function Closing({ onJoin }: { onJoin: (role: AccountType) => void }) {
+  const { signedIn, path } = useSignedIn();
   return (
     <section
       id="join"
@@ -77,24 +80,36 @@ export function Closing({ onJoin }: { onJoin: (role: AccountType) => void }) {
       </span>
       <h2 id="closing-heading">Help shape what opens next.</h2>
       <p>
-        Create your account, then tell us your city and the Beauty Worlds you
-        want. That helps us decide where to go after Hair.
+        {signedIn
+          ? "Choose the Beauty Worlds you want on your GlowID. That helps us decide where to go after Hair."
+          : "Create your account, then tell us your city and the Beauty Worlds you want. That helps us decide where to go after Hair."}
       </p>
-      <div className={styles.closingActions}>
-        <button type="button" onClick={() => onJoin("CLIENT")}>
-          Request Your GlowID
-        </button>
-        <button
-          type="button"
-          data-variant="glass"
-          onClick={() => onJoin("PROFESSIONAL")}
-        >
-          Join as a Professional
-        </button>
-      </div>
-      <p className={styles.closingNote}>
-        Professionals can join without giving up the tools they already use.
-      </p>
+      {signedIn ? (
+        <div className={styles.closingActions}>
+          <Link href="/glowfeed">Open GlowFeed</Link>
+          <Link href={path} data-variant="glass">
+            Your GlowID
+          </Link>
+        </div>
+      ) : (
+        <>
+          <div className={styles.closingActions}>
+            <button type="button" onClick={() => onJoin("CLIENT")}>
+              Request Your GlowID
+            </button>
+            <button
+              type="button"
+              data-variant="glass"
+              onClick={() => onJoin("PROFESSIONAL")}
+            >
+              Join as a Professional
+            </button>
+          </div>
+          <p className={styles.closingNote}>
+            Professionals can join without giving up the tools they already use.
+          </p>
+        </>
+      )}
     </section>
   );
 }

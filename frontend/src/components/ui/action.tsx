@@ -1,3 +1,4 @@
+import Link from "next/link";
 import type { ComponentProps } from "react";
 
 import styles from "./action.module.css";
@@ -15,6 +16,20 @@ export function ActionButton({
     <button
       {...props}
       type={type}
+      className={`${styles.action} ${styles[variant]} ${className}`}
+    />
+  );
+}
+
+/** The same action when it only leads somewhere. */
+export function ActionLink({
+  variant = "solid",
+  className = "",
+  ...props
+}: ComponentProps<typeof Link> & { variant?: Variant }) {
+  return (
+    <Link
+      {...props}
       className={`${styles.action} ${styles[variant]} ${className}`}
     />
   );

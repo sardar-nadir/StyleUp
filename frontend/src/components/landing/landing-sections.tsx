@@ -16,6 +16,7 @@ import { useCycle, useInView, useMotionAllowed } from "./landing-motion";
 import styles from "./landing-sections.module.css";
 import { HandleField } from "./landing-previews";
 import { Portrait } from "./portrait";
+import { useSignedIn } from "./use-signed-in";
 
 const PHOTO = {
   fade: "/styleup/hero-hair.webp",
@@ -674,6 +675,7 @@ export function GlowIDSection({
   onHandle: (value: string) => void;
   onRegister: (role: AccountType) => void;
 }) {
+  const { signedIn, path } = useSignedIn();
   const [ref, inView] = useInView<HTMLDivElement>(0.3);
   const [tab, setTab] = useState(0);
   const preview = PREVIEWS[tab];
@@ -694,26 +696,36 @@ export function GlowIDSection({
             One GlowID for your interests, your work and your visits. A
             professional’s page stays theirs if they change shops.
           </SectionHead>
-          <form
-            className={styles.glowIdForm}
-            onSubmit={(event) => {
-              event.preventDefault();
-              onRegister(preview.role);
-            }}
-          >
-            <HandleField
-              id="glowid-handle"
-              handle={handle}
-              onHandle={onHandle}
-            />
-            <button type="submit" className={styles.lightButton}>
-              Request Your GlowID
-            </button>
-          </form>
-          <p className={styles.glowIdNote}>
-            This is a request, not a reservation. We check the handle and save
-            it when you create your account.
-          </p>
+          {signedIn ? (
+            <div className={styles.glowIdForm}>
+              <Link href={path} className={styles.lightButton}>
+                Your GlowID
+              </Link>
+            </div>
+          ) : (
+            <>
+              <form
+                className={styles.glowIdForm}
+                onSubmit={(event) => {
+                  event.preventDefault();
+                  onRegister(preview.role);
+                }}
+              >
+                <HandleField
+                  id="glowid-handle"
+                  handle={handle}
+                  onHandle={onHandle}
+                />
+                <button type="submit" className={styles.lightButton}>
+                  Request Your GlowID
+                </button>
+              </form>
+              <p className={styles.glowIdNote}>
+                This is a request, not a reservation. We check the handle and
+                save it when you create your account.
+              </p>
+            </>
+          )}
         </div>
         <div ref={ref} className={styles.profile} data-play={inView}>
           <div

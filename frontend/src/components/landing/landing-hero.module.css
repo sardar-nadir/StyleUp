@@ -137,6 +137,27 @@
   margin-top: clamp(20px, 3.6svh, 36px);
 }
 
+/* Held back until the browser says whether someone is signed in here. */
+.hero [data-pending] {
+  visibility: hidden;
+}
+
+/* Two actions in the room the request and its second line take, so nothing
+   moves when they swap. */
+.member {
+  margin-bottom: 52px;
+}
+
+.hero .memberAction {
+  min-height: 54px;
+  border: 2px solid var(--world-eyes);
+  border-radius: 999px;
+  background: var(--color-white);
+  color: var(--color-ink);
+  font-size: 15px;
+  font-weight: 650;
+}
+
 .secondaryAction {
   min-height: 44px;
   margin-top: 8px;
@@ -208,6 +229,10 @@
     width: min(100%, 520px);
   }
 
+  .member {
+    grid-template-columns: 1fr 1fr;
+  }
+
   .hero .primaryAction {
     padding-inline: 26px;
   }
@@ -220,8 +245,12 @@
   }
 
   .request label > span:last-child,
-  .hero .primaryAction {
+  .hero :is(.primaryAction, .memberAction) {
     min-height: 48px;
+  }
+
+  .member {
+    margin-bottom: 44px;
   }
 
   .description {

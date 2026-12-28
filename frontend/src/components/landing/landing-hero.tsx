@@ -2,15 +2,17 @@
 
 import { Fragment, type CSSProperties } from "react";
 
-import { ActionButton } from "@/components/ui/action";
+import { ActionButton, ActionLink } from "@/components/ui/action";
 
 import { WORLD_ARC, WORLDS } from "./content";
 import styles from "./landing-hero.module.css";
 import { HandleField } from "./landing-previews";
+import { useSignedIn } from "./use-signed-in";
 
 const HEADLINE = ["Your", "Beauty", "World,", "Connected."];
 
-/** The opening: the six-dot mark, the promise and the GlowID request. */
+/** The opening: the six-dot mark, the promise and the GlowID request, or
+    the way back in for someone who already has one. */
 export function LandingHero({
   handle,
   onHandle,
@@ -22,6 +24,8 @@ export function LandingHero({
   onRequestGlowId: () => void;
   onProfessional: () => void;
 }) {
+  const { signedIn, path } = useSignedIn();
+
   return (
     <section className={styles.hero} aria-labelledby="hero-heading">
       <div className={styles.content}>
@@ -51,30 +55,49 @@ export function LandingHero({
           Discover the looks you love. Connect with the talent behind them. Turn
           inspiration into real experiences.
         </p>
-        <form
-          className={styles.request}
-          onSubmit={(event) => {
-            event.preventDefault();
-            onRequestGlowId();
-          }}
-        >
-          <HandleField
-            id="hero-handle"
-            handle={handle}
-            onHandle={onHandle}
-            compact
-          />
-          <ActionButton type="submit" className={styles.primaryAction}>
-            Request Your GlowID
-          </ActionButton>
-        </form>
-        <button
-          type="button"
-          className={styles.secondaryAction}
-          onClick={onProfessional}
-        >
-          Join as a Professional
-        </button>
+        {signedIn ? (
+          <div className={`${styles.request} ${styles.member}`}>
+            <ActionLink href="/glowfeed" className={styles.primaryAction}>
+              Open GlowFeed
+            </ActionLink>
+            <ActionLink
+              href={path}
+              variant="outline"
+              className={styles.memberAction}
+            >
+              Your GlowID
+            </ActionLink>
+          </div>
+        ) : (
+          <>
+            <form
+              className={styles.request}
+              data-pending={signedIn === undefined || undefined}
+              onSubmit={(event) => {
+                event.preventDefault();
+                onRequestGlowId();
+              }}
+            >
+              <HandleField
+                id="hero-handle"
+                handle={handle}
+                onHandle={onHandle}
+                compact
+              />
+              <ActionButton type="submit" className={styles.primaryAction}>
+                Request Your GlowID
+              </ActionButton>
+            </form>
+            <button
+              type="button"
+              className={styles.secondaryAction}
+              data-pending={signedIn === undefined || undefined}
+              onClick={onProfessional}
+            >
+              Join as a Professional
+            </button>
+          </>
+        )}
       </div>
     </section>
   );

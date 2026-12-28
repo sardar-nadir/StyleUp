@@ -118,6 +118,11 @@
     scale var(--motion-fast) var(--ease-out);
 }
 
+/* Held back until the browser says whether someone is signed in here. */
+.actions[data-pending] :is(.signIn, .join) {
+  visibility: hidden;
+}
+
 .join:hover {
   background: #2f2f38;
 }
@@ -236,6 +241,10 @@ dialog.menu[open] {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 10px;
+}
+
+.menuActions a:only-child {
+  grid-column: 1 / -1;
 }
 
 .menuActions a {

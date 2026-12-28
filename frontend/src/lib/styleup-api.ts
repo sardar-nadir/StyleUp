@@ -98,6 +98,9 @@ function memberHint(next?: boolean) {
   return false;
 }
 
+/** Whether this browser last saw someone signed in; the server confirms it. */
+export const signedInHere = () => memberHint();
+
 async function fetchAccount(): Promise<Account | null> {
   const me = () => request<{ data: Account }>("/api/v1/users/me");
   try {
