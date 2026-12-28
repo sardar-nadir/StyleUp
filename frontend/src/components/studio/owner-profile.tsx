@@ -1,11 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useId, useState, type MouseEvent, type ReactNode } from "react";
 
 import { Loading } from "@/components/ui/loading";
-import { useSubmit } from "@/components/auth/auth-controls";
+import { SignOutButton, useSignOut } from "@/components/auth/sign-out";
 import { isExpired, listBookings } from "@/components/booking/booking-api";
 import {
   BackLink,
@@ -18,7 +17,7 @@ import { ProfessionalProfile } from "@/components/booking/professional-profile";
 import { formatPrice } from "@/components/glowfeed/feed-api";
 import { LookPhoto } from "@/components/glowfeed/feed-media";
 import { fitName } from "@/lib/fit-name";
-import { type Account, signOut } from "@/lib/styleup-api";
+import { type Account } from "@/lib/styleup-api";
 
 import styles from "./owner-profile.module.css";
 import { Panel } from "./panel";
@@ -232,7 +231,7 @@ function Owner({
   }
 
   return (
-    <main className={page.profile}>
+    <main className={`${page.profile} ${styles.owner}`}>
       <div className={page.profilePhoto}>
         <StudioPhoto
           accessUrl={profile.avatar?.accessUrl}
@@ -250,9 +249,10 @@ function Owner({
           {profile.avatar ? "Change photo" : "Add a photo"}
         </button>
       </div>
+      <SignOutButton role={account.role} className={styles.leave} />
 
       <div className={page.profileBody}>
-        <div className={page.profileIntro}>
+        <div className={`${page.profileIntro} ${styles.intro}`}>
           <h1 className={page.profileName} style={fitName(profile.displayName)}>
             {profile.displayName}
           </h1>
@@ -606,8 +606,7 @@ export function AccountSettings({
   account: Account;
   children?: ReactNode;
 }) {
-  const router = useRouter();
-  const task = useSubmit(true);
+  const { leave, pending, error } = useSignOut(account.role);
   return (
     <>
       <dl className={styles.facts}>
@@ -625,17 +624,12 @@ export function AccountSettings({
         className={studio.quiet}
         data-tone="danger"
         type="button"
-        disabled={task.pending}
-        onClick={() =>
-          void task.run(async () => {
-            await signOut();
-            router.replace(`/login?role=${account.role.toLowerCase()}`);
-          }, "We couldn’t sign you out. Try again.")
-        }
+        disabled={pending}
+        onClick={leave}
       >
         Sign out
       </button>
-      {task.error && <ErrorNote message={task.error} />}
+      {error && <ErrorNote message={error} />}
     </>
   );
 }

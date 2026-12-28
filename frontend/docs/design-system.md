@@ -24,7 +24,7 @@ The [landing frame](https://www.figma.com/design/1458WP5ZBhhPIg1JK8EjTL/Untitled
 - The landing, About and Contact pages share the app canvas's soft World glow at the top of the page (on `.landing`, held in pixels so it lights only the first screen); the hero is transparent over it.
 - The header is a full-width bar, not a pill: ink text, clear over the hero, hidden while scrolling down, and back as frosted white when scrolling up. Below 1024 px its links move to a full-screen menu on the World blend.
 - The page has no visible scrollbar at any size.
-- For someone signed in (`useSignedIn`), the landing, About and Contact header and menu show "Your GlowID" in place of Sign in and Join StyleUp. The hero and closing offer Open GlowFeed and Your GlowID, and the GlowID section links to their page, instead of asking them to register. The hero swap takes the same room, so nothing moves.
+- For someone signed in (`useSignedIn`), the landing, About and Contact header and menu show "Your GlowID" and Sign out in place of Sign in and Join StyleUp (on phones Sign out is in the menu). Signing out there keeps the page open. The hero and closing offer Open GlowFeed and Your GlowID, and the GlowID section links to their page, instead of asking them to register. The hero swap takes the same room, so nothing moves.
 - Motion is one orchestrated moment per section and starts when the section is on screen. Movement uses `translate`, `scale`, `opacity` and `clip-path` rather than layout properties, with the longer easing tokens set on `.landing`. Section headings and lead visuals settle in with the scroll (`animation-timeline: view()`); browsers without it show them in place. Use `overflow: clip`, not `hidden`, on section wrappers, or those animations stop. With reduced motion, every section shows its finished state and nothing cycles.
 - The booking card carries the page's one visible "Example" tag; the other sample people, prices and times are unlabelled by choice. Nothing shows invented follower counts or activity. Write "Request Your GlowID", never "Claim", because a handle is only saved when an account is created. Describe Hair booking as a pilot planned in Brooklyn until a live pilot is approved. Say plainly that GlowClips, Snips, Glow, Circles, client posts, MoodBoards, shopping, rescheduling, walk-ins and feedback come later.
 - The landing page has no Explore section; Explore is search, at `/explore`, and the header and bottom tabs link to it.
@@ -163,9 +163,10 @@ The booking screens follow the "Book an appointment" Figma flow. Code is in
   references and Cancel visit.
 - Signed-in clients get bottom tabs on phones (GlowFeed, Explore, Booking, GlowID) and
   the same places in the header on desktop. The header puts the wordmark left,
-  links in the middle, and the person's username and profile photo right, as
-  one link to their GlowID. Professionals get GlowFeed, Explore, Appointments
-  and Add a Look. A guest only meets this header where a page invites them to
+  links in the middle with GlowID last, and Sign out right. On phones the middle
+  shows only GlowID. Professionals get GlowFeed, Explore, Appointments, Add a
+  Look and GlowID. Sign out (`auth/sign-out.tsx`) is also at the top right of
+  both owners' GlowID pages, and stays in Settings. A guest only meets this header where a page invites them to
   sign in (Sign in and Join StyleUp on the right).
 
 Not built, because the backend has no support yet: feedback after a visit,

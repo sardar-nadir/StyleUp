@@ -97,7 +97,8 @@
   gap: 8px;
 }
 
-.signIn {
+.signIn,
+.actions .signOut {
   display: none;
 }
 
@@ -119,7 +120,7 @@
 }
 
 /* Held back until the browser says whether someone is signed in here. */
-.actions[data-pending] :is(.signIn, .join) {
+.actions[data-pending] :is(.signIn, .join, .signOut) {
   visibility: hidden;
 }
 
@@ -243,11 +244,8 @@ dialog.menu[open] {
   gap: 10px;
 }
 
-.menuActions a:only-child {
-  grid-column: 1 / -1;
-}
-
-.menuActions a {
+.menuActions a,
+.menuActions button {
   display: grid;
   min-height: 54px;
   place-items: center;
@@ -260,7 +258,18 @@ dialog.menu[open] {
   text-decoration: none;
 }
 
-.menuActions a[data-variant="glass"] {
+.menuActions button {
+  width: 100%;
+}
+
+/* The menu's buttons sit at the foot of the screen. */
+.menuActions [role="alert"] {
+  top: auto;
+  bottom: calc(100% + 8px);
+}
+
+.menuActions a[data-variant="glass"],
+.menuActions button {
   border-color: #ffffff4d;
   background: #ffffff1f;
   color: var(--color-white);
@@ -306,6 +315,14 @@ dialog.menu[open] {
 
   .signIn {
     display: inline-flex;
+  }
+
+  .actions .signOut {
+    display: block;
+  }
+
+  .actions:has(.signOut) {
+    gap: 10px;
   }
 
   .actions .menuButton {

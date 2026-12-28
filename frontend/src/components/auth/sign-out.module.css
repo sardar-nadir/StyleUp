@@ -1,0 +1,54 @@
+/* Takes the header's own text colour, so it works on white and on the blend. */
+.signOut {
+  position: relative;
+  flex: none;
+}
+
+.signOut button {
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid color-mix(in srgb, currentColor 45%, transparent);
+  border-radius: 999px;
+  background: transparent;
+  color: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  white-space: nowrap;
+  transition: border-color var(--motion-fast) var(--ease-out);
+}
+
+.signOut button:hover {
+  border-color: currentColor;
+}
+
+.signOut button:disabled {
+  opacity: 0.6;
+}
+
+.signOut button:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+
+.signOut p {
+  position: absolute;
+  z-index: 1;
+  top: calc(100% + 8px);
+  right: 0;
+  width: max-content;
+  max-width: 240px;
+  padding: 12px 16px;
+  border-radius: 14px;
+  background: var(--color-white);
+  box-shadow: 0 10px 30px -12px #11111566;
+  color: var(--color-ink);
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+@media (max-width: 374px) {
+  .signOut button {
+    padding: 0 12px;
+    font-size: 13.5px;
+  }
+}

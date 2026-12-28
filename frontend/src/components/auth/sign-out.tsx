@@ -1,0 +1,40 @@
+"use client";
+
+import { useRouter } from "next/navigation";
+
+import { signOut, type Account } from "@/lib/styleup-api";
+
+import { useSubmit } from "./auth-controls";
+import styles from "./sign-out.module.css";
+
+/** Signs out, then opens sign-in; public pages pass no role and stay open. */
+export function useSignOut(role?: Account["role"]) {
+  const router = useRouter();
+  const { run, pending, error } = useSubmit(true);
+  const leave = () =>
+    void run(async () => {
+      await signOut();
+      if (role) router.replace(`/login?role=${role.toLowerCase()}`);
+      else window.location.reload();
+    }, "We couldn’t sign you out. Try again.");
+  return { leave, pending, error };
+}
+
+/** The Sign out button at the right end of every signed-in header. */
+export function SignOutButton({
+  role,
+  className = "",
+}: {
+  role?: Account["role"];
+  className?: string;
+}) {
+  const { leave, pending, error } = useSignOut(role);
+  return (
+    <div className={`${styles.signOut} ${className}`}>
+      <button type="button" disabled={pending} onClick={leave}>
+        Sign out
+      </button>
+      {error && <p role="alert">{error}</p>}
+    </div>
+  );
+}

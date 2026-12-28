@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useId, useRef, useState, type ReactNode } from "react";
 
+import { SignOutButton } from "@/components/auth/sign-out";
 import { Loading } from "@/components/ui/loading";
 import {
   listBookings,
@@ -68,6 +69,7 @@ export function GlowIdHome({ account }: { account: Account }) {
               <Link href="/glowfeed">GlowFeed</Link>
               <Link href="/bookings">Bookings</Link>
             </nav>
+            <SignOutButton role={account.role} />
           </header>
           {state.status === "ready" ? (
             <Home {...state.data} account={account} />

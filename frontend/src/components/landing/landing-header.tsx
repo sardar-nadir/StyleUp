@@ -5,6 +5,8 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 
+import { SignOutButton } from "@/components/auth/sign-out";
+
 import { LANDING_MEDIA, SECTION_LINKS } from "./content";
 import styles from "./landing-header.module.css";
 import { useSignedIn } from "./use-signed-in";
@@ -113,9 +115,12 @@ export function LandingHeader() {
             data-pending={signedIn === undefined || undefined}
           >
             {signedIn ? (
-              <Link href={path} className={styles.join}>
-                Your GlowID
-              </Link>
+              <>
+                <Link href={path} className={styles.join}>
+                  Your GlowID
+                </Link>
+                <SignOutButton className={styles.signOut} />
+              </>
             ) : (
               <>
                 <Link href="/login" className={styles.signIn}>
@@ -176,7 +181,10 @@ export function LandingHeader() {
           </nav>
           <div className={styles.menuActions}>
             {signedIn ? (
-              <Link href={path}>Your GlowID</Link>
+              <>
+                <Link href={path}>Your GlowID</Link>
+                <SignOutButton />
+              </>
             ) : (
               <>
                 <Link href="/signup">Join StyleUp</Link>
