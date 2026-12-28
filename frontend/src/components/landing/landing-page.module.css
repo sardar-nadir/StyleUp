@@ -402,6 +402,20 @@
   .faqItems {
     margin-top: 28px;
   }
+
+  .footerBrand img {
+    margin-inline: auto;
+  }
+
+  .footerBrand p {
+    text-align: center;
+  }
+
+  .footerLinks nav {
+    grid-template-columns: repeat(2, auto);
+    justify-content: center;
+    column-gap: clamp(24px, 8vw, 48px);
+  }
 }
 
 @media (min-width: 768px) {
