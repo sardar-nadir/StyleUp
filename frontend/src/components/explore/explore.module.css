@@ -67,8 +67,16 @@
     box-shadow var(--motion-base) var(--ease-out);
 }
 
+/* The clear button only exists once there is text, so an empty field gives
+   that room to the placeholder, which also eases down on narrow phones. The
+   field's own text stays 17px: below 16px, iOS zooms in on focus. */
+.search input:placeholder-shown {
+  padding-right: 16px;
+}
+
 .search input::placeholder {
   color: #6b6b76;
+  font-size: clamp(14.5px, 4.4vw, 17px);
 }
 
 .search input::-webkit-search-cancel-button {

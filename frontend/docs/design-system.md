@@ -91,7 +91,9 @@ own rules for each request.
   then turns frosted white.
 - One search field for a name, a GlowID (with or without `@`) or a service. It
   searches from three characters, 350 ms after typing stops, and says so below
-  shorter text. An exact GlowID comes first.
+  shorter text. An exact GlowID comes first. The placeholder shrinks a little on
+  narrow phones so it is never cut off; typed text stays 17px, because iOS zooms
+  in on fields below 16px.
 - A rail of the six Worlds plus All Worlds, in World tints, sits under the
   search. On phones it scrolls sideways to the screen edge; from 640 px it
   wraps.
