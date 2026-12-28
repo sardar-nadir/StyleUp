@@ -17,7 +17,8 @@
 
 .photoEdit {
   position: absolute;
-  top: max(14px, env(safe-area-inset-top));
+  /* Below the glass header. */
+  top: 78px;
   right: 14px;
   display: inline-flex;
   min-height: 44px;
@@ -243,6 +244,17 @@
 .look:focus-visible {
   outline: 2px solid var(--color-ink);
   outline-offset: 3px;
+}
+
+@media (min-width: 960px) {
+  /* The header covers the top of this column too. */
+  main .body {
+    padding-top: 40px;
+  }
+
+  .photoEdit {
+    top: 88px;
+  }
 }
 
 @media (max-width: 359px) {

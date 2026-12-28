@@ -187,6 +187,65 @@ p {
   text-wrap: pretty;
 }
 
+/* The headers' liquid glass: a clear, solid pill the page moves behind. The
+   `LiquidGlass` component paints the light and shade of its curved edge
+   (canvas) and sets --lens, which bends the page there. Without --lens
+   (Safari, Firefox) the page is only softened. The layers are separate boxes,
+   so the bar's own content is never filtered. */
+.glass {
+  position: relative;
+  isolation: isolate;
+  border-radius: 999px;
+  box-shadow:
+    0 0 0 0.5px #11111524,
+    0 2px 3px -1px #1111152e,
+    0 8px 14px -8px #11111538,
+    0 26px 40px -22px #11111566;
+}
+
+.glass::before,
+.glass > canvas {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+.glass > svg {
+  position: absolute;
+}
+
+/* The tint is the least that keeps ink text at WCAG AA over the darkest
+   sections; the lens lightens only what is dark, so it needs none. */
+.glass::before {
+  background: #ffffff80;
+  content: "";
+  -webkit-backdrop-filter: blur(5px) saturate(1.3);
+  backdrop-filter: var(--lens, blur(5px) saturate(1.3));
+}
+
+.glass[style*="--lens"]::before {
+  background: none;
+}
+
+@supports not (backdrop-filter: blur(1px)) {
+  .glass::before {
+    background: #fffffff2;
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .glass::before,
+  .glass[style*="--lens"]::before {
+    background: var(--color-white);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
 /* The six World colours as soft lights over a deep indigo, slowly drifting.
    Closes the landing page (final call), with white text.
    The darker Worlds (Hair, Eyes, Nails) light the centre; the lighter ones

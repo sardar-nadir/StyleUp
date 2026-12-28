@@ -3,9 +3,10 @@
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState, useSyncExternalStore } from "react";
+import { useEffect, useState } from "react";
 
 import { useAccount } from "@/components/auth/auth-controls";
+import { LiquidGlass } from "@/components/ui/liquid-glass";
 import { ownGlowIdPath, request, type Account } from "@/lib/styleup-api";
 
 import { signedImageUrl } from "./feed-api";
@@ -46,14 +47,6 @@ function MainNav({ links }: { links: (typeof LINKS)[keyof typeof LINKS] }) {
   );
 }
 
-/** Whether the page has scrolled away from the top, for the frosted header. */
-function onScroll(changed: () => void) {
-  addEventListener("scroll", changed, { passive: true });
-  return () => removeEventListener("scroll", changed);
-}
-const scrolled = () => scrollY > 4;
-const atTop = () => false;
-
 /** The last photo shown, so it doesn't blink on every screen change. */
 let lastPhoto: { glowId: string; url: string | null } | undefined;
 
@@ -93,15 +86,18 @@ function useOwnPhoto(account: Account | null | undefined) {
   return [url, () => setUrl(null)] as const;
 }
 
-/** App header for GlowFeed, Looks and bookings: places to go, then you. */
-export function GlowFeedHeader() {
+/**
+ * The app header: places to go, then you. `overPhoto` lets a page that opens
+ * with a photo start behind the glass instead of below it.
+ */
+export function GlowFeedHeader({ overPhoto }: { overPhoto?: boolean }) {
   const { account } = useAccount();
   const [photo, dropPhoto] = useOwnPhoto(account);
-  const solid = useSyncExternalStore(onScroll, scrolled, atTop);
 
   return (
-    <header className={styles.header} data-solid={solid || undefined}>
-      <div className={styles.headerBar}>
+    <header className={styles.header} data-over={overPhoto || undefined}>
+      <div className={`glass ${styles.headerBar}`}>
+        <LiquidGlass />
         <Link href="/" className={styles.logo} aria-label="StyleUp home">
           <Image
             src="/styleup/styleup-logo-light.svg"

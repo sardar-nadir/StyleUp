@@ -26,38 +26,8 @@
   padding: max(22px, env(safe-area-inset-top)) var(--gutter) 28px;
 }
 
-.homeTop {
-  display: flex;
-  min-height: 48px;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-}
-
-.homeTop h1 {
-  font: var(--display-weight) 38px / 1 var(--display);
-  font-variation-settings: var(--display-axes);
-  letter-spacing: -0.02em;
-}
-
-.homeNav {
-  display: none;
-  gap: 26px;
-}
-
-.homeNav a {
-  display: inline-flex;
-  min-height: 44px;
-  align-items: center;
-  color: inherit;
-  font-size: 15px;
-  font-weight: 650;
-  text-decoration: none;
-}
-
-.homeNav a:hover {
-  text-decoration: underline;
-  text-underline-offset: 4px;
+.page .underHeader {
+  padding-top: 0;
 }
 
 .homeGrid,
@@ -489,8 +459,8 @@
     padding: 32px 40px;
   }
 
-  .homeNav {
-    display: flex;
+  .page .underHeader {
+    padding-top: 8px;
   }
 
   .homeGrid {

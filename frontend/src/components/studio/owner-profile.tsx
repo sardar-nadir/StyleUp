@@ -7,16 +7,13 @@ import { useId, useState, type MouseEvent, type ReactNode } from "react";
 import { Loading } from "@/components/ui/loading";
 import { useSubmit } from "@/components/auth/auth-controls";
 import { isExpired, listBookings } from "@/components/booking/booking-api";
-import {
-  BackLink,
-  useNow,
-  useRemote,
-} from "@/components/booking/booking-shared";
+import { useNow, useRemote } from "@/components/booking/booking-shared";
 import { dayKey, localDay } from "@/components/booking/booking-time";
 import page from "@/components/booking/booking.module.css";
 import { ProfessionalProfile } from "@/components/booking/professional-profile";
 import { formatPrice } from "@/components/glowfeed/feed-api";
 import { LookPhoto } from "@/components/glowfeed/feed-media";
+import { GlowFeedHeader } from "@/components/glowfeed/glowfeed-header";
 import { fitName } from "@/lib/fit-name";
 import { type Account, signOut } from "@/lib/styleup-api";
 
@@ -165,6 +162,7 @@ export function OwnerProfile({ account }: { account: Account }) {
     return (
       // The page colour covers the room under the bottom tabs too.
       <div className={page.underTabs}>
+        <GlowFeedHeader overPhoto />
         <Owner
           studio={state.data}
           account={account}
@@ -179,21 +177,27 @@ export function OwnerProfile({ account }: { account: Account }) {
     );
   if (state.status === "loading")
     return (
-      <main aria-busy="true">
-        <Loading screen label="Opening GlowID…" />
-      </main>
+      <>
+        <GlowFeedHeader overPhoto />
+        <main aria-busy="true">
+          <Loading screen label="Opening GlowID…" />
+        </main>
+      </>
     );
   return (
-    <main className={page.unavailable}>
-      <ErrorNote
-        message={
-          state.status === "error"
-            ? state.message
-            : "We couldn’t find your GlowID."
-        }
-        retry={reload}
-      />
-    </main>
+    <>
+      <GlowFeedHeader overPhoto />
+      <main className={page.unavailable}>
+        <ErrorNote
+          message={
+            state.status === "error"
+              ? state.message
+              : "We couldn’t find your GlowID."
+          }
+          retry={reload}
+        />
+      </main>
+    </>
   );
 }
 
@@ -240,7 +244,6 @@ function Owner({
           sizes="(min-width: 960px) 50vw, 100vw"
           className={styles.photo!}
         />
-        <BackLink href="/glowfeed" label="Back to GlowFeed" />
         <button
           type="button"
           className={styles.photoEdit}
@@ -251,7 +254,7 @@ function Owner({
         </button>
       </div>
 
-      <div className={page.profileBody}>
+      <div className={`${page.profileBody} ${styles.body}`}>
         <div className={page.profileIntro}>
           <h1 className={page.profileName} style={fitName(profile.displayName)}>
             {profile.displayName}
