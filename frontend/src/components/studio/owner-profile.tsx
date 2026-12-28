@@ -102,8 +102,8 @@ function resumeAt({ readiness, looks }: Studio) {
     readiness.steps.find((step) => step.key === key)?.done ?? true;
   if (!done("world_joined")) return SETUP[0].href;
   if (!done("profile_basics") || !done("location_added")) return SETUP[1].href;
-  if (!looks.length) return SETUP[2].href;
-  if (!done("service_added")) return SETUP[3].href;
+  if (!done("service_added")) return SETUP[2].href;
+  if (!looks.length) return SETUP[3].href;
   if (!done("working_hours_set")) return SETUP[4].href;
   return SETUP[5].href;
 }

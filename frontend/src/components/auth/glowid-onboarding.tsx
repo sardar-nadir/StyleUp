@@ -110,7 +110,7 @@ export function Onboarding({ account }: { account: Account }) {
   }
 
   // Professionals start with their Beauty Worlds, then set up their studio:
-  // details and address, Looks, menu, week and sharing (studio-shell SETUP).
+  // details and address, menu, Looks, week and sharing (studio-shell SETUP).
   if (professional)
     return (
       <AuthShell

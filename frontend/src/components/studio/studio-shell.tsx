@@ -26,12 +26,13 @@ import {
 import type { RequirementKey } from "./studio-api";
 import styles from "./studio.module.css";
 
-/** The setup journey after a professional signs up, in order. */
+/** The setup journey after a professional signs up, in order. The menu comes
+    before Looks, so a Look can link to a service as it is added. */
 export const SETUP = [
   { key: "worlds", href: "/onboarding", label: "Beauty Worlds" },
   { key: "details", href: "/studio/details?setup=1", label: "Studio details" },
-  { key: "looks", href: "/studio/looks?setup=1", label: "Your Looks" },
   { key: "services", href: "/studio/services?setup=1", label: "Your menu" },
+  { key: "looks", href: "/studio/looks?setup=1", label: "Your Looks" },
   { key: "hours", href: "/studio/hours?setup=1", label: "Your week" },
   { key: "share", href: "/studio/share?setup=1", label: "Share your page" },
 ] as const;

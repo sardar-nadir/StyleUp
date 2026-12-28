@@ -193,6 +193,7 @@ function Editor({
   back: string;
   title: string;
 }) {
+  const setup = useSetupMode();
   const exit = useExit();
   const task = useSubmit(true);
   const [member, setMember] = useState(initialMember);
@@ -463,7 +464,9 @@ function Editor({
           ) : (
             <p className={styles.fieldHint}>
               Add services to your menu to let clients book this Look.{" "}
-              <Link href="/studio/services">Open your menu</Link>
+              <Link href={`/studio/services${setup ? "?setup=1" : ""}`}>
+                Open your menu
+              </Link>
             </p>
           )}
         </fieldset>

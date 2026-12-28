@@ -179,6 +179,8 @@ so `/glowid` shows them their plain account page.
 - `/bookings/haircuts` shows the reference sent with each completed visit,
   since the backend stores no photo of the result.
 - Large names use `fitName`, so the longest word always fits its container.
+- Professional setup runs Worlds, Studio details, Your menu, Your Looks, Your
+  week, Share. The menu comes before Looks so a Look can link to a service.
 - Setup progress is separate segments (`ui/step-bar.tsx`), as in client
   onboarding.
 
