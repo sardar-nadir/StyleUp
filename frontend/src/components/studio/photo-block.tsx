@@ -65,6 +65,7 @@ export function PhotoBlock<T>({
           onCrop={(update) =>
             setCrop((value) => clampCrop(photo, update(value)))
           }
+          disabled={task.pending}
           frameClassName={styles.cropFrame}
           zoomClassName={styles.zoom}
         />

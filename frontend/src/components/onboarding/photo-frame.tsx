@@ -82,12 +82,14 @@ export function PhotoEditor({
   photo,
   crop,
   onCrop,
+  disabled = false,
   frameClassName,
   zoomClassName,
 }: {
   photo: Photo;
   crop: Crop;
   onCrop: CropUpdate;
+  disabled?: boolean;
   frameClassName?: string;
   zoomClassName?: string;
 }) {
@@ -95,12 +97,19 @@ export function PhotoEditor({
   const pointers = useRef(new Map<number, { x: number; y: number }>());
   const pinch = useRef<{ spread: number; zoom: number } | null>(null);
 
+  useEffect(() => {
+    if (!disabled) return;
+    pointers.current.clear();
+    pinch.current = null;
+  }, [disabled]);
+
   const spread = () => {
     const [a, b] = [...pointers.current.values()];
     return a && b ? Math.hypot(a.x - b.x, a.y - b.y) : 0;
   };
 
   function onKeyDown(event: KeyboardEvent<HTMLDivElement>) {
+    if (disabled) return;
     const moves: Record<string, (value: Crop) => Crop> = {
       ArrowLeft: (value) => ({ ...value, x: value.x - STEP }),
       ArrowRight: (value) => ({ ...value, x: value.x + STEP }),
@@ -121,10 +130,12 @@ export function PhotoEditor({
       <div
         ref={ref}
         className={frameClassName}
-        tabIndex={0}
+        tabIndex={disabled ? -1 : 0}
+        aria-disabled={disabled || undefined}
         aria-label="Photo framing. Drag to move it, or use the arrow keys; plus and minus zoom."
         onKeyDown={onKeyDown}
         onPointerDown={(event) => {
+          if (disabled) return;
           event.currentTarget.setPointerCapture(event.pointerId);
           pointers.current.set(event.pointerId, {
             x: event.clientX,
@@ -134,6 +145,7 @@ export function PhotoEditor({
             pinch.current = { spread: spread(), zoom: crop.zoom };
         }}
         onPointerMove={(event) => {
+          if (disabled) return;
           const last = pointers.current.get(event.pointerId);
           if (!last || !width) return;
           const next = { x: event.clientX, y: event.clientY };
@@ -182,6 +194,7 @@ export function PhotoEditor({
           max={MAX_ZOOM}
           step={0.01}
           value={crop.zoom}
+          disabled={disabled}
           onChange={(event) => {
             const zoom = Number(event.currentTarget.value);
             onCrop((value) => ({ ...value, zoom }));

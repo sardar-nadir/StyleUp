@@ -355,24 +355,29 @@ function PhotoStep({
   onSkip: () => void;
 }) {
   const task = useSubmit(true);
+  const [readingPhoto, setReadingPhoto] = useState(false);
   const camera = useRef<HTMLInputElement>(null);
   const library = useRef<HTMLInputElement>(null);
+  const photoLocked = readingPhoto || task.pending;
 
   function pick(input: HTMLInputElement) {
     const file = input.files?.[0];
     // Clear it, so choosing the same file again still triggers a change.
     input.value = "";
-    if (!file) return;
+    if (!file || photoLocked) return;
     if (!file.type.startsWith("image/")) {
       task.setError("Choose a photo: JPG, PNG, WebP or HEIC.");
       return;
     }
     task.setError("");
-    loadPhoto(file).then(onPhoto, () =>
-      task.setError(
-        "This browser can’t open that photo. Choose a JPG, PNG or WebP.",
-      ),
-    );
+    setReadingPhoto(true);
+    void loadPhoto(file)
+      .then(onPhoto, () =>
+        task.setError(
+          "This browser can’t open that photo. Choose a JPG, PNG or WebP.",
+        ),
+      )
+      .finally(() => setReadingPhoto(false));
   }
 
   return (
@@ -384,7 +389,12 @@ function PhotoStep({
             photo={photo}
             crop={crop}
             onCrop={onCrop}
-            frameClassName={`${styles.portrait} ${styles.portraitEditable}`}
+            disabled={photoLocked}
+            frameClassName={
+              photoLocked
+                ? styles.portrait
+                : `${styles.portrait} ${styles.portraitEditable}`
+            }
             zoomClassName={styles.zoom}
           />
           <p className={styles.hint}>
@@ -405,6 +415,7 @@ function PhotoStep({
         <button
           className={styles.outline}
           type="button"
+          disabled={photoLocked}
           onClick={() => camera.current?.click()}
         >
           {photo ? "Retake" : "Take photo"}
@@ -412,6 +423,7 @@ function PhotoStep({
         <button
           className={styles.outline}
           type="button"
+          disabled={photoLocked}
           onClick={() => library.current?.click()}
         >
           {photo ? "Choose another" : "Choose photo"}
@@ -421,6 +433,7 @@ function PhotoStep({
           className="sr-only"
           type="file"
           accept={PHOTO_TYPES}
+          disabled={photoLocked}
           capture="user"
           tabIndex={-1}
           aria-hidden="true"
@@ -431,6 +444,7 @@ function PhotoStep({
           className="sr-only"
           type="file"
           accept={PHOTO_TYPES}
+          disabled={photoLocked}
           tabIndex={-1}
           aria-hidden="true"
           onChange={(event) => pick(event.currentTarget)}
@@ -440,7 +454,7 @@ function PhotoStep({
         <Feedback error={task.error} />
         <PrimaryButton
           pending={task.pending}
-          disabled={!photo}
+          disabled={!photo || readingPhoto}
           onClick={() =>
             photo &&
             void task.run(async () => {
@@ -455,7 +469,7 @@ function PhotoStep({
         <button
           className={styles.skip}
           type="button"
-          disabled={task.pending}
+          disabled={photoLocked}
           onClick={onSkip}
         >
           Skip for now

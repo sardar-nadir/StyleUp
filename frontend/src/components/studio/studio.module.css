@@ -515,6 +515,9 @@
   aspect-ratio: 230 / 302;
   border-radius: 8px;
   background: #eceef6;
+}
+
+.cropFrame:not([aria-disabled="true"]) {
   cursor: grab;
   touch-action: none;
 }
