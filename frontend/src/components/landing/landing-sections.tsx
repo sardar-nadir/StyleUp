@@ -205,12 +205,33 @@ function FeedScreen({ tab }: { tab: (typeof FEED_TABS)[number] }) {
   );
 }
 
-/** One example, followed from the Look to the next visit. */
+const JOURNEY_STEPS = ["Discover", "Connect", "Request", "Return"] as const;
+
+/**
+ * One example, followed from the Look to the next visit. Phones show one whole
+ * step per swipe; the dots say where you are and also move between steps.
+ */
 function Journey() {
+  const row = useRef<HTMLOListElement>(null);
+  const [current, setCurrent] = useState(0);
+
   return (
     <div className={styles.journey}>
       <h3 id="journey-heading">From a Look to the chair</h3>
-      <ol aria-labelledby="journey-heading">
+      <ol
+        ref={row}
+        aria-labelledby="journey-heading"
+        onScroll={({
+          currentTarget: { scrollLeft, scrollWidth, clientWidth },
+        }) =>
+          setCurrent(
+            Math.round(
+              (scrollLeft / Math.max(1, scrollWidth - clientWidth)) *
+                (JOURNEY_STEPS.length - 1),
+            ),
+          )
+        }
+      >
         <li>
           <span className={styles.journeyPhoto}>
             <Portrait
@@ -256,6 +277,24 @@ function Journey() {
           <p>Book the same service again from your visits.</p>
         </li>
       </ol>
+      <div className={styles.journeyDots}>
+        {JOURNEY_STEPS.map((label, index) => (
+          <button
+            key={label}
+            type="button"
+            aria-label={`Show ${label}`}
+            aria-current={index === current ? "step" : undefined}
+            onClick={() => {
+              const { scrollWidth = 0, clientWidth = 0 } = row.current ?? {};
+              row.current?.scrollTo({
+                left:
+                  ((scrollWidth - clientWidth) * index) /
+                  (JOURNEY_STEPS.length - 1),
+              });
+            }}
+          />
+        ))}
+      </div>
     </div>
   );
 }
@@ -521,10 +560,7 @@ const CIRCLES: {
 ];
 
 export function CirclesSection() {
-  const motion = useMotionAllowed();
   const [ref, inView] = useInView<HTMLDivElement>(0.5);
-  const [cycled] = useCycle(4, 2000, motion && inView);
-  const step = motion ? cycled : 3;
 
   return (
     <section
@@ -537,11 +573,15 @@ export function CirclesSection() {
           A connection counts once both people agree. From there you can invite
           each other into a Circle, and every invitation is a separate yes.
         </SectionHead>
-        <div ref={ref} className={styles.bond} data-step={step}>
+        {/* Plays once and rests on Connected. Nobody moves: a line grows from
+            each side and a check joins them. */}
+        <div ref={ref} className={styles.bond} data-play={inView}>
           <div className={styles.bondStage} aria-hidden="true">
-            <span className={styles.bondLine} />
             <span className={styles.bondRing} />
-            <span className={styles.bondSpark} />
+            <span className={styles.bondLine} />
+            <span className={styles.bondCheck}>
+              <Icon d={ICON.check} size={18} />
+            </span>
             <span className={styles.bondPerson} data-side="a">
               <Avatar src={PHOTO.braids} slug="hair" size={84} />
               <small>@amara</small>
@@ -552,10 +592,8 @@ export function CirclesSection() {
             </span>
           </div>
           <ol className={styles.bondSteps}>
-            {CIRCLE_STEPS.map((label, index) => (
-              <li key={label} data-on={step >= index + 1}>
-                {label}
-              </li>
+            {CIRCLE_STEPS.map((label) => (
+              <li key={label}>{label}</li>
             ))}
           </ol>
         </div>

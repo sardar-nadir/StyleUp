@@ -648,11 +648,13 @@
   font-variation-settings: var(--display-axes);
 }
 
-/* A swipeable row on phones, so the story stays one screen tall. */
+/* A swipeable row on phones, so the story stays one screen tall. Each step is
+   as wide as the text column and the gap clears the screen edge, so the step
+   in view is whole and none is cut off beside it. */
 .journey ol {
   display: grid;
-  gap: 32px 14px;
-  grid-auto-columns: min(74vw, 280px);
+  gap: 32px 24px;
+  grid-auto-columns: 100%;
   grid-auto-flow: column;
   margin: 24px -20px 0;
   padding: 0 20px;
@@ -663,8 +665,51 @@
   scrollbar-width: none;
 }
 
+.journey ol::-webkit-scrollbar {
+  display: none;
+}
+
 .journey li {
-  scroll-snap-align: start;
+  scroll-snap-align: center;
+  scroll-snap-stop: always;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .journey ol {
+    scroll-behavior: smooth;
+  }
+}
+
+.journeyDots {
+  display: flex;
+  justify-content: center;
+  margin-top: 8px;
+}
+
+.journeyDots button {
+  display: grid;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  place-items: center;
+}
+
+.journeyDots button::before {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--world-hair) 30%, white);
+  content: "";
+  transition:
+    width var(--motion-base) var(--ease-out),
+    background-color var(--motion-base) var(--ease-out);
+}
+
+.journeyDots button[aria-current]::before {
+  width: 24px;
+  background: var(--world-hair);
 }
 
 .journeyPhoto,
@@ -749,6 +794,10 @@
     padding: 0;
     column-gap: 20px;
     overflow: visible;
+  }
+
+  .journeyDots {
+    display: none;
   }
 }
 
@@ -1002,106 +1051,88 @@
   margin-top: 8px;
 }
 
+/* The resting state is Connected; motion only plays up to it, so reduced
+   motion shows the finished picture. */
 .bondStage {
-  /* Movement uses cqw on translate, so nothing re-lays out per frame. */
+  /* From the middle to each person; the ring is drawn around the same. */
+  --reach: clamp(76px, 27cqw, 104px);
   container-type: inline-size;
   position: relative;
   width: min(100%, 460px);
-  height: 190px;
+  height: 172px;
 }
 
 .bondPerson {
   position: absolute;
-  top: 24px;
+  top: 31px;
+  left: calc(50% - var(--reach));
   display: grid;
   justify-items: center;
-  gap: 8px;
-  font-size: 13px;
-  font-weight: 650;
-  transition: translate 1300ms var(--ease-in-out);
+  gap: 10px;
   translate: -50% 0;
 }
 
-.bondPerson[data-side="a"] {
-  left: 16%;
-}
-
 .bondPerson[data-side="b"] {
-  left: 84%;
+  left: calc(50% + var(--reach));
 }
 
 .bondPerson small {
   font-size: 13px;
+  font-weight: 650;
 }
 
 .bondPerson .avatar {
-  box-shadow: 0 0 0 4px var(--color-white);
-  transition: box-shadow 500ms var(--ease-out);
-}
-
-.bond[data-step="1"] [data-side="b"] .avatar,
-.bond[data-step="2"] .avatar,
-.bond[data-step="3"] .avatar {
   box-shadow:
     0 0 0 4px var(--color-white),
     0 0 0 8px var(--world-nails-vivid);
 }
 
-.bond[data-step="3"] [data-side="a"] {
-  translate: calc(-50% + 18cqw) 0;
-}
-
-.bond[data-step="3"] [data-side="b"] {
-  translate: calc(-50% - 18cqw) 0;
-}
-
+/* A pale track between them, filled from each side towards the middle. */
 .bondLine {
   position: absolute;
-  top: 66px;
-  right: 16%;
-  left: 16%;
-  border-top: 3px dashed var(--world-nails-vivid);
-  transition: opacity 500ms var(--ease-out);
+  top: 71px;
+  left: calc(50% - var(--reach) + 50px);
+  display: block;
+  width: calc(2 * var(--reach) - 100px);
+  height: 4px;
+  background: color-mix(in srgb, var(--world-nails-vivid) 25%, white);
 }
 
-.bond[data-step="3"] .bondLine {
-  opacity: 0;
-}
-
-.bondSpark {
+.bondLine::before,
+.bondLine::after {
   position: absolute;
-  z-index: 2;
-  top: 66px;
-  left: 16%;
+  inset: 0 50% 0 0;
+  background: var(--world-nails-vivid);
+  content: "";
+  transform-origin: left;
+}
+
+.bondLine::after {
+  inset: 0 0 0 50%;
+  transform-origin: right;
+}
+
+.bondCheck {
+  position: absolute;
+  top: 73px;
+  left: 50%;
   display: grid;
-  width: 30px;
-  height: 30px;
+  width: 34px;
+  height: 34px;
   place-items: center;
   border-radius: 50%;
-  background: var(--gradient-signature);
-  box-shadow: 0 6px 16px -4px #8e4dae99;
-  opacity: 0;
-  transition:
-    translate 1300ms var(--ease-in-out),
-    opacity 500ms var(--ease-out);
+  background: var(--world-nails);
+  box-shadow: 0 0 0 3px var(--color-white);
+  color: var(--color-white);
   translate: -50% -50%;
-}
-
-.bond[data-step="1"] .bondSpark {
-  translate: calc(-50% + 68cqw) -50%;
-  opacity: 1;
-}
-
-.bond[data-step="2"] .bondSpark {
-  opacity: 1;
 }
 
 .bondRing {
   position: absolute;
   top: 0;
   left: 50%;
-  width: min(72%, 300px);
-  height: 170px;
+  width: calc(2 * var(--reach) + 128px);
+  height: 100%;
   padding: 3px;
   border-radius: 999px;
   background: conic-gradient(
@@ -1117,17 +1148,7 @@
   mask:
     linear-gradient(#000 0 0) content-box exclude,
     linear-gradient(#000 0 0);
-  opacity: 0;
-  scale: 0.85;
-  transition:
-    opacity 900ms 400ms var(--ease-out),
-    scale 1300ms 400ms var(--ease-out);
   translate: -50% 0;
-}
-
-.bond[data-step="3"] .bondRing {
-  opacity: 1;
-  scale: 1;
 }
 
 .bondSteps {
@@ -1139,23 +1160,94 @@
 }
 
 .bondSteps li {
-  display: flex;
-  align-items: center;
-  gap: 8px;
   padding: 8px 14px;
   border-radius: 999px;
-  background: color-mix(in srgb, var(--world-nails-vivid) 16%, white);
-  color: var(--world-nails-shade);
-  font-size: 14px;
-  font-weight: 700;
-  transition:
-    background-color 500ms var(--ease-out),
-    color 500ms var(--ease-out);
-}
-
-.bondSteps li[data-on="true"] {
   background: var(--world-nails);
   color: var(--color-white);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+/* Ask at 0.3s, Accept at 1.5s, Connected at 2.7s. */
+@media (prefers-reduced-motion: no-preference) {
+  .bondPerson .avatar {
+    animation: bond-person 600ms 300ms var(--ease-out) both;
+  }
+
+  .bondPerson[data-side="b"] .avatar {
+    animation-delay: 1500ms;
+  }
+
+  .bondLine::before,
+  .bondLine::after {
+    animation: bond-line 900ms 500ms var(--ease-in-out) both;
+  }
+
+  .bondLine::after {
+    animation-delay: 1700ms;
+  }
+
+  .bondCheck {
+    animation: bond-check 600ms 2700ms var(--ease-out) both;
+  }
+
+  .bondRing {
+    animation: bond-ring 1000ms 2700ms var(--ease-out) both;
+  }
+
+  .bondSteps li {
+    animation: bond-step 250ms 300ms var(--ease-out) both;
+  }
+
+  .bondSteps li:nth-child(2) {
+    animation-delay: 1500ms;
+  }
+
+  .bondSteps li:nth-child(3) {
+    animation-delay: 2700ms;
+  }
+
+  .bond[data-play="false"]
+    :is(.avatar, .bondLine, .bondCheck, .bondRing, .bondSteps li),
+  .bond[data-play="false"] .bondLine::before,
+  .bond[data-play="false"] .bondLine::after {
+    animation-play-state: paused;
+  }
+}
+
+@keyframes bond-person {
+  from {
+    box-shadow:
+      0 0 0 4px var(--color-white),
+      0 0 0 4px var(--world-nails-vivid);
+  }
+}
+
+@keyframes bond-line {
+  from {
+    scale: 0 1;
+  }
+}
+
+@keyframes bond-check {
+  from {
+    opacity: 0;
+    scale: 0.4;
+  }
+}
+
+@keyframes bond-ring {
+  from {
+    opacity: 0;
+    scale: 0.94;
+  }
+}
+
+@keyframes bond-step {
+  from {
+    background: color-mix(in srgb, var(--world-nails-vivid) 16%, white);
+    color: var(--world-nails-shade);
+  }
 }
 
 .circleCards {
