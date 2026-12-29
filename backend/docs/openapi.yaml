@@ -111,6 +111,7 @@ paths:
             name: world,
             in: query,
             schema: { type: string, minLength: 2, maxLength: 31 },
+            description: An existing Beauty World slug. An unknown World returns 422.,
           }
         - {
             name: service,
@@ -1191,7 +1192,7 @@ paths:
         - in: query
           name: handle
           required: true
-          schema: { type: string, maxLength: 80 }
+          schema: { type: string, minLength: 1, maxLength: 80 }
       responses:
         "200":
           description: Advisory availability and up to three currently available alternatives.

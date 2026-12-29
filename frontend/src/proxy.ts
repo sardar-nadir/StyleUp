@@ -3,6 +3,8 @@ import { isIP } from "node:net";
 
 import { NextResponse, type NextRequest } from "next/server";
 
+import { apiErrorResponse } from "@/lib/api-error-response";
+
 export function proxy(request: NextRequest) {
   const target = process.env.BACKEND_INTERNAL_URL;
   // eslint-disable-next-line no-restricted-syntax -- Vercel runtime metadata is server-side here.
@@ -19,19 +21,25 @@ export function proxy(request: NextRequest) {
     upstream.username ||
     upstream.password
   ) {
-    return NextResponse.json(
-      {
-        error: {
-          code: "SERVICE_UNAVAILABLE",
-          message: "Service temporarily unavailable",
-          requestId: crypto.randomUUID(),
-        },
-      },
-      { status: 503, headers: { "Cache-Control": "no-store" } },
+    return apiErrorResponse(
+      503,
+      "SERVICE_UNAVAILABLE",
+      "Service temporarily unavailable",
     );
   }
 
-  const { pathname, search } = request.nextUrl;
+  const { pathname, search, searchParams } = request.nextUrl;
+  // Empty query values can fail Vercel's signed rewrite before validation.
+  if (
+    pathname === "/api/v1/glow-id/availability" &&
+    (request.method === "GET" || request.method === "HEAD") &&
+    !searchParams.get("handle")?.trim()
+  ) {
+    return apiErrorResponse(422, "VALIDATION_ERROR", "Validation failed", [
+      { path: "handle", message: "Enter a GlowID." },
+    ]);
+  }
+
   upstream.pathname = pathname;
   upstream.search = search;
   const headers = new Headers(request.headers);

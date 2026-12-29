@@ -125,6 +125,41 @@ async function realMode() {
     String(direct.status),
   );
 
+  for (const [path, status, code, field] of [
+    ["/api/v1/glow-id/availability?handle=", 422, "VALIDATION_ERROR", "handle"],
+    ["/api/v1/glow-id/availability", 422, "VALIDATION_ERROR", "handle"],
+    [
+      "/api/v1/glow-id/availability?handle=%20",
+      422,
+      "VALIDATION_ERROR",
+      "handle",
+    ],
+    [
+      "/api/v1/discovery/professionals?world=not-a-beauty-world",
+      422,
+      "VALIDATION_ERROR",
+      "world",
+    ],
+    ["/api/v1/missing-endpoint", 404, "NOT_FOUND"],
+    ["/api/v1/discovery/professionals/missing-endpoint", 404, "NOT_FOUND"],
+    ["/api/missing-endpoint", 404, "NOT_FOUND"],
+  ]) {
+    const response = await call(path, { origin: null });
+    const body = await response.json().catch(() => null);
+    const requestId = response.headers.get("x-request-id");
+    check(
+      `${path} returns a JSON ${status}`,
+      response.status === status &&
+        response.headers.get("content-type")?.includes("application/json") &&
+        response.headers.get("cache-control") === "no-store" &&
+        body?.error?.code === code &&
+        Boolean(requestId) &&
+        body.error.requestId === requestId &&
+        (!field || body.error.details?.some((detail) => detail.path === field)),
+      String(response.status),
+    );
+  }
+
   const email = `proxy-${Date.now()}@example.com`;
   const password = "orbit-lantern-quartz-91";
   const signUp = await call("/api/auth/sign-up/email", {

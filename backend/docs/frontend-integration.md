@@ -96,8 +96,8 @@ const res = await post("/api/auth/sign-up/email", {
 
 Call `GET /api/v1/glow-id/availability?handle=studio_arc` after a short typing
 pause. The public route returns `{ data: { glowId, available, suggestions } }`.
-An invalid or reserved handle returns 422. The endpoint allows 30 checks per
-minute per client, and the response is advisory. Registration returns
+An omitted, empty, invalid or reserved handle returns 422. The endpoint allows
+30 checks per minute per client, and the response is advisory. Registration returns
 `409 GLOW_ID_TAKEN` if another account claims it before signup finishes. An
 invalid requested handle returns `400 INVALID_GLOW_ID`. A signup request that
 omits `glowId` still receives a generated ID for legacy clients.
@@ -549,6 +549,9 @@ Distance is rounded to the nearest metre. Street-level data is present only on
 public addresses. Availability is advisory and follows the shared cap of 40
 services across 12 professionals. A null preview can mean there is no slot or
 the service is outside that cap.
+
+An unknown `world` slug returns `422 VALIDATION_ERROR` with a detail for `world`.
+A known World with no matching professionals returns an empty page.
 
 ## Administrator accounts (Phase 06)
 

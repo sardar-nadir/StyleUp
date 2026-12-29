@@ -35,6 +35,10 @@ schema, call one service and return a DTO. Never return database rows.
 errors. Messages never contain internals, SQL or stack traces; the request id
 links a response to the server log.
 
+Unmatched `/api/v1/*` routes return a JSON `404 NOT_FOUND` response in this
+envelope. On the frontend origin, unmatched API paths outside the versioned
+and Better Auth routes use the same JSON 404.
+
 ## Status codes
 
 | Status | Meaning                                                                    |

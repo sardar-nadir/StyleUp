@@ -10,6 +10,7 @@ import {
   portfolioPath,
 } from "@/modules/looks/looks.service";
 import { mediaAccessPath } from "@/modules/media/portfolio-media.service";
+import { getWorldRow } from "@/modules/worlds/worlds.service";
 import {
   buildPage,
   decodeCursor,
@@ -20,6 +21,7 @@ import {
   professionalSlugUrl,
   publicProfileUrl,
 } from "@/server/urls";
+import { NotFoundError, ValidationError } from "@/shared/errors";
 
 import {
   discoveryLocations,
@@ -42,6 +44,16 @@ export function discoverProfessionals(query: DiscoveryQuery) {
   return getDb().transaction(
     async (tx) => {
       await tx.execute(sql`SET LOCAL statement_timeout = '5s'`);
+      if (query.world) {
+        try {
+          await getWorldRow(query.world, tx);
+        } catch (error) {
+          if (!(error instanceof NotFoundError)) throw error;
+          throw new ValidationError([
+            { path: "world", message: "Unknown Beauty World" },
+          ]);
+        }
+      }
       const matches = await listDiscoveryCandidates(tx, query, after);
       const page = buildPage(matches, query.limit, (row) =>
         encodeCursor([row.sortKey, row.glowId]),
