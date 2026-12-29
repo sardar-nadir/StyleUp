@@ -30,8 +30,15 @@ describe("contact service", () => {
     vi.stubEnv("EMAIL_FROM", "");
   });
 
-  it("refuses with 503 while no inbox is configured, and sends nothing", async () => {
+  it("delivers to StyleUp's own inbox when none is configured", async () => {
     vi.stubEnv("CONTACT_INBOX_EMAIL", "");
+    const { sendContactMessage, testMailbox } = await load();
+    await expect(sendContactMessage(input)).resolves.toBe(true);
+    expect(testMailbox.all()[0]?.to).toBe("styleuptech@gmail.com");
+  });
+
+  it("refuses with 503 while email is not configured, and sends nothing", async () => {
+    vi.stubEnv("NODE_ENV", "development");
     const { sendContactMessage, testMailbox } = await load();
     await expect(sendContactMessage(input)).rejects.toMatchObject({
       status: 503,

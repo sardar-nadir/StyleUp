@@ -80,8 +80,13 @@ describe("contact messages", () => {
     );
   });
 
-  it("treats an empty inbox setting as unset and rejects a non-address", () => {
-    expect(contactEnvSchema.parse({ CONTACT_INBOX_EMAIL: "" })).toEqual({});
+  it("uses StyleUp's inbox unless another is set, and rejects a non-address", () => {
+    const inbox = (value?: string) =>
+      contactEnvSchema.parse({ CONTACT_INBOX_EMAIL: value })
+        .CONTACT_INBOX_EMAIL;
+    expect(inbox()).toBe("styleuptech@gmail.com");
+    expect(inbox("")).toBe("styleuptech@gmail.com");
+    expect(inbox("team@styleup.example")).toBe("team@styleup.example");
     expect(
       contactEnvSchema.safeParse({ CONTACT_INBOX_EMAIL: "nope" }).success,
     ).toBe(false);

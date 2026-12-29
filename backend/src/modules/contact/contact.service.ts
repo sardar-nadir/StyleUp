@@ -28,10 +28,8 @@ const NOT_OPEN = "Messages cannot be delivered yet";
  */
 export async function sendContactMessage(input: ContactMessage) {
   if (input.website) return false;
+  if (!emailDeliveryAvailable()) throw new ServiceUnavailableError(NOT_OPEN);
   const inbox = getContactEnv().CONTACT_INBOX_EMAIL;
-  if (!inbox || !emailDeliveryAvailable()) {
-    throw new ServiceUnavailableError(NOT_OPEN);
-  }
   await enforceRateLimit(inboxLimiter, "all");
   try {
     await getEmailTransport().send(contactEmail(inbox, input));

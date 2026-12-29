@@ -128,9 +128,12 @@ export const emailEnvSchema = z
     }
   });
 
-/** Where contact-page messages go. Unset: the contact endpoint answers 503. */
+/** Where contact-page messages go: StyleUp's own inbox unless set otherwise. */
 export const contactEnvSchema = z.object({
-  CONTACT_INBOX_EMAIL: optional(z.email().max(254)),
+  CONTACT_INBOX_EMAIL: z.preprocess(
+    emptyToUndefined,
+    z.email().max(254).default("styleuptech@gmail.com"),
+  ),
 });
 
 export const storageEnvSchema = z.object({
