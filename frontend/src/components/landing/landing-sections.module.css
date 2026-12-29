@@ -648,15 +648,15 @@
   font-variation-settings: var(--display-axes);
 }
 
-/* A swipeable row on phones, so the story stays one screen tall. Each step is
-   as wide as the text column and the gap clears the screen edge, so the step
+/* A swipeable row on phones, so the cards stay one screen tall. Each card is
+   as wide as the text column and the gap clears the screen edge, so the card
    in view is whole and none is cut off beside it. */
-.journey ol {
+.swipeRow {
   display: grid;
   gap: 32px 24px;
   grid-auto-columns: 100%;
   grid-auto-flow: column;
-  margin: 24px -20px 0;
+  margin-inline: -20px;
   padding: 0 20px;
   overflow-x: auto;
   list-style: none;
@@ -665,28 +665,33 @@
   scrollbar-width: none;
 }
 
-.journey ol::-webkit-scrollbar {
+.swipeRow::-webkit-scrollbar {
   display: none;
 }
 
-.journey li {
+.swipeRow > * {
   scroll-snap-align: center;
   scroll-snap-stop: always;
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .journey ol {
+  .swipeRow {
     scroll-behavior: smooth;
   }
 }
 
-.journeyDots {
+.journey ol {
+  margin-top: 24px;
+}
+
+.swipeDots {
+  --dot: var(--world-hair);
   display: flex;
   justify-content: center;
   margin-top: 8px;
 }
 
-.journeyDots button {
+.swipeDots button {
   display: grid;
   width: 44px;
   height: 44px;
@@ -696,20 +701,20 @@
   place-items: center;
 }
 
-.journeyDots button::before {
+.swipeDots button::before {
   width: 8px;
   height: 8px;
   border-radius: 999px;
-  background: color-mix(in srgb, var(--world-hair) 30%, white);
+  background: color-mix(in srgb, var(--dot) 30%, white);
   content: "";
   transition:
     width var(--motion-base) var(--ease-out),
     background-color var(--motion-base) var(--ease-out);
 }
 
-.journeyDots button[aria-current]::before {
+.swipeDots button[aria-current]::before {
   width: 24px;
-  background: var(--world-hair);
+  background: var(--dot);
 }
 
 .journeyPhoto,
@@ -787,7 +792,7 @@
 }
 
 @media (min-width: 620px) {
-  .journey ol {
+  .swipeRow {
     grid-template-columns: 1fr 1fr;
     grid-auto-flow: row;
     margin-inline: 0;
@@ -796,7 +801,7 @@
     overflow: visible;
   }
 
-  .journeyDots {
+  .swipeDots {
     display: none;
   }
 }
@@ -1250,21 +1255,17 @@
   }
 }
 
-.circleCards {
-  display: grid;
-  grid-auto-columns: minmax(260px, 80%);
-  grid-auto-flow: column;
-  gap: 12px;
-  margin-inline: -20px;
-  padding: 4px 20px 12px;
-  overflow-x: auto;
-  scroll-padding-inline: 20px;
-  scroll-snap-type: x mandatory;
-  scrollbar-width: none;
+/* Its layout is the shared swipe row's; only the spacing is its own. */
+.circleExamples {
+  min-width: 0;
 }
 
-.circleCards::-webkit-scrollbar {
-  display: none;
+.circleExamples .swipeDots {
+  --dot: var(--world-nails);
+}
+
+.circleCards {
+  row-gap: 20px;
 }
 
 .circleCard {
@@ -1274,7 +1275,6 @@
   border-radius: 24px;
   background: var(--world-accent);
   color: var(--color-white);
-  scroll-snap-align: start;
 }
 
 .circleTop {
@@ -1339,17 +1339,20 @@
     row-gap: 48px;
   }
 
-  .circleCards {
+  .circleExamples {
     grid-column: 1 / -1;
-    grid-auto-flow: row;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    margin-inline: 0;
-    padding: 0;
-    overflow: visible;
   }
 
   .footnote {
     grid-column: 1 / -1;
+  }
+}
+
+/* Four across only once each card has room for its photos and label. */
+@media (min-width: 1100px) {
+  .circleCards {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    column-gap: 12px;
   }
 }
 

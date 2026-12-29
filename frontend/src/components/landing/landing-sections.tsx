@@ -7,6 +7,7 @@ import {
   useState,
   type CSSProperties,
   type ReactNode,
+  type UIEvent,
 } from "react";
 
 import type { AccountType } from "@/lib/styleup-api";
@@ -207,31 +208,76 @@ function FeedScreen({ tab }: { tab: (typeof FEED_TABS)[number] }) {
 }
 
 const JOURNEY_STEPS = ["Discover", "Connect", "Request", "Return"] as const;
+/** A row that phones swipe one whole card at a time, and the card in view. */
+function useSwipeRow<T extends HTMLElement>(count: number) {
+  const ref = useRef<T>(null);
+  const [current, setCurrent] = useState(0);
+  const last = count - 1;
+  return {
+    current,
+    /** For the row itself. */
+    row: {
+      ref,
+      onScroll: ({
+        currentTarget: { scrollLeft, scrollWidth, clientWidth },
+      }: UIEvent<T>) =>
+        setCurrent(
+          Math.round(
+            (scrollLeft / Math.max(1, scrollWidth - clientWidth)) * last,
+          ),
+        ),
+    },
+    show(index: number) {
+      const { scrollWidth = 0, clientWidth = 0 } = ref.current ?? {};
+      ref.current?.scrollTo({
+        left: ((scrollWidth - clientWidth) * index) / last,
+      });
+    },
+  };
+}
+
+/** Says that more cards follow and which one is in view; also moves to them. */
+function SwipeDots({
+  labels,
+  current,
+  onShow,
+}: {
+  labels: readonly string[];
+  current: number;
+  onShow: (index: number) => void;
+}) {
+  return (
+    <div className={styles.swipeDots}>
+      {labels.map((label, index) => (
+        <button
+          key={label}
+          type="button"
+          aria-label={`Show ${label}`}
+          aria-current={index === current ? "step" : undefined}
+          onClick={() => onShow(index)}
+        />
+      ))}
+    </div>
+  );
+}
+
 
 /**
  * One example, followed from the Look to the next visit. Phones show one whole
  * step per swipe; the dots say where you are and also move between steps.
  */
 function Journey() {
-  const row = useRef<HTMLOListElement>(null);
-  const [current, setCurrent] = useState(0);
+  const { row, current, show } = useSwipeRow<HTMLOListElement>(
+    JOURNEY_STEPS.length,
+  );
 
   return (
     <div className={styles.journey}>
       <h3 id="journey-heading">From a Look to the chair</h3>
       <ol
-        ref={row}
+        {...row}
+        className={styles.swipeRow}
         aria-labelledby="journey-heading"
-        onScroll={({
-          currentTarget: { scrollLeft, scrollWidth, clientWidth },
-        }) =>
-          setCurrent(
-            Math.round(
-              (scrollLeft / Math.max(1, scrollWidth - clientWidth)) *
-                (JOURNEY_STEPS.length - 1),
-            ),
-          )
-        }
       >
         <li>
           <span className={styles.journeyPhoto}>
@@ -278,24 +324,7 @@ function Journey() {
           <p>Book the same service again from your visits.</p>
         </li>
       </ol>
-      <div className={styles.journeyDots}>
-        {JOURNEY_STEPS.map((label, index) => (
-          <button
-            key={label}
-            type="button"
-            aria-label={`Show ${label}`}
-            aria-current={index === current ? "step" : undefined}
-            onClick={() => {
-              const { scrollWidth = 0, clientWidth = 0 } = row.current ?? {};
-              row.current?.scrollTo({
-                left:
-                  ((scrollWidth - clientWidth) * index) /
-                  (JOURNEY_STEPS.length - 1),
-              });
-            }}
-          />
-        ))}
-      </div>
+      <SwipeDots labels={JOURNEY_STEPS} current={current} onShow={show} />
     </div>
   );
 }
@@ -568,6 +597,7 @@ const CIRCLES: {
 export function CirclesSection() {
   const [ref, inView] = useInView<HTMLDivElement>(0.5);
 
+  const { row, current, show } = useSwipeRow<HTMLDivElement>(CIRCLES.length);
   return (
     <section
       id="circles"
@@ -603,31 +633,38 @@ export function CirclesSection() {
             ))}
           </ol>
         </div>
-        <div className={styles.circleCards}>
-          {CIRCLES.map(({ name, world, access, line, people, chip }) => (
-            <article
-              key={name}
-              className={styles.circleCard}
-              data-world={world}
-            >
-              <div className={styles.circleTop}>
-                <span className={styles.stack}>
-                  {people.map(({ src, slug }) => (
-                    <Avatar key={src} src={src} slug={slug} size={38} />
-                  ))}
-                </span>
-                <span className={styles.access}>
-                  {access === "Paid" || access === "Private" ? (
-                    <Icon d={ICON.lock} size={12} />
-                  ) : null}
-                  {access}
-                </span>
-              </div>
-              <h3>{name}</h3>
-              <p>{line}</p>
-              {chip && <span className={styles.circleChip}>{chip}</span>}
-            </article>
-          ))}
+        <div className={styles.circleExamples}>
+          <div {...row} className={`${styles.swipeRow} ${styles.circleCards}`}>
+            {CIRCLES.map(({ name, world, access, line, people, chip }) => (
+              <article
+                key={name}
+                className={styles.circleCard}
+                data-world={world}
+              >
+                <div className={styles.circleTop}>
+                  <span className={styles.stack}>
+                    {people.map(({ src, slug }) => (
+                      <Avatar key={src} src={src} slug={slug} size={38} />
+                    ))}
+                  </span>
+                  <span className={styles.access}>
+                    {access === "Paid" || access === "Private" ? (
+                      <Icon d={ICON.lock} size={12} />
+                    ) : null}
+                    {access}
+                  </span>
+                </div>
+                <h3>{name}</h3>
+                <p>{line}</p>
+                {chip && <span className={styles.circleChip}>{chip}</span>}
+              </article>
+            ))}
+          </div>
+          <SwipeDots
+            labels={CIRCLES.map(({ name }) => name)}
+            current={current}
+            onShow={show}
+          />
         </div>
         <p className={styles.footnote}>
           Circles roll out after launch, and private, professional and paid
