@@ -21,7 +21,13 @@ import {
   getProfessionalPreview,
   type Professional,
 } from "./booking-api";
-import { ErrorBox, PageBack, useRemote } from "./booking-shared";
+import {
+  ElsewhereLink,
+  ErrorBox,
+  GlowFeedBack,
+  PageBack,
+  useRemote,
+} from "./booking-shared";
 import { formatInZone } from "./booking-time";
 import styles from "./booking.module.css";
 
@@ -38,7 +44,7 @@ function cover(look: PublicLook) {
  */
 export function ProfessionalProfile(props: ProfileProps) {
   return (
-    <MemberPage className={look.page}>
+    <MemberPage className={look.page} guestHeader>
       <LoadedProfile {...props} />
     </MemberPage>
   );
@@ -64,7 +70,7 @@ function LoadedProfile({ identifier, preview = false, onExit }: ProfileProps) {
   if (state.status === "loading")
     return (
       <main className={styles.profile} aria-busy="true">
-        <div className={styles.profileTop} />
+        <ProfileTop preview={preview} onExit={onExit} />
         <div className={styles.profilePhoto} />
         <div className={styles.profileBody}>
           <Loading label="Loading the profile…" />
@@ -76,9 +82,7 @@ function LoadedProfile({ identifier, preview = false, onExit }: ProfileProps) {
       <main className={styles.unavailable}>
         <h1>This profile isn’t available</h1>
         <p>The professional may have paused or renamed their profile.</p>
-        <Link href="/glowfeed" className={styles.primary}>
-          Back to GlowFeed
-        </Link>
+        <ElsewhereLink />
       </main>
     );
   if (state.status === "error")
@@ -88,6 +92,23 @@ function LoadedProfile({ identifier, preview = false, onExit }: ProfileProps) {
       </main>
     );
   return <Profile pro={state.data} preview={preview} onExit={onExit} />;
+}
+
+/** The way back. Visitors have none, so their photo starts the page. */
+function ProfileTop({ preview, onExit }: Omit<ProfileProps, "identifier">) {
+  return (
+    <div className={styles.profileTop}>
+      {onExit ? (
+        <button type="button" className={styles.exitView} onClick={onExit}>
+          Exit public view
+        </button>
+      ) : preview ? (
+        <PageBack href="/studio/public" label="Public profile" />
+      ) : (
+        <GlowFeedBack />
+      )}
+    </div>
+  );
 }
 
 export function Profile({
@@ -123,17 +144,7 @@ export function Profile({
 
   return (
     <main className={styles.profile}>
-      <div className={styles.profileTop}>
-        {onExit ? (
-          <button type="button" className={styles.exitView} onClick={onExit}>
-            Exit public view
-          </button>
-        ) : preview ? (
-          <PageBack href="/studio/public" label="Public profile" />
-        ) : (
-          <PageBack href="/glowfeed" label="GlowFeed" />
-        )}
-      </div>
+      <ProfileTop preview={preview} onExit={onExit} />
       <div className={styles.profilePhoto}>
         {photo && (
           <LookPhoto

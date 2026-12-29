@@ -7,7 +7,7 @@ import { Loading } from "@/components/ui/loading";
 import { errorMessage, RequestError } from "@/lib/styleup-api";
 
 import { getProfessional } from "@/components/booking/booking-api";
-import { useRemote } from "@/components/booking/booking-shared";
+import { GlowFeedBack, useRemote } from "@/components/booking/booking-shared";
 import { LookBooking } from "@/components/booking/look-booking";
 import { StudioPhoto } from "@/components/studio/studio-shell";
 
@@ -20,17 +20,6 @@ import { ShareButton } from "./share-button";
 
 const PHOTO_SIZES = "(min-width: 960px) 700px, 100vw";
 
-function BackLink() {
-  return (
-    <Link href="/glowfeed" className={styles.back}>
-      <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
-        <path d="M10 3 5 8l5 5" />
-      </svg>
-      GlowFeed
-    </Link>
-  );
-}
-
 /** Photo on the left (first on phones) and the Look's details beside it. */
 function LookLayout({
   media,
@@ -40,13 +29,13 @@ function LookLayout({
   children: ReactNode;
 }) {
   return (
-    <MemberPage className={styles.page}>
+    <MemberPage className={styles.page} guestHeader>
       <main
         id="main-content"
         className={styles.look}
         data-single={media ? undefined : true}
       >
-        <BackLink />
+        <GlowFeedBack />
         {media && <div className={styles.lookMedia}>{media}</div>}
         <div className={styles.lookPanel}>{children}</div>
       </main>

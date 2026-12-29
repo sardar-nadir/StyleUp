@@ -44,6 +44,7 @@ import {
   type Slot,
 } from "./booking-api";
 import {
+  ElsewhereLink,
   ErrorBox,
   PageBack,
   useNow,
@@ -188,7 +189,7 @@ export function LookBookingSteps(embed: Embed) {
  */
 export function BookingFlow({ identifier }: { identifier: string }) {
   return (
-    <MemberPage className={page.page}>
+    <MemberPage className={page.page} guestHeader>
       <Screen identifier={identifier} />
     </MemberPage>
   );
@@ -436,9 +437,7 @@ function Unavailable({ title, body }: { title: string; body: string }) {
     <main className={styles.unavailable}>
       <h1>{title}</h1>
       <p>{body}</p>
-      <Link href="/glowfeed" className={styles.primary}>
-        Back to GlowFeed
-      </Link>
+      <ElsewhereLink />
     </main>
   );
 }

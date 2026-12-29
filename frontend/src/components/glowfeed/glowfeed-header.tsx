@@ -3,10 +3,16 @@
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useSyncExternalStore, type MouseEvent, type ReactNode } from "react";
+import {
+  useEffect,
+  useSyncExternalStore,
+  type MouseEvent,
+  type ReactNode,
+} from "react";
 
 import { useAccount } from "@/components/auth/auth-controls";
 import { SignOutButton } from "@/components/auth/sign-out";
+import { currentPath, rememberReturn, returned } from "@/lib/return-path";
 import { ownGlowIdPath, type Account } from "@/lib/styleup-api";
 
 import styles from "./glowfeed.module.css";
@@ -190,7 +196,12 @@ function MemberHeader({
           </>
         ) : (
           account === null && (
-            <nav className={styles.guest} aria-label="Account">
+            // They come back to the shared page they were looking at.
+            <nav
+              className={styles.guest}
+              aria-label="Account"
+              onClick={() => rememberReturn(currentPath())}
+            >
               <Link href="/login">Sign in</Link>
               <Link href="/signup" className={styles.join}>
                 Join StyleUp
@@ -205,7 +216,8 @@ function MemberHeader({
 
 /**
  * A member screen with the same header and mobile navigation on every page.
- * `onLeave` keeps unsaved edits guarded in both places.
+ * `onLeave` keeps unsaved edits guarded in both places. `guestHeader` is for
+ * pages that open without signing in, where visitors get the ways to join.
  */
 export function MemberPage({
   className = "",
@@ -223,6 +235,9 @@ export function MemberPage({
   const { account } = useAccount();
   const path = usePathname();
   const links = account ? memberLinks(account, path) : [];
+  useEffect(() => {
+    if (account) returned();
+  }, [account, path]);
   const guard =
     onLeave &&
     ((event: MouseEvent) => {

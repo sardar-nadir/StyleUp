@@ -246,6 +246,15 @@
   white-space: nowrap;
 }
 
+.header[data-blend] .guest a {
+  color: var(--color-white);
+}
+
+.header[data-blend] .guest .join {
+  background: var(--color-white);
+  color: var(--color-ink);
+}
+
 /* The narrowest phones: keep the logo and both account links on one line. */
 @media (max-width: 374px) {
   .headerBar {

@@ -6,7 +6,11 @@ import { useEffect } from "react";
 
 import { Loading } from "@/components/ui/loading";
 import { useAccount } from "@/components/auth/auth-controls";
-import { ErrorBox, useRemote } from "@/components/booking/booking-shared";
+import {
+  ElsewhereLink,
+  ErrorBox,
+  useRemote,
+} from "@/components/booking/booking-shared";
 import booking from "@/components/booking/booking.module.css";
 import { Profile } from "@/components/booking/professional-profile";
 import feed from "@/components/glowfeed/glowfeed.module.css";
@@ -67,7 +71,11 @@ function PublicGlowId({
 
   const card = state.status === "ready" && state.data.type === "CLIENT";
   return (
-    <MemberPage className={card ? "world-blend" : feed.page} blend={card}>
+    <MemberPage
+      className={card ? "world-blend" : feed.page}
+      blend={card}
+      guestHeader
+    >
       {state.status === "loading" ? (
         <main aria-busy="true">
           <Loading screen label="Opening GlowID…" />
@@ -80,9 +88,7 @@ function PublicGlowId({
         <main className={booking.unavailable}>
           <h1>This GlowID isn’t available</h1>
           <p>It may be private, or the link may have changed.</p>
-          <Link href="/glowfeed" className={booking.primary}>
-            Open GlowFeed
-          </Link>
+          <ElsewhereLink />
         </main>
       ) : state.data.type === "CLIENT" ? (
         <ClientPage client={state.data} account={account} />

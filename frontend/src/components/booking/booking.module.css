@@ -223,6 +223,10 @@
   align-items: center;
 }
 
+.profileTop:empty {
+  display: none;
+}
+
 .profilePhoto {
   position: relative;
   width: 100%;

@@ -95,17 +95,25 @@ not at all with reduced motion.
 
 ## Members only
 
-GlowFeed, Explore, GlowID profiles, Looks, professional pages and booking are
-for signed-in members. `MembersOnly` (route layouts in `src/app`) shows the
-StyleUp loader while the session is checked, then sends a guest to `/login`.
-The page they tried to open (path and search only, for an hour, StyleUp paths
-only, `src/lib/return-path.ts`) opens again after they sign in, or from
-"Continue" at the end of client onboarding; professionals return to any of
+GlowFeed (with its picks) and Explore are for signed-in members. `MembersOnly`
+(route layouts in `src/app`) shows the StyleUp loader while the session is
+checked, then sends a guest to `/login`.
+
+Professionals share links to win clients, so public GlowIDs (`/glowid/{id}`),
+professional pages (`/p`), Looks (`/looks`) and the booking steps (`/book`) open
+for everyone. Visitors get "Sign in" and "Join StyleUp" in the header and no link
+to GlowFeed. They can choose a service and a time; signing in is asked only to
+send the request. Hidden profiles, clients' photos and visits stay private: the
+API decides that, not the page.
+
+The page a guest was on or tried to open (path and search only, for an hour,
+StyleUp paths only, `src/lib/return-path.ts`) opens again after they sign in, or
+from "Continue" at the end of client onboarding; professionals return to any of
 these pages except a booking. Otherwise signing in opens GlowFeed for clients
 and professionals alike, never their own GlowID, and signing out forgets the
-saved page. The landing, About, Contact and account pages
-stay open to everyone. This decides what the browser shows; the API keeps its
-own rules for each request.
+saved page. The landing, About, Contact and account pages stay open to everyone.
+This decides what the browser shows; the API keeps its own rules for each
+request.
 
 ## Explore
 

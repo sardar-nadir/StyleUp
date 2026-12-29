@@ -354,6 +354,11 @@
   align-content: start;
 }
 
+.public {
+  display: grid;
+  gap: 18px;
+}
+
 .qrLarge {
   width: min(100%, 220px);
   margin-inline: auto;

@@ -4,17 +4,15 @@ import { usePathname, useRouter } from "next/navigation";
 import { useEffect, type ReactNode } from "react";
 
 import { Loading } from "@/components/ui/loading";
-import { forgetReturn, peekReturn, rememberReturn } from "@/lib/return-path";
+import { currentPath, rememberReturn } from "@/lib/return-path";
 
 import { useAccount } from "./auth-controls";
 import styles from "./auth.module.css";
 
-/** The page as it is on screen, with its search, for coming back to it. */
-const currentPath = () => `${location.pathname}${location.search}`;
-
 /**
- * GlowFeed, Explore, profiles, Looks and booking are for members. A guest is
- * sent to sign in and comes back to this page afterwards (or after joining).
+ * GlowFeed and Explore are for members. A guest is sent to sign in and comes
+ * back to this page afterwards (or after joining). Profiles, Looks and booking
+ * open for everyone, because professionals share those links.
  * The pages' data stays behind the API's own rules; this decides what the
  * browser shows.
  */
@@ -27,9 +25,6 @@ export function MembersOnly({ children }: { children: ReactNode }) {
     if (account === null) {
       rememberReturn(currentPath());
       router.replace("/login");
-    } else if (account && peekReturn() === currentPath()) {
-      // Back where they were headed: nothing left to return to.
-      forgetReturn();
     }
   }, [account, pathname, router]);
 

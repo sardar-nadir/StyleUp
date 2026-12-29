@@ -7,6 +7,7 @@ import { loadPage, pagesVersion, recallPage } from "@/lib/page-cache";
 import { errorMessage, RequestError } from "@/lib/styleup-api";
 
 import page from "@/components/glowfeed/glowfeed.module.css";
+import { useSignedIn } from "@/components/landing/use-signed-in";
 
 import styles from "./booking.module.css";
 
@@ -135,6 +136,26 @@ export function PageBack({ href, label }: { href: string; label: string }) {
         <path d="M10 3 5 8l5 5" />
       </svg>
       {label}
+    </Link>
+  );
+}
+
+/** The way back to GlowFeed, for the members who can open it. */
+export function GlowFeedBack() {
+  return useSignedIn().signedIn ? (
+    <PageBack href="/glowfeed" label="GlowFeed" />
+  ) : null;
+}
+
+/** Where to go from a page that isn't there: GlowFeed, or home for visitors. */
+export function ElsewhereLink() {
+  return useSignedIn().signedIn ? (
+    <Link href="/glowfeed" className={styles.primary}>
+      Open GlowFeed
+    </Link>
+  ) : (
+    <Link href="/" className={styles.primary}>
+      Go to StyleUp
     </Link>
   );
 }

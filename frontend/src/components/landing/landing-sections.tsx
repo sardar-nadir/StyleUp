@@ -310,7 +310,7 @@ function Journey() {
             <span>Noor confirms or declines</span>
           </span>
           <h4>Request</h4>
-          <p>Pick an open time. You need a GlowID here, not before.</p>
+          <p>Pick an open time, then sign in to send your request.</p>
         </li>
         <li>
           <span className={styles.journeyPanel}>
@@ -407,7 +407,7 @@ export function GlowFeedSection() {
             <span data-world="makeup">
               <Icon d={ICON.image} />
             </span>
-            Browse without an account
+            Browse Looks with your StyleUp account
           </li>
           <li>
             <span data-world="hair">
