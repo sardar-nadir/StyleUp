@@ -62,8 +62,14 @@ photo, the Look title in the display face, the professional and an advisory
 next opening. Look photos are private R2 objects: each card asks
 `/api/v1/media/{id}` for a short-lived signed link only when it nears the
 screen, and links are reused until they near expiry, since each one is charged
-to the media budget. `/looks/{publicId}` shows a Look with its photos (swipe
-on phones, sticky on desktop), services, prices and openings.
+to the media budget.
+
+`/looks/{publicId}` shows a Look: the rounded photo (swipe between photos;
+sticky beside the details from 960px), "Hair World", the title, the
+professional as one link with their photo or initials, then the booking card
+and an outlined Share this Look. "Book this Look" books on the same page: the
+card turns into the times, the review and "Request sent" while the Look stays
+on screen. With several services the card offers a choice first.
 
 The intro names Hair and the five Worlds still to open. Tapping one joins its
 waitlist in one tap (again to leave). Guests join waitlists by email from the
@@ -76,8 +82,7 @@ Picks name no professional, price or opening and say they are picked by
 StyleUp. Only Hair photos are used.
 
 Real Look photos need `NEXT_PUBLIC_MEDIA_BASE_URL` set to the R2 download
-origin at build time, so the CSP allows them as images. Booking from a Look
-and the public professional profile are not built yet.
+origin at build time, so the CSP allows them as images.
 
 ## Members only
 
@@ -142,11 +147,15 @@ The booking screens follow the "Book an appointment" Figma flow. Code is in
   `location`, `date`, `start`, `look`, `ref`), so Back, refresh and shared
   links keep every choice. The steps are The menu, the time (a week of days,
   then Morning, Afternoon and Evening times) and the review on ink ("Show
-  {name} what you mean", the ticket, Request to book). From a Look, the link
-  opens the time step and the Look travels with the request. On desktop the
+  {name} what you mean", the ticket, Request to book). On desktop the
   professional's latest Look fills the left half.
+- A Look's page runs the same time and review steps inside its booking card
+  (`look-booking.tsx`, `LookBookingSteps`), with the choices in the Look's own
+  address, so Back, refresh and signing in again return to the same step. The
+  Look always travels with the request. Times there read 9:00 AM, like the next
+  opening above them, in the professional's time zone.
 - Times come only from the availability API, in the appointment's time zone,
-  on the 24-hour clock. A note names the zone when the visitor's clock
+  on the 24-hour clock except on a Look's page. A note names the zone when the visitor's clock
   differs. A day the server has no time for is struck through.
 - Requests send an `Idempotency-Key` kept per request in session storage, so a
   double click or a retry books once. A taken or past time sends the client

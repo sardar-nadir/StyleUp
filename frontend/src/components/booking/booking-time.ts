@@ -92,13 +92,20 @@ export function formatDay(day: LocalDay, options: Intl.DateTimeFormatOptions) {
   }).format(Date.UTC(day.year, day.month - 1, day.day, 12));
 }
 
-/** 24-hour clock times (09:00, 13:30), as the booking designs show them. */
-export function formatTime(timeZone: string, instant: string | number) {
+/**
+ * 24-hour clock times (09:00, 13:30), as the booking designs show them, or
+ * 9:00 AM on a Look's page, where the next opening reads that way.
+ */
+export function formatTime(
+  timeZone: string,
+  instant: string | number,
+  clock: "h23" | "h12" = "h23",
+) {
   return new Intl.DateTimeFormat(undefined, {
     timeZone,
-    hour: "2-digit",
+    hour: clock === "h12" ? "numeric" : "2-digit",
     minute: "2-digit",
-    hourCycle: "h23",
+    hourCycle: clock,
   }).format(new Date(instant));
 }
 

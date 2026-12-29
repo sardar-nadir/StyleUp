@@ -666,13 +666,19 @@
 
 .look {
   display: grid;
+  width: min(100% - 32px, 560px);
+  gap: 8px 0;
+  margin-inline: auto;
+  padding: 12px 0 max(40px, env(safe-area-inset-bottom));
 }
 
 .lookMedia {
   position: relative;
+  width: 100%;
   aspect-ratio: 4 / 5;
-  max-height: 78svh;
+  max-height: 72svh;
   overflow: hidden;
+  border-radius: 24px;
   background: #efedf5;
 }
 
@@ -701,7 +707,7 @@
 
 .galleryDots {
   position: absolute;
-  bottom: 52px;
+  bottom: 20px;
   left: 50%;
   display: flex;
   gap: 6px;
@@ -722,27 +728,22 @@
 }
 
 .lookPanel {
-  position: relative;
   display: grid;
+  min-width: 0;
   align-content: start;
   justify-items: start;
   gap: 14px;
-  width: 100%;
-  margin-top: -36px;
-  padding: 26px max(24px, (100% - 520px) / 2)
-    max(32px, env(safe-area-inset-bottom));
-  border-radius: 28px 28px 0 0;
-  background: var(--color-white);
+  padding-top: 16px;
 }
 
 .back {
   display: inline-flex;
   min-height: 40px;
   align-items: center;
-  gap: 6px;
-  margin-bottom: 4px;
-  color: #4b4b57;
-  font-size: 14px;
+  gap: 8px;
+  justify-self: start;
+  color: var(--color-ink);
+  font-size: 15px;
   font-weight: 650;
   text-decoration: none;
 }
@@ -767,6 +768,71 @@
   text-transform: none;
 }
 
+/* The professional, as one link to their page. */
+.lookPro {
+  display: flex;
+  width: 100%;
+  min-height: 60px;
+  align-items: center;
+  gap: 14px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid #11111521;
+  color: inherit;
+  text-decoration: none;
+}
+
+.lookPro svg {
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.6;
+  transition: translate var(--motion-base) var(--ease-out);
+}
+
+.lookPro:hover svg {
+  translate: 4px 0;
+}
+
+.lookPro:focus-visible {
+  outline: 2px solid var(--color-ink);
+  outline-offset: 4px;
+  border-radius: 12px;
+}
+
+.lookAvatar {
+  position: relative;
+  display: grid;
+  width: 46px;
+  height: 46px;
+  flex: none;
+  place-items: center;
+  overflow: hidden;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--world-hair-vivid) 16%, white);
+  color: var(--world-hair-shade);
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.lookAvatar > span {
+  font-size: 15px;
+}
+
+.lookAvatar img {
+  object-fit: cover;
+}
+
+.lookProName {
+  flex: 1;
+  min-width: 0;
+  font-size: 16.5px;
+  font-weight: 700;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
 .lookBy {
   display: flex;
   flex-wrap: wrap;
@@ -789,15 +855,13 @@
   line-height: 1.5;
 }
 
-.services,
 .ask {
   width: 100%;
   margin-top: 6px;
   padding-top: 18px;
-  border-top: 1px solid #ecebef;
+  border-top: 1px solid #11111521;
 }
 
-.services h2,
 .ask h2 {
   margin-bottom: 12px;
   color: #5f5f6b;
@@ -806,52 +870,12 @@
   text-transform: none;
 }
 
-.services ul,
-.ask ul {
-  display: grid;
-  gap: 10px;
-  padding: 0;
-  list-style: none;
-}
-
-.services li {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: 2px 16px;
-  padding: 14px 16px;
-  border-radius: 16px;
-  background: #f5f4f8;
-}
-
-.serviceName {
-  font-size: 16px;
-  font-weight: 700;
-}
-
-.serviceFacts {
-  display: flex;
-  align-items: baseline;
-  gap: 12px;
-  color: #5f5f6b;
-  font-size: 14px;
-}
-
-.serviceFacts strong {
-  color: var(--color-ink);
-  font-size: 16px;
-}
-
-.serviceOpening {
-  grid-column: 1 / -1;
-  color: var(--world-hair);
-  font-size: 13.5px;
-  font-weight: 600;
-}
-
 .ask ul {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
+  padding: 0;
+  list-style: none;
 }
 
 .ask li {
@@ -872,30 +896,33 @@
   margin-top: 10px;
 }
 
-.primary {
-  min-height: 52px;
-  padding: 0 24px;
-  border: 0;
-  border-radius: 999px;
-  background: linear-gradient(90deg, #4a6ae3 0%, #7d58db 48%, #d8566e 100%);
-  box-shadow: 0 14px 26px -16px #6c4fd0;
-  color: var(--color-white);
-  font-size: 15px;
+.shareLook {
+  display: inline-flex;
+  min-height: 56px;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  border: 1px solid #11111552;
+  border-radius: 16px;
+  background: #ffffff8c;
+  color: var(--color-ink);
+  font-size: 16px;
   font-weight: 700;
-  transition:
-    filter var(--motion-fast) var(--ease-out),
-    scale var(--motion-fast) var(--ease-out);
+  transition: border-color var(--motion-fast) var(--ease-out);
 }
 
-.primary:hover {
-  filter: brightness(1.06);
+.shareLook:hover {
+  border-color: var(--color-ink);
 }
 
-.primary:active {
-  scale: 0.98;
+.shareLook svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-width: 1.6;
 }
 
-.primary:focus-visible,
+.shareLook:focus-visible,
 .outline:focus-visible {
   outline: 2px solid var(--color-ink);
   outline-offset: 3px;
@@ -931,43 +958,38 @@
 }
 
 @media (min-width: 960px) {
-  .galleryDots {
-    bottom: 20px;
-  }
-
   .look[data-single] {
     display: block;
   }
 
   .look {
-    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
-    min-height: calc(100svh - 72px);
+    width: min(100% - 40px, 1240px);
+    grid-template-columns: minmax(0, 1.28fr) minmax(0, 1fr);
+    align-items: start;
+    gap: 14px clamp(36px, 4.6vw, 64px);
+    padding: 20px 0 56px;
   }
 
+  .look > .back {
+    grid-column: 1 / -1;
+  }
+
+  /* The photo stays in view while the times and details beside it scroll. */
   .lookMedia {
     position: sticky;
-    top: 72px;
-    height: calc(100svh - 72px);
-    max-height: none;
-    aspect-ratio: auto;
+    top: calc(var(--bar) + 20px);
+    max-height: calc(100svh - var(--bar) - 96px);
   }
 
   .lookPanel {
-    align-self: center;
-    width: min(100% - 80px, 480px);
-    margin: 0 auto;
-    padding: 48px 0;
-    border-radius: 0;
-    background: transparent;
+    padding-top: 0;
   }
 }
 
-/* ------------------------------------------------------ Booking links */
-
-.lookByLink:focus-visible,
-.serviceBook:focus-visible {
-  outline: 2px solid var(--color-ink);
-  outline-offset: 2px;
+@media (min-width: 1024px) {
+  .look {
+    width: min(100% - 80px, 1240px);
+  }
 }
 
 /* The bottom tabs carry these links on smaller screens. */
@@ -979,27 +1001,4 @@
   .guest {
     justify-self: end;
   }
-}
-
-.lookByLink {
-  color: inherit;
-  text-decoration: underline;
-  text-decoration-thickness: 1px;
-  text-underline-offset: 3px;
-}
-
-.serviceBook {
-  display: inline-flex;
-  min-height: 44px;
-  align-items: center;
-  justify-self: start;
-  margin-top: 8px;
-  padding: 0 20px;
-  border-radius: 999px;
-  background: var(--gradient-signature);
-  background-size: 200% 100%;
-  color: var(--color-white);
-  font-size: 14px;
-  font-weight: 700;
-  text-decoration: none;
 }

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 
 import styles from "./glowfeed.module.css";
 
@@ -8,18 +8,19 @@ import styles from "./glowfeed.module.css";
 export function ShareButton({
   title,
   url: link,
-  label = "Share this Look",
-  className = styles.primary,
+  label,
+  className,
 }: {
   title: string;
   url?: string;
-  label?: string;
-  className?: string;
+  label: ReactNode;
+  className: string;
 }) {
   const [status, setStatus] = useState("");
 
   async function share() {
-    const url = link ?? window.location.href;
+    // The page alone, never a booking someone has started on it.
+    const url = link ?? `${location.origin}${location.pathname}`;
     try {
       if (navigator.share) {
         await navigator.share({ title, url });

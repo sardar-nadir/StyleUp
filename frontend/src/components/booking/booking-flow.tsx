@@ -2,7 +2,14 @@
 
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useEffect, useMemo, useRef, useState } from "react";
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 
 import { Loading } from "@/components/ui/loading";
 import { useAccount } from "@/components/auth/auth-controls";
@@ -26,13 +33,20 @@ import {
   getBookingEntry,
   getProfessional,
   getSlots,
+  type BookingDetail,
   type BookingEntry,
   type BookingRequest,
   type Professional,
   type PublicLocation,
   type Slot,
 } from "./booking-api";
-import { BackLink, ErrorBox, useNow, useRemote } from "./booking-shared";
+import {
+  BackLink,
+  ErrorBox,
+  useNow,
+  useRemote,
+  type Remote,
+} from "./booking-shared";
 import {
   addDays,
   dayKey,
@@ -99,6 +113,61 @@ const place = (location?: PublicLocation) =>
   location ? [location.label, location.city].filter(Boolean).join(", ") : "";
 
 /**
+ * The same steps inside a Look's own page: the Look stays on screen, the steps
+ * live in its address and a sent request is answered in place.
+ */
+type Embed = {
+  look: PublicLook;
+  professional: readonly [Remote<Professional>, () => void];
+  onSent: (booking: BookingDetail) => void;
+};
+const EmbedContext = createContext<Embed | null>(null);
+
+/** Where a selection lives: the Look's page when embedded, else `/book`. */
+function hrefFor(
+  embed: Embed | null,
+  identifier: string,
+  selection: Selection,
+) {
+  if (!embed) return `/book/${identifier}?${selectionQuery(selection)}`;
+  const path = `/looks/${embed.look.publicId}`;
+  return selection.step === "menu"
+    ? path
+    : `${path}?${selectionQuery({ ...selection, look: undefined })}`;
+}
+
+/** Changes the address without leaving the page or asking the server for it. */
+function setAddress(url: string, replace: boolean) {
+  window.history[replace ? "replaceState" : "pushState"](null, "", url);
+}
+
+/** Opens the steps on a Look's page at the times for one of its services. */
+export function openLookBooking(look: PublicLook, service: string) {
+  setAddress(
+    `/looks/${look.publicId}?${selectionQuery({ step: "time", service })}`,
+    false,
+  );
+}
+
+/** The service being booked on a Look's page, if its steps are open. */
+export function lookBookingService(look: PublicLook, params: URLSearchParams) {
+  const { step, service } = readSelection(params);
+  return step === "menu"
+    ? undefined
+    : look.services.find(
+        (item) => item.id === service && item.booking.eligible,
+      );
+}
+
+export function LookBookingSteps(embed: Embed) {
+  return (
+    <EmbedContext value={embed}>
+      <Flow identifier={embed.look.professional.slug} />
+    </EmbedContext>
+  );
+}
+
+/**
  * Book an appointment with a professional: choose a service, a time and
  * references, then request it. Every choice lives in the address, so back,
  * refresh and shared links keep it; times come only from the server.
@@ -113,14 +182,17 @@ export function BookingFlow({ identifier }: { identifier: string }) {
 
 function Flow({ identifier }: { identifier: string }) {
   const router = useRouter();
+  const embed = useContext(EmbedContext);
   const params = useSearchParams();
-  const selection = useMemo(
-    () => readSelection(new URLSearchParams(params.toString())),
-    [params],
-  );
+  const embeddedLook = embed?.look.publicId;
+  const selection = useMemo(() => {
+    const read = readSelection(new URLSearchParams(params.toString()));
+    return embeddedLook ? { ...read, look: embeddedLook } : read;
+  }, [embeddedLook, params]);
   const go = (next: Partial<Selection>, replace = false) => {
-    const url = `/book/${identifier}?${selectionQuery({ ...selection, ...next })}`;
-    if (replace) router.replace(url, { scroll: false });
+    const url = hrefFor(embed, identifier, { ...selection, ...next });
+    if (embed) setAddress(url, replace);
+    else if (replace) router.replace(url, { scroll: false });
     else router.push(url);
   };
 
@@ -132,20 +204,36 @@ function Flow({ identifier }: { identifier: string }) {
     if (!heading) return;
     const step = heading.closest<HTMLElement>("[data-step]")?.dataset
       .step as Step;
-    if (shownStep.current && shownStep.current !== step) heading.focus();
+    if (embeddedLook) {
+      if (shownStep.current !== step) {
+        heading.focus({ preventScroll: true });
+        heading.scrollIntoView({
+          // Phones show one thing at a time, so the step takes the screen.
+          block: matchMedia("(min-width: 960px)").matches ? "nearest" : "start",
+          behavior: matchMedia("(prefers-reduced-motion: reduce)").matches
+            ? "auto"
+            : "smooth",
+        });
+      }
+    } else if (shownStep.current && shownStep.current !== step) heading.focus();
     shownStep.current = step;
   });
 
-  const [professional, retryProfessional] = useRemote(
-    identifier,
+  const fetchedProfessional = useRemote(
+    embed ? null : identifier,
     (signal) => getProfessional(identifier, signal),
     "We couldn’t load this professional.",
   );
-  const [look] = useRemote(
-    selection.look ?? null,
+  const [professional, retryProfessional] =
+    embed?.professional ?? fetchedProfessional;
+  const [fetchedLook] = useRemote(
+    embed ? null : (selection.look ?? null),
     (signal) => getLook(selection.look!, signal),
     "We couldn’t load this Look.",
   );
+  const look: Remote<PublicLook> = embed
+    ? { status: "ready", data: embed.look }
+    : fetchedLook;
   // The Look is the booking's origin only when it links the chosen service;
   // otherwise it still travels with the request as a reference.
   const lookReady = look.status === "ready" ? look.data : undefined;
@@ -170,23 +258,30 @@ function Flow({ identifier }: { identifier: string }) {
     "We couldn’t load this service.",
   );
 
-  if (professional.status === "missing")
+  if (professional.status === "missing" && !embed)
     return (
       <Unavailable
         title="This profile isn’t available"
         body="The professional may have paused their profile."
       />
     );
-  if (professional.status === "error")
-    return (
-      <Shell step="menu" identifier={identifier}>
-        <ErrorBox message={professional.message} retry={retryProfessional} />
-      </Shell>
-    );
   if (professional.status === "loading")
     return (
       <Shell step="menu" identifier={identifier}>
-        <Loading label="Loading the menu…" />
+        <Loading label={embed ? "Loading times…" : "Loading the menu…"} />
+      </Shell>
+    );
+  if (professional.status !== "ready")
+    return (
+      <Shell step="menu" identifier={identifier}>
+        <ErrorBox
+          message={
+            professional.status === "error"
+              ? professional.message
+              : "The professional may have paused their profile."
+          }
+          retry={retryProfessional}
+        />
       </Shell>
     );
 
@@ -222,11 +317,18 @@ function Flow({ identifier }: { identifier: string }) {
           <Loading label="Loading times…" />
         ) : entry.status === "missing" ? (
           <ErrorBox
-            message="This service isn’t open for booking right now. Choose another from the menu."
-            retry={() =>
-              go({ step: "menu", service: undefined, start: undefined })
+            message={
+              embed
+                ? "This service isn’t open for booking right now."
+                : "This service isn’t open for booking right now. Choose another from the menu."
             }
-            action="Back to the menu"
+            retry={() =>
+              go(
+                { step: "menu", service: undefined, start: undefined },
+                !!embed,
+              )
+            }
+            action={embed ? "Back to the Look" : "Back to the menu"}
           />
         ) : (
           <ErrorBox message={entry.message} retry={retryEntry} />
@@ -292,8 +394,28 @@ function Shell({
   footer?: React.ReactNode;
   back?: { href: string; label: string };
 }) {
+  const embed = useContext(EmbedContext);
   const latest = pro?.portfolio.items[0];
   const cover = latest && coverOf(latest);
+  if (embed)
+    return (
+      <div className={styles.embed} data-step={step}>
+        <button
+          type="button"
+          className={styles.embedBack}
+          onClick={() =>
+            setAddress(back?.href ?? `/looks/${embed.look.publicId}`, true)
+          }
+        >
+          <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
+            <path d="M10 3 5 8l5 5" />
+          </svg>
+          {back?.label ?? "Back to the Look"}
+        </button>
+        {children}
+        {footer && <div className={styles.embedFooter}>{footer}</div>}
+      </div>
+    );
   return (
     <div className={styles.flow} data-step={step}>
       <aside className={styles.flowArt} aria-hidden="true">
@@ -436,6 +558,7 @@ function TimeStep({
   onChange: (next: Partial<Selection>) => void;
   onNext: () => void;
 }) {
+  const embed = useContext(EmbedContext);
   const zone = entry.professional.timezone;
   const now = useNow();
   const today = useMemo(() => localDay(zone, now), [zone, now]);
@@ -532,8 +655,8 @@ function TimeStep({
       identifier={pro.slug}
       pro={pro}
       back={{
-        href: `/book/${pro.slug}?${selectionQuery({ ...selection, step: "menu" })}`,
-        label: "Back to the menu",
+        href: hrefFor(embed, pro.slug, { ...selection, step: "menu" }),
+        label: embed ? "Back to the Look" : "Back to the menu",
       }}
       footer={
         <button
@@ -546,19 +669,31 @@ function TimeStep({
         </button>
       }
     >
-      <header className={styles.stepHead}>
-        <StepLabel>
-          Step 2 of 3 · {entry.name}, {entry.durationMinutes} min
-        </StepLabel>
-        <h1 className={styles.dateHead} tabIndex={-1} data-step-title>
-          <span className={styles.dateNumber}>{selectedDay.day}</span>
-          <span className={styles.dateWords}>
-            {formatDay(selectedDay, { weekday: "long" })}
-            <br />
-            {formatDay(selectedDay, { month: "long" })}
-          </span>
-        </h1>
-      </header>
+      {embed ? (
+        <header>
+          <h2 className={styles.embedTitle} tabIndex={-1} data-step-title>
+            Choose a time
+          </h2>
+          <p className={styles.embedText}>
+            {entry.name}, {entry.durationMinutes} min,{" "}
+            {formatPrice(entry.priceMinor, entry.currency)}
+          </p>
+        </header>
+      ) : (
+        <header className={styles.stepHead}>
+          <StepLabel>
+            Step 2 of 3 · {entry.name}, {entry.durationMinutes} min
+          </StepLabel>
+          <h1 className={styles.dateHead} tabIndex={-1} data-step-title>
+            <span className={styles.dateNumber}>{selectedDay.day}</span>
+            <span className={styles.dateWords}>
+              {formatDay(selectedDay, { weekday: "long" })}
+              <br />
+              {formatDay(selectedDay, { month: "long" })}
+            </span>
+          </h1>
+        </header>
+      )}
 
       {entry.locations.length > 1 && (
         <fieldset className={styles.places}>
@@ -627,6 +762,15 @@ function TimeStep({
         </button>
       </div>
 
+      {embed && (
+        <p className={styles.embedDay} aria-live="polite">
+          {formatDay(selectedDay, {
+            weekday: "long",
+            month: "long",
+            day: "numeric",
+          })}
+        </p>
+      )}
       {differentZone(zone) && (
         <p className={styles.zoneNote}>Times are in {zoneName(zone)}.</p>
       )}
@@ -666,7 +810,7 @@ function TimeStep({
                         })
                       }
                     >
-                      {formatTime(zone, slot.startsAt)}
+                      {formatTime(zone, slot.startsAt, embed ? "h12" : "h23")}
                     </button>
                   );
                 })}
@@ -725,17 +869,18 @@ function ReviewStep({
   onSlotTaken: () => void;
 }) {
   const router = useRouter();
+  const embed = useContext(EmbedContext);
   const { account } = useAccount();
   const zone = entry.professional.timezone;
   const start = selection.start!;
-  const here = `/book/${pro.slug}?${selectionQuery(selection)}`;
+  const here = hrefFor(embed, pro.slug, selection);
   const needsVerification =
     !!account && account.emailVerificationRequired && !account.emailVerified;
   const canRequest = account?.role === "CLIENT" && !needsVerification;
 
   // The professional travels, so the request says where to.
   const homeVisit = location.label === COMES_TO_YOU;
-  const [address, setAddress] = useState("");
+  const [visitAddress, setVisitAddress] = useState("");
   const [addressMissing, setAddressMissing] = useState(false);
   const addressInput = useRef<HTMLInputElement>(null);
 
@@ -805,7 +950,7 @@ function ReviewStep({
   async function submit() {
     if (busy.current) return;
     if (uploads.some((item) => item.status === "uploading")) return;
-    if (homeVisit && !address.trim()) {
+    if (homeVisit && !visitAddress.trim()) {
       setAddressMissing(true);
       addressInput.current?.focus();
       return;
@@ -817,7 +962,9 @@ function ReviewStep({
       serviceId: entry.serviceId,
       locationId: location.id,
       startsAt: start,
-      ...(homeVisit ? { clientNote: `Visit address: ${address.trim()}` } : {}),
+      ...(homeVisit
+        ? { clientNote: `Visit address: ${visitAddress.trim()}` }
+        : {}),
       ...(origin && lookLinked ? { lookPublicId: origin.publicId } : {}),
       ...(origin && !lookLinked
         ? { referenceLookPublicId: origin.publicId }
@@ -834,7 +981,10 @@ function ReviewStep({
     try {
       const booking = await createBooking(body, keyFor(body));
       forgetReturn();
-      router.replace(`/bookings/${booking.id}?sent=1`);
+      if (embed) {
+        setAddress(`/looks/${embed.look.publicId}`, true);
+        embed.onSent(booking);
+      } else router.replace(`/bookings/${booking.id}?sent=1`);
     } catch (error) {
       busy.current = false;
       setPending(false);
@@ -881,7 +1031,7 @@ function ReviewStep({
       identifier={pro.slug}
       pro={pro}
       back={{
-        href: `/book/${pro.slug}?${selectionQuery({ ...selection, step: "time" })}`,
+        href: hrefFor(embed, pro.slug, { ...selection, step: "time" }),
         label: "Back to times",
       }}
       footer={
@@ -922,14 +1072,25 @@ function ReviewStep({
         ) : null
       }
     >
-      <header className={styles.stepHead}>
-        <StepLabel>Step 3 of 3</StepLabel>
-        <h1 className={styles.stepTitle} tabIndex={-1} data-step-title>
-          Show {first}
-          <br />
-          what you mean
-        </h1>
-      </header>
+      {embed ? (
+        <header>
+          <h2 className={styles.embedTitle} tabIndex={-1} data-step-title>
+            Check your request
+          </h2>
+          <p className={styles.embedText}>
+            Add photos if you want to show {first} more than this Look.
+          </p>
+        </header>
+      ) : (
+        <header className={styles.stepHead}>
+          <StepLabel>Step 3 of 3</StepLabel>
+          <h1 className={styles.stepTitle} tabIndex={-1} data-step-title>
+            Show {first}
+            <br />
+            what you mean
+          </h1>
+        </header>
+      )}
 
       <div className={styles.refs}>
         {origin && (
@@ -1024,9 +1185,9 @@ function ReviewStep({
           <input
             ref={addressInput}
             id="visit-address"
-            value={address}
+            value={visitAddress}
             onChange={(event) => {
-              setAddress(event.currentTarget.value);
+              setVisitAddress(event.currentTarget.value);
               setAddressMissing(false);
             }}
             autoComplete="street-address"
@@ -1054,7 +1215,7 @@ function ReviewStep({
             })}
           </p>
           <p className={styles.ticketTime}>
-            {formatTime(zone, start)}
+            {formatTime(zone, start, embed ? "h12" : "h23")}
             {differentZone(zone) && <span> {zoneName(zone)}</span>}
           </p>
         </div>
@@ -1070,19 +1231,22 @@ function ReviewStep({
         </div>
       </section>
 
-      <div className={styles.modes}>
-        <p className={styles.mode} data-selected>
-          <strong>Request to book</strong>
-          <span>{first} confirms ✓</span>
-        </p>
-        <p className={styles.mode} aria-disabled="true">
-          <strong>Instant booking</strong>
-          <span>Coming later</span>
-        </p>
-      </div>
+      {!embed && (
+        <div className={styles.modes}>
+          <p className={styles.mode} data-selected>
+            <strong>Request to book</strong>
+            <span>{first} confirms ✓</span>
+          </p>
+          <p className={styles.mode} aria-disabled="true">
+            <strong>Instant booking</strong>
+            <span>Coming later</span>
+          </p>
+        </div>
+      )}
       <p className={styles.terms}>
-        Nothing is charged in the app. You can cancel any time before your
-        appointment starts.
+        {embed && `Your visit is booked once ${first} confirms. `}Nothing is
+        charged in the app. You can cancel any time before your appointment
+        starts.
       </p>
 
       {account && !canRequest && !needsVerification && (

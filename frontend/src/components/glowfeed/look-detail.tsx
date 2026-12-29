@@ -6,20 +6,19 @@ import { useEffect, useState, type ReactNode } from "react";
 import { Loading } from "@/components/ui/loading";
 import { errorMessage, RequestError } from "@/lib/styleup-api";
 
-import {
-  formatOpening,
-  formatPrice,
-  getLook,
-  LOOK_ID,
-  type PublicLook,
-} from "./feed-api";
+import { getProfessional } from "@/components/booking/booking-api";
+import { useRemote } from "@/components/booking/booking-shared";
+import { LookBooking } from "@/components/booking/look-booking";
+import { StudioPhoto } from "@/components/studio/studio-shell";
+
+import { getLook, LOOK_ID, type PublicLook } from "./feed-api";
 import { LookPhoto, StaticPhoto } from "./feed-media";
 import { MemberPage } from "./glowfeed-header";
 import styles from "./glowfeed.module.css";
 import type { HairPick } from "./hair-picks";
 import { ShareButton } from "./share-button";
 
-const PHOTO_SIZES = "(min-width: 960px) 55vw, 100vw";
+const PHOTO_SIZES = "(min-width: 960px) 700px, 100vw";
 
 function BackLink() {
   return (
@@ -32,7 +31,7 @@ function BackLink() {
   );
 }
 
-/** Photo on the left (on top on phones) and the Look's details beside it. */
+/** Photo on the left (first on phones) and the Look's details beside it. */
 function LookLayout({
   media,
   children,
@@ -47,11 +46,9 @@ function LookLayout({
         className={styles.look}
         data-single={media ? undefined : true}
       >
+        <BackLink />
         {media && <div className={styles.lookMedia}>{media}</div>}
-        <div className={styles.lookPanel}>
-          <BackLink />
-          {children}
-        </div>
+        <div className={styles.lookPanel}>{children}</div>
       </main>
     </MemberPage>
   );
@@ -95,41 +92,6 @@ function Gallery({ look }: { look: PublicLook }) {
   );
 }
 
-function Services({ look }: { look: PublicLook }) {
-  if (!look.services.length) return null;
-  return (
-    <section className={styles.services} aria-labelledby="services-heading">
-      <h2 id="services-heading">Services</h2>
-      <ul>
-        {look.services.map((service) => (
-          <li key={service.id}>
-            <span className={styles.serviceName}>{service.name}</span>
-            <span className={styles.serviceFacts}>
-              {service.durationMinutes} min
-              <strong>
-                {formatPrice(service.priceMinor, service.currency)}
-              </strong>
-            </span>
-            {service.booking.nextAvailableAt && (
-              <span className={styles.serviceOpening}>
-                Next opening {formatOpening(service.booking.nextAvailableAt)}
-              </span>
-            )}
-            {service.booking.eligible && (
-              <Link
-                className={styles.serviceBook}
-                href={`/book/${look.professional.slug}?look=${look.publicId}&service=${service.id}&step=time`}
-              >
-                Book this Look
-              </Link>
-            )}
-          </li>
-        ))}
-      </ul>
-    </section>
-  );
-}
-
 type LookState =
   | { status: "loading" }
   | { status: "ready"; look: PublicLook }
@@ -149,13 +111,17 @@ export function LookDetail({ publicId }: { publicId: string }) {
       (look) => setState({ status: "ready", look }),
       (cause) => {
         if (controller.signal.aborted) return;
-        setState(
-          cause instanceof RequestError && cause.status === 404
+        const missing = cause instanceof RequestError && cause.status === 404;
+        setState((shown) =>
+          missing
             ? { status: "missing" }
-            : {
-                status: "error",
-                message: errorMessage(cause, "We couldn’t load this Look."),
-              },
+            : // A failed refresh keeps the Look that is already on screen.
+              shown.status === "ready"
+              ? shown
+              : {
+                  status: "error",
+                  message: errorMessage(cause, "We couldn’t load this Look."),
+                },
         );
       },
     );
@@ -201,28 +167,82 @@ export function LookDetail({ publicId }: { publicId: string }) {
     );
   }
 
-  const { look } = current;
+  return (
+    <ReadyLook
+      look={current.look}
+      // Its next opening changes once a time is requested.
+      onBooked={() => setAttempt(attempt + 1)}
+    />
+  );
+}
+
+function ReadyLook({
+  look,
+  onBooked,
+}: {
+  look: PublicLook;
+  onBooked: () => void;
+}) {
+  const { slug, glowId, displayName } = look.professional;
+  // Their photo and time zone, and what the booking steps need.
+  const professional = useRemote(
+    slug,
+    (signal) => getProfessional(slug, signal),
+    "We couldn’t load this professional.",
+  );
+  const [state] = professional;
   return (
     <LookLayout media={<Gallery look={look} />}>
       <span className={styles.worldTag} data-world={look.world.slug}>
-        {look.world.name}
+        {look.world.name} World
       </span>
       <h1 className={styles.lookTitle}>{look.title}</h1>
-      <p className={styles.lookBy}>
-        <Link
-          href={`/p/${look.professional.slug}`}
-          className={styles.lookByLink}
-        >
-          {look.professional.displayName}
-        </Link>
-        <span className={styles.cardHandle}>@{look.professional.glowId}</span>
-      </p>
+      <Link href={`/p/${slug}`} className={styles.lookPro}>
+        <StudioPhoto
+          name={displayName}
+          accessUrl={
+            state.status === "ready" ? state.data.avatar?.accessUrl : undefined
+          }
+          sizes="46px"
+          className={styles.lookAvatar}
+        />
+        <span className={styles.lookProName}>
+          {displayName} <span className={styles.cardHandle}>@{glowId}</span>
+        </span>
+        <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
+          <path d="M5 12h14m-6-6 6 6-6 6" />
+        </svg>
+      </Link>
       {look.description && (
         <p className={styles.lookText}>{look.description}</p>
       )}
-      <Services look={look} />
-      <ShareButton title={look.title} />
+      <LookBooking
+        look={look}
+        professional={professional}
+        onBooked={onBooked}
+      />
+      <ShareLook title={look.title} />
     </LookLayout>
+  );
+}
+
+function ShareLook({ title }: { title: string }) {
+  return (
+    <ShareButton
+      title={title}
+      className={styles.shareLook}
+      label={
+        <>
+          <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+            <circle cx="6" cy="12" r="2.6" />
+            <circle cx="17.5" cy="5.5" r="2.6" />
+            <circle cx="17.5" cy="18.5" r="2.6" />
+            <path d="m8.4 10.7 6.8-3.9m-6.8 6.5 6.8 3.9" />
+          </svg>
+          Share this Look
+        </>
+      }
+    />
   );
 }
 
@@ -241,7 +261,7 @@ export function PickDetail({ pick }: { pick: HairPick }) {
       }
     >
       <span className={styles.worldTag} data-world="hair">
-        Hair
+        Hair World
       </span>
       <h1 className={styles.lookTitle}>{pick.title}</h1>
       <p className={styles.lookBy}>Picked by StyleUp</p>
@@ -257,7 +277,7 @@ export function PickDetail({ pick }: { pick: HairPick }) {
       <p className={styles.lookNote}>
         Hair professionals’ own Looks appear first in GlowFeed, ready to book.
       </p>
-      <ShareButton title={pick.title} />
+      <ShareLook title={pick.title} />
     </LookLayout>
   );
 }
