@@ -344,7 +344,12 @@ export function GlowFeedSection() {
           ))}
         </div>
         <div className={styles.feedStage}>
-          <div className={styles.phone} aria-hidden="true">
+          {/* The photos stay put instead of following the cursor as a copy. */}
+          <div
+            className={styles.phone}
+            aria-hidden="true"
+            onDragStart={(event) => event.preventDefault()}
+          >
             <div className={styles.screen}>
               <div className={styles.screenTop}>
                 <strong>GlowFeed</strong>

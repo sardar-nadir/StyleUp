@@ -171,6 +171,7 @@ export function LandingPage() {
           onProfessional={() => register("PROFESSIONAL")}
         />
         <SixWorlds onWorld={setWorld} />
+        <BookingSection onExploreHair={() => setWorld(WORLDS[0])} />
         <GlowFeedSection />
         <CreateSection />
         <GlowIDSection
@@ -179,7 +180,6 @@ export function LandingPage() {
           onRegister={register}
         />
         <CirclesSection />
-        <BookingSection onExploreHair={() => setWorld(WORLDS[0])} />
         <Questions />
         <Closing onJoin={register} />
       </main>
