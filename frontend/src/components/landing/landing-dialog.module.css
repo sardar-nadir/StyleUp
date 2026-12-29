@@ -136,20 +136,6 @@
   border-radius: 999px;
 }
 
-.results {
-  display: grid;
-  gap: 12px;
-  padding: 0;
-  list-style: none;
-}
-.results > li {
-  border-top: 1px solid var(--color-line);
-  padding-top: 10px;
-}
-.results ul {
-  padding-inline-start: 18px;
-  list-style: disc;
-}
 .error {
   color: #8a2633;
 }

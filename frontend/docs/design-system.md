@@ -13,7 +13,7 @@ The [landing frame](https://www.figma.com/design/1458WP5ZBhhPIg1JK8EjTL/Untitled
   4. GlowFeed: a phone switching between Looks, GlowClips and Snips, then one Hair example followed from the Look to the professional, the request and the next visit. On phones the four steps swipe one full-width card at a time, with a dot for each step.
   5. Create: a composer that picks a photo, a type, a World and a linked service, then publishes. Client and professional cards sit beside it.
   6. GlowID: the dark panel with the handle field and an example profile that switches between client and professional. The handle and the chosen type carry into signup.
-  7. Beauty Circles: two people agree to connect, followed by example Circles. Ask, Accept and Connected play once when the section comes into view; the photos and names never move, and with reduced motion the finished Connected picture shows at once.
+  7. Beauty Circles: two people Glow each other into a Circle, followed by example Circles. Glow, GlowBack and Circle play once when the section comes into view; the photos and names never move, and with reduced motion the finished picture shows at once.
   8. FAQ: colour-coded question cards that fill with their World when open.
   9. Founding community: "Help shape what opens next." on the World blend, leading to the one registration, then the footer. The blend is six soft, blurred, slowly drifting lights on deep indigo (#1e1650) with a fine grain against banding; the darker Worlds light the centre and the lighter ones stay at the edges, so white text keeps WCAG AA contrast.
 - About (`/about`): the founder's words ("Built from Behind the Chair") in the display face at its regular weight, white on a solid Eyes violet panel, under the bold heading. Then StyleUp's scope in the founder's brief wording: "One ecosystem. Six Beauty World communities. Five experiences. One GlowID." beside a diagram of the six Worlds joined to each other and to one GlowID; the five experiences (GlowFeed, Explore, Create, Booking, GlowID) as World-tinted rows, each with what works today or "Later"; content creation with photo Looks now and GlowClips, Snips, client posts and MoodBoards later; the six World communities as solid tiles; then the founding community and the footer. It shares the landing header, whose links point at `/#section`, so they scroll on the landing page and navigate from elsewhere.
@@ -27,8 +27,8 @@ The [landing frame](https://www.figma.com/design/1458WP5ZBhhPIg1JK8EjTL/Untitled
 - For someone signed in (`useSignedIn`), the landing, About and Contact header and menu show "Your GlowID" and Sign out in place of Sign in and Join StyleUp (on phones Sign out is in the menu). Signing out there keeps the page open. The hero and closing offer Open GlowFeed and Your GlowID, and the GlowID section links to their page, instead of asking them to register. The hero swap takes the same room, so nothing moves.
 - Motion is one orchestrated moment per section and starts when the section is on screen. Movement uses `translate`, `scale`, `opacity` and `clip-path` rather than layout properties, with the longer easing tokens set on `.landing`. Section headings and lead visuals settle in with the scroll (`animation-timeline: view()`); browsers without it show them in place. Use `overflow: clip`, not `hidden`, on section wrappers, or those animations stop. With reduced motion, every section shows its finished state and nothing cycles.
 - The booking card carries the page's one visible "Example" tag; the other sample people, prices and times are unlabelled by choice. Nothing shows invented follower counts or activity. Write "Request Your GlowID", never "Claim", because a handle is only saved when an account is created. Describe Hair booking as a pilot planned in Brooklyn until a live pilot is approved. Say plainly that GlowClips, Snips, Glow, Circles, client posts, MoodBoards, shopping, rescheduling, walk-ins and feedback come later.
-- The landing page has no Explore section; Explore is search, at `/explore`, and the header and bottom tabs link to it.
-- Glow means appreciating a Look. A connection between people counts once both agree, and a named Circle needs its own invitation. Do not use "GlowBack" or "Glowing" until the founder settles those terms.
+- The landing page has no Explore section; Explore is search, at `/explore`, and the header and bottom tabs link to it. "Explore Hair" on the landing page opens it filtered to Hair; the other Worlds open their waitlist dialog.
+- Glow a Look to appreciate it, or a profile to follow it. When the other person GlowBacks, the two are in each other's Circle; a named Circle still needs its own invitation. The steps are always Glow, GlowBack, Circle.
 - Inline navigation starts at 1024 px. Public discovery and waitlists use the existing gateway paths. Read availability from the World capabilities returned by the API. The footer links to Contact and says privacy and terms pages are still to come; replace that line with links once approved.
 
 ## Loading
@@ -166,8 +166,8 @@ The booking screens follow the "Book an appointment" Figma flow. Code is in
 - `MemberPage` supplies the shared navbar for signed-in app screens, including
   GlowFeed, Explore, GlowID, onboarding, studio editors and booking. Desktop
   places the wordmark on the left, destinations in the middle and Sign out on
-  the right. Mobile keeps GlowID in the header and places the full set of tabs
-  at the bottom. Clients get Bookings. Professionals get Appointments and Add
+  the right. Below 960px the header keeps only the wordmark and Sign out, and
+  the full set of tabs, GlowID included, sits at the bottom. Clients get Bookings. Professionals get Appointments and Add
   a Look, shown as Booking and Create in the mobile bar. Studio and booking
   actions sit above the mobile tabs. Both bars respect unsaved editor changes.
   Landing, About and Contact use the public site menu.

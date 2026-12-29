@@ -1051,7 +1051,7 @@
   margin-top: 8px;
 }
 
-/* The resting state is Connected; motion only plays up to it, so reduced
+/* The resting state is Circle; motion only plays up to it, so reduced
    motion shows the finished picture. */
 .bondStage {
   /* From the middle to each person; the ring is drawn around the same. */
@@ -1168,7 +1168,7 @@
   font-weight: 700;
 }
 
-/* Ask at 0.3s, Accept at 1.5s, Connected at 2.7s. */
+/* Glow at 0.3s, GlowBack at 1.5s, Circle at 2.7s. */
 @media (prefers-reduced-motion: no-preference) {
   .bondPerson .avatar {
     animation: bond-person 600ms 300ms var(--ease-out) both;
@@ -1920,8 +1920,10 @@
 }
 
 .textLink {
+  display: inline-flex;
   justify-self: start;
   min-height: 44px;
+  align-items: center;
   padding: 0;
   border: 0;
   background: none;

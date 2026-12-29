@@ -83,11 +83,6 @@
   height: auto;
 }
 
-.headerBar:has(.headerNav) {
-  display: grid;
-  grid-template-columns: 1fr auto 1fr;
-}
-
 .headerNav {
   display: flex;
   gap: 4px;
@@ -95,6 +90,13 @@
 
 .leave {
   justify-self: end;
+}
+
+@media (min-width: 960px) {
+  .headerBar:has(.headerNav) {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+  }
 }
 
 .headerNav a {
@@ -114,19 +116,15 @@
   display: none;
 }
 
-/* The bottom tabs hold these on phones. */
+/* The bottom tabs replace the header links on phones and tablets. */
 @media (max-width: 959px) {
   .member[data-member-tabs] {
     --member-tab-inset: calc(84px + env(safe-area-inset-bottom));
     padding-bottom: var(--member-tab-inset);
   }
 
-  .headerNav a:not([data-own]) {
+  .headerNav {
     display: none;
-  }
-
-  .headerNav a[data-own] {
-    color: var(--color-ink);
   }
 
   .mobileNav {

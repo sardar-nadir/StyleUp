@@ -181,12 +181,7 @@ function MemberHeader({
           <>
             <nav className={styles.headerNav} aria-label="Main">
               {links.map(({ id, href, label, current }) => (
-                <Link
-                  key={id}
-                  href={href}
-                  data-own={id === "glowid" || undefined}
-                  aria-current={current}
-                >
+                <Link key={id} href={href} aria-current={current}>
                   {label}
                 </Link>
               ))}

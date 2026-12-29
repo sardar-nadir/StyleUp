@@ -11,7 +11,7 @@ import {
 
 import type { AccountType } from "@/lib/styleup-api";
 
-import { WORLDS, type World } from "./content";
+import { EXPLORE_HAIR, WORLDS, type World } from "./content";
 import { useCycle, useInView, useMotionAllowed } from "./landing-motion";
 import styles from "./landing-sections.module.css";
 import { HandleField } from "./landing-previews";
@@ -503,7 +503,7 @@ export function CreateSection() {
 
 /* ----------------------------------------------------------------- Circles */
 
-const CIRCLE_STEPS = ["Ask", "Accept", "Connected"] as const;
+const CIRCLE_STEPS = ["Glow", "GlowBack", "Circle"] as const;
 
 const CIRCLES: {
   name: string;
@@ -576,10 +576,10 @@ export function CirclesSection() {
     >
       <div className={styles.circlesLayout}>
         <SectionHead id="circles-heading" title="Beauty Circles">
-          A connection counts once both people agree. From there you can invite
-          each other into a Circle, and every invitation is a separate yes.
+          Glow a profile to follow it. When they GlowBack, you’re in each
+          other’s Circle.
         </SectionHead>
-        {/* Plays once and rests on Connected. Nobody moves: a line grows from
+        {/* Plays once and rests on Circle. Nobody moves: a line grows from
             each side and a check joins them. */}
         <div ref={ref} className={styles.bond} data-play={inView}>
           <div className={styles.bondStage} aria-hidden="true">
@@ -952,11 +952,7 @@ function ProfessionalDay() {
   );
 }
 
-export function BookingSection({
-  onExploreHair,
-}: {
-  onExploreHair: () => void;
-}) {
+export function BookingSection() {
   const { section, layout, steps } = useScrollTimeline();
   const [time, setTime] = useState("11 AM");
   const [status, setStatus] = useState<"idle" | "sent" | "confirmed">("idle");
@@ -1104,14 +1100,9 @@ export function BookingSection({
                 </li>
               ))}
             </ol>
-            <button
-              type="button"
-              className={styles.textLink}
-              aria-haspopup="dialog"
-              onClick={onExploreHair}
-            >
+            <Link href={EXPLORE_HAIR} className={styles.textLink}>
               Explore Hair World
-            </button>
+            </Link>
           </div>
         </div>
       </div>

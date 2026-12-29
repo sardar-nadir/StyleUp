@@ -1,5 +1,8 @@
 export const BRAND_SLOGAN = "Your Beauty World, Connected.";
 
+/** Hair professionals; a guest signs in first and then lands here. */
+export const EXPLORE_HAIR = "/explore?world=hair";
+
 export const LANDING_MEDIA = {
   wordmark: "/styleup/styleup-logo-light.svg",
   footerWordmark: "/styleup/styleup-footer.svg",
@@ -153,7 +156,7 @@ export const FAQ = [
   {
     question: "What are Glow and Circles?",
     answer:
-      "Both are planned for after launch. A Glow shows you appreciate a Look. A connection between two people counts once both agree, and a named Circle needs its own invitation.",
+      "Both are planned for after launch. Glow a Look to show you appreciate it, or Glow a profile to follow it. When they GlowBack, you’re in each other’s Circle. A named Circle, like a wedding group, needs its own invitation.",
   },
   {
     question: "How can professionals join?",

@@ -1,8 +1,9 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 
-import { WORLDS, WORLD_STORIES, type World } from "./content";
+import { EXPLORE_HAIR, WORLDS, WORLD_STORIES, type World } from "./content";
 import styles from "./world-showcase.module.css";
 import { Portrait } from "./portrait";
 
@@ -143,19 +144,21 @@ export function SixWorlds({ onWorld }: { onWorld: (world: World) => void }) {
                 />
               ))}
             </div>
-            <button
-              type="button"
-              className={styles.worldAction}
-              aria-haspopup="dialog"
-              aria-label={
-                world.slug === "hair"
-                  ? undefined
-                  : `Join waitlist for ${world.name}`
-              }
-              onClick={() => onWorld(world)}
-            >
-              {world.slug === "hair" ? "Explore Hair" : "Join waitlist"}
-            </button>
+            {world.slug === "hair" ? (
+              <Link href={EXPLORE_HAIR} className={styles.worldAction}>
+                Explore Hair
+              </Link>
+            ) : (
+              <button
+                type="button"
+                className={styles.worldAction}
+                aria-haspopup="dialog"
+                aria-label={`Join waitlist for ${world.name}`}
+                onClick={() => onWorld(world)}
+              >
+                Join waitlist
+              </button>
+            )}
           </div>
         </div>
       </div>

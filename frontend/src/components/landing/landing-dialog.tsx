@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 
 import { Loading } from "@/components/ui/loading";
@@ -11,30 +10,8 @@ import { errorMessage, request, write } from "@/lib/styleup-api";
 import type { World } from "./content";
 import styles from "./landing-dialog.module.css";
 
-type Capabilities = { booking: boolean; content: boolean; waitlist: boolean };
-type Professional = {
-  slug: string;
-  glowId: string;
-  displayName: string;
-  businessName: string | null;
-  services: {
-    id: string;
-    name: string;
-    priceMinor: number;
-    currency: string;
-  }[];
-};
-
-function formatPrice(priceMinor: number, currency: string) {
-  const formatter = new Intl.NumberFormat("en", {
-    style: "currency",
-    currency,
-  });
-  const digits = formatter.resolvedOptions().maximumFractionDigits ?? 2;
-  return formatter.format(priceMinor / 10 ** digits);
-}
-
-/** Public discovery and email waitlists follow the selected World's capabilities. */
+type Capabilities = { booking: boolean; waitlist: boolean };
+/** The email waitlist for a World whose booking isn’t open yet. */
 export function LandingDialog({
   world,
   onClose,
@@ -46,12 +23,10 @@ export function LandingDialog({
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const [capabilities, setCapabilities] = useState<Capabilities>();
-  const [professionals, setProfessionals] = useState<Professional[]>([]);
   const [joined, setJoined] = useState(false);
   const [loading, setLoading] = useState(true);
   const [retry, setRetry] = useState(0);
   const [loadError, setLoadError] = useState("");
-  const [discoveryError, setDiscoveryError] = useState(false);
   const task = useSubmit();
 
   useEffect(() => {
@@ -67,20 +42,7 @@ export function LandingDialog({
         const { data } = await request<{
           data: { capabilities: Capabilities };
         }>(`/api/v1/worlds/${world.slug}`, { signal });
-        if (signal.aborted) return;
-        setCapabilities(data.capabilities);
-        if (data.capabilities.content) {
-          const params = new URLSearchParams({ world: world.slug, limit: "8" });
-          try {
-            const { data } = await request<{ data: Professional[] }>(
-              `/api/v1/discovery/professionals?${params}`,
-              { signal },
-            );
-            if (!signal.aborted) setProfessionals(data);
-          } catch {
-            if (!signal.aborted) setDiscoveryError(true);
-          }
-        }
+        if (!signal.aborted) setCapabilities(data.capabilities);
       } catch (error) {
         if (!signal.aborted)
           setLoadError(
@@ -133,11 +95,9 @@ export function LandingDialog({
       )}
       {!loading && !loadError && capabilities && (
         <div className={styles.stack}>
-          <p className={styles.status}>
-            {capabilities.booking
-              ? "Hair comes first, with a pilot planned in Brooklyn"
-              : "Booking isn’t open yet"}
-          </p>
+          {!capabilities.booking && (
+            <p className={styles.status}>Booking isn’t open yet</p>
+          )}
           {capabilities.waitlist && !joined && (
             <form
               method="post"
@@ -179,44 +139,6 @@ export function LandingDialog({
           {joined && (
             <p role="status">You&apos;re on the {world.name} waitlist.</p>
           )}
-          {capabilities.content && professionals.length > 0 && (
-            <div className={styles.stack}>
-              <h3>Explore professionals</h3>
-              <ul className={styles.results}>
-                {professionals.map((professional) => (
-                  <li key={professional.glowId}>
-                    <Link href={`/p/${professional.slug}`}>
-                      <strong>{professional.displayName}</strong>
-                    </Link>
-                    {professional.businessName && (
-                      <p>{professional.businessName}</p>
-                    )}
-                    {professional.services.length > 0 && (
-                      <ul>
-                        {professional.services.map((service) => (
-                          <li key={service.id}>
-                            {service.name} ·{" "}
-                            {formatPrice(service.priceMinor, service.currency)}
-                          </li>
-                        ))}
-                      </ul>
-                    )}
-                  </li>
-                ))}
-              </ul>
-            </div>
-          )}
-          {discoveryError && (
-            <p role="status">
-              Professional listings are temporarily unavailable.
-            </p>
-          )}
-          {capabilities.content &&
-            !discoveryError &&
-            capabilities.booking &&
-            professionals.length === 0 && (
-              <p>There are no professionals to show in this World right now.</p>
-            )}
         </div>
       )}
     </dialog>
