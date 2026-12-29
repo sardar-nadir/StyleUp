@@ -182,6 +182,19 @@ describe.skipIf(!dbEnabled)("password recovery", () => {
     );
     const token = tokenOf(link);
 
+    const unchanged = await auth("POST", "/reset-password", {
+      body: { newPassword: PASSWORD, token },
+    });
+    expect(unchanged.status).toBe(400);
+    expect(await json(unchanged)).toMatchObject({
+      code: "PASSWORD_UNCHANGED",
+      message: "Choose a password that is different from your current one.",
+    });
+    const { getSessionUser } = await import("@/modules/auth/session");
+    expect(
+      await getSessionUser(new Headers({ cookie: oldSession })),
+    ).not.toBeNull();
+
     const done = await auth("POST", "/reset-password", {
       body: { newPassword: NEW_PASSWORD, token },
     });
@@ -190,7 +203,6 @@ describe.skipIf(!dbEnabled)("password recovery", () => {
     // New password works, old does not, and every previous session is gone.
     expect((await login(email, NEW_PASSWORD)).response.status).toBe(200);
     expect((await login(email, PASSWORD)).response.status).toBe(401);
-    const { getSessionUser } = await import("@/modules/auth/session");
     expect(
       await getSessionUser(new Headers({ cookie: oldSession })),
     ).toBeNull();
@@ -213,9 +225,10 @@ describe.skipIf(!dbEnabled)("password recovery", () => {
       `UPDATE verifications SET expires_at = now() - interval '1 minute' WHERE identifier LIKE 'reset-password:%'`,
     );
     const response = await auth("POST", "/reset-password", {
-      body: { newPassword: NEW_PASSWORD, token },
+      body: { newPassword: PASSWORD, token },
     });
     expect(response.status).toBe(400);
+    expect(await json(response)).toMatchObject({ code: "INVALID_TOKEN" });
     expect((await login(email, NEW_PASSWORD)).response.status).toBe(401);
   });
 

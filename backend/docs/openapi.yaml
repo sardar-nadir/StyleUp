@@ -2603,7 +2603,10 @@ paths:
           }
       responses:
         "200": { description: Password changed; all sessions revoked. }
-        "400": { description: Invalid or expired token, or `WEAK_PASSWORD`. }
+        "400":
+          {
+            description: Invalid or expired token, `WEAK_PASSWORD`, or `PASSWORD_UNCHANGED`. A rejected password leaves a valid token usable.,
+          }
   /api/auth/change-password:
     post:
       tags: [Auth (Better Auth)]

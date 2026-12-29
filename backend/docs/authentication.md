@@ -114,6 +114,9 @@ The reset link in the email points directly at the **frontend**:
 is ignored. The page must `POST` the token and new password to
 `/api/auth/reset-password`.
 
+Reusing the current password returns `400 PASSWORD_UNCHANGED`. The reset link
+and existing sessions stay valid so the user can retry with a different password.
+
 Redirect targets (`callbackURL`, `redirectTo`, `errorCallbackURL`) are validated by
 Better Auth against `trustedOrigins` (the frontend origin only). An off-site target
 is rejected with 403; there is no open redirect (tested).

@@ -155,6 +155,9 @@ Show the password rules (10 to 128 characters; not a common password; not contai
 the email's local part). After a reset, send the user to sign-in: their sessions are
 gone.
 
+If reset returns `400 PASSWORD_UNCHANGED`, ask the user to choose a different
+password and let them retry on the same page with the same token.
+
 ### Sessions
 
 `GET /api/auth/list-sessions` → devices. `POST /api/auth/revoke-session { token }`,

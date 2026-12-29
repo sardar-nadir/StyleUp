@@ -252,6 +252,8 @@ export function errorMessage(error: unknown, fallback: string) {
     return "StyleUp is temporarily unavailable. Try again in a moment.";
 
   switch (error.code) {
+    case "PASSWORD_UNCHANGED":
+      return "Choose a password that is different from your current one.";
     case "WEAK_PASSWORD":
       return (
         PASSWORD_MESSAGES.find(([rule]) =>

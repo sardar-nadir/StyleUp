@@ -1,11 +1,16 @@
 import "server-only";
 
+import type { BetterAuthOptions } from "better-auth";
 import { APIError, createAuthMiddleware } from "better-auth/api";
+import { and, eq } from "drizzle-orm";
 import { z } from "zod";
 
+import { accounts } from "@/infrastructure/db/schema";
 import { requestedGlowIdSchema } from "@/modules/glow-id/glow-id.schemas";
+import { InternalError } from "@/shared/errors";
 import { singleLine } from "@/shared/validation/text";
 
+import { getAuthTransaction } from "./auth-adapter";
 import type { AuthServices } from "./auth-services";
 import { publicRoleSchema } from "./auth.schemas";
 import {
@@ -153,8 +158,56 @@ export function createAfterHook(services: AuthServices) {
   });
 }
 
-export function createDatabaseHooks(services: AuthServices) {
+export function createDatabaseHooks(
+  services: AuthServices,
+): NonNullable<BetterAuthOptions["databaseHooks"]> {
   return {
+    verification: {
+      delete: {
+        before: async (verification, ctx) => {
+          if (
+            ctx?.path !== "/reset-password" ||
+            !verification.identifier.startsWith("reset-password:") ||
+            verification.expiresAt <= new Date()
+          ) {
+            return;
+          }
+
+          // The reset consumes the token and writes the password in one transaction.
+          // Lock the credential so parallel resets compare with the latest password.
+          const tx = getAuthTransaction();
+          if (!tx) {
+            throw new InternalError({
+              internalMessage:
+                "Password reset must run in the auth transaction",
+            });
+          }
+          const [credential] = await tx
+            .select({ hash: accounts.password })
+            .from(accounts)
+            .where(
+              and(
+                eq(accounts.userId, verification.value),
+                eq(accounts.accountId, verification.value),
+                eq(accounts.providerId, "credential"),
+              ),
+            )
+            .for("update");
+          if (
+            credential?.hash &&
+            (await ctx.context.password.verify({
+              hash: credential.hash,
+              password: ctx.body.newPassword,
+            }))
+          ) {
+            badRequest(
+              "PASSWORD_UNCHANGED",
+              "Choose a password that is different from your current one.",
+            );
+          }
+        },
+      },
+    },
     account: {
       create: {
         before: async (
