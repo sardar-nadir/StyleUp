@@ -3,7 +3,6 @@
 
 /* Headings here are sentences and names, so the global capitalisation is off. */
 .profile h1,
-.flow h1,
 .sent h1,
 .bookings h1,
 .bookings h2,
@@ -505,125 +504,132 @@
 
 /* -------------------------------------------------------- Booking flow */
 
-.flow {
-  min-height: calc(100svh - var(--bar, 0px));
-  background: var(--color-white);
-}
-
+/* The Look page's frame (photo beside the details), used for the steps. */
 .flowArt {
   display: none;
 }
 
-.flowMain {
-  position: relative;
-  min-height: calc(100svh - var(--bar, 0px));
-  padding: max(10px, env(safe-area-inset-top)) 20px
-    calc(180px + env(safe-area-inset-bottom));
-  background:
-    linear-gradient(170deg, #e4e8fb 0%, #f3e6f0 140px, #fff 300px) no-repeat,
-    var(--color-white);
+.flowPortrait {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(160deg, #dfe6fb, #f3e2ee);
 }
 
-.flow[data-step="review"] .flowMain {
-  background: var(--color-ink);
-  color: var(--color-white);
+.flowPortrait img {
+  object-fit: cover;
 }
 
-.flowFooter {
-  position: fixed;
-  z-index: 3;
-  right: 0;
-  bottom: var(--member-tab-inset, 0px);
-  left: 0;
+.flowPortrait > span {
+  font-size: clamp(96px, 12vw, 168px);
+}
+
+@media (min-width: 960px) {
+  .flow .flowArt {
+    display: block;
+  }
+}
+
+.stepProgress {
   display: grid;
-  gap: 4px;
-  padding: 16px 20px max(16px, env(safe-area-inset-bottom));
-  background: linear-gradient(to top, #fff 65%, #ffffff00);
-}
-
-.flow[data-step="review"] .flowFooter {
-  background: linear-gradient(to top, var(--color-ink) 65%, #11111500);
-}
-
-.flowFooter .primary {
   width: 100%;
+  gap: 10px;
+  color: var(--color-muted);
+  font-size: 14px;
+  font-weight: 650;
 }
 
-.stepHead {
-  margin-top: 8px;
-}
-
-.stepLabel {
-  color: #3b3b45;
-  font-size: 13px;
-  font-weight: 600;
-}
-
-.flow[data-step="review"] .stepLabel {
-  color: #c9c9d3;
-}
-
-.stepTitle:focus,
-.dateHead:focus {
+.screenTitle:focus {
   outline: none;
 }
 
-.stepTitle {
-  margin-top: 6px;
-  font: var(--display-weight) clamp(46px, 13vw, 64px) / 0.95 var(--display);
-  font-variation-settings: var(--display-axes);
-  letter-spacing: -0.03em;
-}
+/* Step 1: the services */
 
-.fromLook {
-  margin-top: 10px;
-  font-size: 14px;
-}
-
-/* Step 1: the menu */
-
-.menu {
+.choices {
   display: grid;
-  margin: 18px -20px 0;
+  gap: 10px;
   border: 0;
-  border-top: 1px solid #11111514;
 }
 
-.menuItem {
+.stepText + .choices {
+  margin-top: 14px;
+}
+
+.choice {
   position: relative;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: 2px 16px;
-  padding: 16px 20px;
-  border-bottom: 1px solid #11111514;
-  background: var(--color-white);
+  grid-template-columns: 22px minmax(0, 1fr) auto;
+  gap: 3px 14px;
+  padding: 16px;
+  border: 1px solid #11111529;
+  border-radius: 16px;
   cursor: pointer;
   transition:
-    background-color var(--motion-base) var(--ease-out),
-    color var(--motion-base) var(--ease-out);
+    background-color var(--motion-fast) var(--ease-out),
+    border-color var(--motion-fast) var(--ease-out);
 }
 
-.menuItem input {
-  position: absolute;
-  opacity: 0;
-  pointer-events: none;
+.choice:hover:not(:has(input:disabled)) {
+  border-color: #11111580;
 }
 
-.menuItem:has(input:focus-visible) {
+.choice input {
+  width: 22px;
+  height: 22px;
+  margin: 1px 0 0;
+  appearance: none;
+  border: 1.5px solid #6b6b76;
+  border-radius: 50%;
+  background: var(--color-white);
+  cursor: inherit;
+}
+
+.choice input:checked {
+  border: 7px solid var(--world-hair-vivid);
+}
+
+.choice input:focus {
+  outline: none;
+}
+
+.choice:has(input:focus-visible) {
   outline: 2px solid var(--color-ink);
-  outline-offset: -4px;
+  outline-offset: 2px;
 }
 
-.menuItem[data-selected] {
-  background: var(--world-hair-vivid);
-  color: var(--color-white);
+.choice:has(input:checked) {
+  border-color: var(--world-hair-vivid);
+  background: color-mix(in srgb, var(--world-hair-vivid) 9%, white);
+  box-shadow: inset 0 0 0 1px var(--world-hair-vivid);
 }
 
-.menuItem[data-disabled] {
+.choice:has(input:disabled) {
+  background: #f6f6f9;
   color: #6b6b76;
   cursor: not-allowed;
 }
 
+.choiceName {
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.choicePrice {
+  font-size: 17px;
+  line-height: 1.35;
+  white-space: nowrap;
+}
+
+.choiceText {
+  grid-column: 2 / -1;
+  color: var(--color-muted);
+  font-size: 14.5px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+/* A service on the professional's own page. */
 .menuName {
   font: var(--display-weight) clamp(26px, 7vw, 32px) / 1.05 var(--display);
   font-variation-settings: var(--display-axes);
@@ -650,27 +656,6 @@
 }
 
 /* Step 2: the time */
-
-.dateHead {
-  display: flex;
-  align-items: flex-end;
-  gap: 14px;
-  margin-top: 4px;
-  font-weight: inherit;
-}
-
-.dateNumber {
-  font: var(--display-weight) clamp(104px, 32vw, 140px) / 0.8 var(--display);
-  font-variation-settings: var(--display-axes);
-  letter-spacing: -0.05em;
-}
-
-.dateWords {
-  padding-bottom: 6px;
-  font: var(--display-weight) clamp(26px, 7.5vw, 34px) / 1.02 var(--display);
-  font-variation-settings: var(--display-axes);
-  letter-spacing: -0.02em;
-}
 
 .places {
   display: flex;
@@ -721,7 +706,7 @@
   grid-template-columns: 28px minmax(0, 1fr) 28px;
   align-items: center;
   gap: 4px;
-  margin: 22px -12px 0;
+  margin: 18px -8px 0;
 }
 
 .weekMove {
@@ -801,31 +786,36 @@
   font-size: 13px;
 }
 
+.chosenDay {
+  margin-top: 18px;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.chosenDay + .zoneNote {
+  margin-top: 2px;
+}
+
 .slotGroups {
   display: grid;
-  margin-top: 18px;
-  border-top: 1px solid #11111514;
+  gap: 16px;
+  margin-top: 14px;
 }
 
 .slotGroup {
-  display: grid;
-  grid-template-columns: 86px minmax(0, 1fr);
-  gap: 10px;
-  padding: 14px 0;
   border: 0;
-  border-bottom: 1px solid #11111514;
 }
 
 .slotGroup legend {
-  float: left;
-  padding-top: 12px;
+  margin-bottom: 8px;
+  color: var(--color-muted);
   font-size: 13px;
   font-weight: 700;
 }
 
 .slotList {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(72px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
   gap: 8px;
 }
 
@@ -857,7 +847,7 @@
 
 .slotSkeleton {
   height: 220px;
-  margin-top: 18px;
+  margin-top: 14px;
   border-radius: 18px;
   background: linear-gradient(90deg, #f1f1f5, #f8f8fb, #f1f1f5);
   background-size: 200% 100%;
@@ -875,30 +865,26 @@
   }
 }
 
-/* Step 3: review, on ink */
-
-.flow[data-step="review"] .stepTitle {
-  font-size: clamp(38px, 10.5vw, 54px);
-}
+/* Step 3: the review */
 
 .refs {
   display: flex;
   flex-wrap: wrap;
   gap: 10px;
-  margin-top: 20px;
+  margin-top: 16px;
 }
 
 .ref,
 .refUpload {
   position: relative;
   display: block;
-  width: 78px;
-  height: 116px;
+  width: 74px;
+  height: 98px;
   padding: 0;
   overflow: hidden;
   border: 2px solid transparent;
-  border-radius: 4px;
-  background: #2a2a33;
+  border-radius: 12px;
+  background: #efedf5;
   color: var(--color-white);
 }
 
@@ -912,7 +898,7 @@
 
 .ref[data-selected],
 .ref[aria-pressed="true"] {
-  border-color: var(--color-white);
+  border-color: var(--world-hair-vivid);
 }
 
 .ref:disabled {
@@ -953,8 +939,9 @@
 .refUpload {
   display: grid;
   place-items: center;
-  border: 1px dashed #ffffffa6;
+  border: 1px dashed #11111566;
   background: transparent;
+  color: var(--color-ink);
   font-family: var(--body);
   font-size: 12px;
   font-weight: 650;
@@ -962,7 +949,7 @@
 
 .refHint {
   margin-top: 10px;
-  color: #c9c9d3;
+  color: var(--color-muted);
   font-size: 13px;
 }
 
@@ -978,7 +965,7 @@
   width: 100%;
   min-height: 48px;
   padding: 12px 14px;
-  border: 1px solid transparent;
+  border: 1px solid #11111552;
   border-radius: 14px;
   background: var(--color-white);
   color: var(--color-ink);
@@ -990,29 +977,28 @@
 }
 
 .visitAddress input:focus-visible {
-  outline: 2px solid var(--color-white);
+  outline: 2px solid var(--color-ink);
   outline-offset: 2px;
 }
 
 .visitAddress small {
-  color: #c9c9d3;
+  color: var(--color-muted);
   font-size: 13px;
   font-weight: 500;
 }
 
 .visitAddress [aria-invalid="true"] {
-  border-color: #ff9aa8;
+  border-color: #a3263a;
 }
 
 .visitAddress [aria-invalid="true"] + small {
-  color: #ffb3bd;
+  color: #a3263a;
 }
 
 .ticket {
   margin-top: 20px;
-  border-radius: 6px;
-  background: var(--color-white);
-  color: var(--color-ink);
+  border-radius: 16px;
+  background: #f4f4f9;
 }
 
 .ticketWhen {
@@ -1021,7 +1007,7 @@
 }
 
 .ticketDate {
-  font: var(--display-weight) clamp(28px, 8vw, 36px) / 1 var(--display);
+  font: var(--display-weight) clamp(22px, 6vw, 26px) / 1 var(--display);
   font-variation-settings: var(--display-axes);
   letter-spacing: -0.02em;
 }
@@ -1060,144 +1046,11 @@
   font-size: 18px;
 }
 
-.modes {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px;
-  margin-top: 14px;
-}
-
-.mode {
-  display: grid;
-  gap: 2px;
-  padding: 12px 12px 14px;
-  border: 1px solid #ffffff59;
-  border-radius: 6px;
-  font-size: 13px;
-}
-
-.mode strong {
-  font-size: 14px;
-}
-
-.mode span {
-  font-size: 12px;
-}
-
-.mode[data-selected] {
-  border-color: var(--color-white);
-  background: var(--color-white);
-  color: var(--color-ink);
-}
-
-.mode[aria-disabled="true"] {
-  border-style: dashed;
-  color: #c9c9d3;
-}
-
 .terms {
   margin-top: 14px;
-  color: #d4d4dc;
+  color: var(--color-muted);
   font-size: 13px;
   line-height: 1.5;
-}
-
-.flow[data-step="review"] .ghost {
-  color: var(--color-white);
-}
-
-.flow[data-step="review"] .error {
-  background: #3a1820;
-  color: #ffd9de;
-}
-
-.flow[data-step="review"] .error .outline {
-  border-color: #ffffff66;
-  background: transparent;
-  color: var(--color-white);
-}
-
-.flow[data-step="review"] .warning {
-  background: #3a2c10;
-  color: #ffe2a8;
-}
-
-@media (min-width: 600px) {
-  .flowMain {
-    padding-inline: max(24px, calc((100% - 560px) / 2));
-  }
-
-  .menu {
-    margin-inline: 0;
-    border: 1px solid #11111514;
-    border-radius: 18px;
-    overflow: hidden;
-  }
-
-  .flowFooter {
-    padding-inline: max(24px, calc((100% - 560px) / 2));
-  }
-
-  .ref,
-  .refUpload {
-    width: 96px;
-    height: 140px;
-  }
-}
-
-@media (min-width: 960px) {
-  .flow {
-    display: grid;
-    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
-  }
-
-  .flowArt {
-    position: sticky;
-    top: var(--bar, 0px);
-    display: block;
-    height: calc(100svh - var(--bar, 0px));
-    overflow: hidden;
-    background:
-      radial-gradient(80% 60% at 20% 10%, #4270de66, transparent),
-      radial-gradient(70% 60% at 90% 80%, #d53c6966, transparent),
-      linear-gradient(160deg, #23264a, #3a1d3d);
-  }
-
-  .flowArt::after {
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(to top, #000000a6, transparent 45%);
-    content: "";
-  }
-
-  .flowArtName {
-    position: absolute;
-    z-index: 1;
-    right: 40px;
-    bottom: 40px;
-    left: 40px;
-    display: grid;
-    gap: 6px;
-    color: var(--color-white);
-    font: var(--display-weight) clamp(48px, 5vw, 76px) / 0.9 var(--display);
-    font-variation-settings: var(--display-axes);
-    letter-spacing: -0.03em;
-  }
-
-  .flowArtName span {
-    font: 600 16px / 1.3 var(--body);
-    letter-spacing: 0;
-  }
-
-  .flowMain {
-    padding: 28px max(40px, calc((100% - 560px) / 2)) 48px;
-  }
-
-  .flowFooter {
-    position: sticky;
-    margin-top: 28px;
-    padding: 16px 0 max(16px, env(safe-area-inset-bottom));
-  }
 }
 
 /* --------------------------------------------------------- Request sent */
@@ -1695,7 +1548,7 @@
   outline-color: var(--color-white);
 }
 
-/* ------------------------------------------- Booking on a Look's page */
+/* ------------------------------------------- The booking card */
 
 .lookBooking {
   width: 100%;
@@ -1829,7 +1682,7 @@
   margin-bottom: 0;
 }
 
-.embedBack {
+.stepBack {
   display: inline-flex;
   min-height: 44px;
   align-items: center;
@@ -1841,9 +1694,10 @@
   color: var(--color-muted);
   font-size: 14.5px;
   font-weight: 650;
+  text-decoration: none;
 }
 
-.embedBack svg {
+.stepBack svg {
   fill: none;
   stroke: currentColor;
   stroke-linecap: round;
@@ -1851,72 +1705,31 @@
   stroke-width: 1.8;
 }
 
-.embedBack:focus-visible {
+.stepBack:focus-visible {
   outline: 2px solid var(--color-ink);
   outline-offset: 2px;
 }
 
-.embedTitle {
+.stepTitle {
   font: var(--display-weight) clamp(28px, 7.5vw, 34px) / 1.05 var(--display);
   font-variation-settings: var(--display-axes);
   letter-spacing: -0.02em;
   scroll-margin: calc(var(--bar, 64px) + 72px) 0 40px;
 }
 
-.embedTitle:focus {
+.stepTitle:focus {
   outline: none;
 }
 
-.embedText {
+.stepText {
   margin-top: 6px;
   color: var(--color-muted);
   font-size: 15px;
   line-height: 1.45;
 }
 
-.embedDay {
-  margin-top: 18px;
-  font-size: 16px;
-  font-weight: 700;
-}
-
-.embedDay + .zoneNote {
-  margin-top: 2px;
-}
-
-.embed .week {
-  margin: 18px -8px 0;
-}
-
-.embed .slotGroups {
-  gap: 16px;
-  margin-top: 14px;
-  border-top: 0;
-}
-
-.embed .slotGroup {
-  display: block;
-  padding: 0;
-  border-bottom: 0;
-}
-
-.embed .slotGroup legend {
-  float: none;
-  margin-bottom: 8px;
-  padding: 0;
-  color: var(--color-muted);
-}
-
-.embed .slotList {
-  grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
-}
-
-.embed .slotSkeleton {
-  margin-top: 14px;
-}
-
 /* The next action stays in reach under a long day of times. */
-.embedFooter {
+.stepFooter {
   position: sticky;
   z-index: 2;
   bottom: var(--member-tab-inset, 0px);
@@ -1928,59 +1741,6 @@
   box-shadow: 0 var(--member-tab-inset, 0) 0 #fff;
 }
 
-/* The review, written for ink on its own screen, on white here. */
-.embed .refs {
-  margin-top: 16px;
-}
-
-.embed :is(.ref, .refUpload) {
-  width: 74px;
-  height: 98px;
-  border-radius: 12px;
-}
-
-.embed .ref {
-  background: #efedf5;
-}
-
-.embed .ref:is([data-selected], [aria-pressed="true"]) {
-  border-color: var(--world-hair-vivid);
-}
-
-.embed .refUpload {
-  border-color: #11111566;
-  color: var(--color-ink);
-}
-
-.embed :is(.refHint, .terms, .visitAddress small) {
-  color: var(--color-muted);
-}
-
-.embed .visitAddress input {
-  border-color: #11111552;
-}
-
-.embed .visitAddress input:focus-visible {
-  outline-color: var(--color-ink);
-}
-
-.embed .visitAddress [aria-invalid="true"] {
-  border-color: #a3263a;
-}
-
-.embed .visitAddress [aria-invalid="true"] + small {
-  color: #a3263a;
-}
-
-.embed .ticket {
-  border-radius: 16px;
-  background: #f4f4f9;
-}
-
-.embed .ticketDate {
-  font-size: clamp(22px, 6vw, 26px);
-}
-
 .lookSent {
   display: grid;
   justify-items: center;
@@ -1988,7 +1748,7 @@
   text-align: center;
 }
 
-.lookSent .embedTitle {
+.lookSent .stepTitle {
   margin-top: 22px;
 }
 
@@ -1998,7 +1758,7 @@
   font-weight: 700;
 }
 
-.lookSent .embedText {
+.lookSent .stepText {
   max-width: 38ch;
 }
 
@@ -2015,7 +1775,7 @@
     padding-inline: 16px;
   }
 
-  .embedFooter {
+  .stepFooter {
     margin-inline: -16px;
     padding-inline: 16px;
   }

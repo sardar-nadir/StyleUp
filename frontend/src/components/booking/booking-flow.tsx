@@ -22,7 +22,10 @@ import {
 } from "@/components/glowfeed/feed-api";
 import { LookPhoto } from "@/components/glowfeed/feed-media";
 import { MemberPage } from "@/components/glowfeed/glowfeed-header";
+import page from "@/components/glowfeed/glowfeed.module.css";
 import { uploadPrivateImage } from "@/components/onboarding/profile-photo";
+import { StudioPhoto } from "@/components/studio/studio-shell";
+import { StepBar } from "@/components/ui/step-bar";
 import { forgetReturn, rememberReturn } from "@/lib/return-path";
 import { errorMessage, request, RequestError } from "@/lib/styleup-api";
 
@@ -40,13 +43,7 @@ import {
   type PublicLocation,
   type Slot,
 } from "./booking-api";
-import {
-  BackLink,
-  ErrorBox,
-  useNow,
-  useRemote,
-  type Remote,
-} from "./booking-shared";
+import { ErrorBox, useNow, useRemote, type Remote } from "./booking-shared";
 import {
   addDays,
   dayKey,
@@ -64,6 +61,12 @@ import {
 import styles from "./booking.module.css";
 
 type Step = "menu" | "time" | "review";
+const STEPS: Step[] = ["menu", "time", "review"];
+const TITLES: Record<Step, string> = {
+  menu: "Choose a service",
+  time: "Choose a time",
+  review: "Check your request",
+};
 const WEEK = 7;
 /** Weeks a client can page through; the server's horizon still decides. */
 const MAX_WEEKS = 5;
@@ -112,13 +115,15 @@ function coverOf(look: PublicLook): LookImage | undefined {
 const place = (location?: PublicLocation) =>
   location ? [location.label, location.city].filter(Boolean).join(", ") : "";
 
+type ProfessionalState = readonly [Remote<Professional>, () => void];
+
 /**
  * The same steps inside a Look's own page: the Look stays on screen, the steps
  * live in its address and a sent request is answered in place.
  */
 type Embed = {
   look: PublicLook;
-  professional: readonly [Remote<Professional>, () => void];
+  professional: ProfessionalState;
   onSent: (booking: BookingDetail) => void;
 };
 const EmbedContext = createContext<Embed | null>(null);
@@ -162,7 +167,10 @@ export function lookBookingService(look: PublicLook, params: URLSearchParams) {
 export function LookBookingSteps(embed: Embed) {
   return (
     <EmbedContext value={embed}>
-      <Flow identifier={embed.look.professional.slug} />
+      <Flow
+        identifier={embed.look.professional.slug}
+        professional={embed.professional}
+      />
     </EmbedContext>
   );
 }
@@ -174,13 +182,81 @@ export function LookBookingSteps(embed: Embed) {
  */
 export function BookingFlow({ identifier }: { identifier: string }) {
   return (
-    <MemberPage>
-      <Flow identifier={identifier} />
+    <MemberPage className={page.page}>
+      <Screen identifier={identifier} />
     </MemberPage>
   );
 }
 
-function Flow({ identifier }: { identifier: string }) {
+/** The professional's latest Look, or their photo, beside the steps. */
+function Screen({ identifier }: { identifier: string }) {
+  const look = readSelection(
+    new URLSearchParams(useSearchParams().toString()),
+  ).look;
+  const professional = useRemote(
+    identifier,
+    (signal) => getProfessional(identifier, signal),
+    "We couldn’t load this professional.",
+  );
+  const [state] = professional;
+  if (state.status === "missing")
+    return (
+      <Unavailable
+        title="This profile isn’t available"
+        body="The professional may have paused their profile."
+      />
+    );
+  const pro = state.status === "ready" ? state.data : undefined;
+  const latest = pro?.portfolio.items[0];
+  const cover = latest && coverOf(latest);
+  return (
+    <main className={`${page.look} ${styles.flow}`}>
+      <Link
+        href={look ? `/looks/${look}` : `/p/${identifier}`}
+        className={page.back}
+      >
+        <BackArrow />
+        {look ? "Back to the Look" : "Back to the profile"}
+      </Link>
+      <div className={`${page.lookMedia} ${styles.flowArt}`} aria-hidden="true">
+        {cover ? (
+          <LookPhoto
+            image={cover}
+            alt=""
+            sizes="(min-width: 960px) 700px, 1px"
+            eager
+          />
+        ) : (
+          pro && (
+            <StudioPhoto
+              name={pro.displayName}
+              accessUrl={pro.avatar?.accessUrl}
+              sizes="700px"
+              className={styles.flowPortrait}
+            />
+          )
+        )}
+      </div>
+      <Flow identifier={identifier} professional={professional} />
+    </main>
+  );
+}
+
+function BackArrow() {
+  return (
+    <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
+      <path d="M10 3 5 8l5 5" />
+    </svg>
+  );
+}
+
+function Flow({
+  identifier,
+  professional: [professional, retryProfessional],
+}: {
+  identifier: string;
+  professional: ProfessionalState;
+}) {
   const router = useRouter();
   const embed = useContext(EmbedContext);
   const params = useSearchParams();
@@ -219,13 +295,6 @@ function Flow({ identifier }: { identifier: string }) {
     shownStep.current = step;
   });
 
-  const fetchedProfessional = useRemote(
-    embed ? null : identifier,
-    (signal) => getProfessional(identifier, signal),
-    "We couldn’t load this professional.",
-  );
-  const [professional, retryProfessional] =
-    embed?.professional ?? fetchedProfessional;
   const [fetchedLook] = useRemote(
     embed ? null : (selection.look ?? null),
     (signal) => getLook(selection.look!, signal),
@@ -258,22 +327,15 @@ function Flow({ identifier }: { identifier: string }) {
     "We couldn’t load this service.",
   );
 
-  if (professional.status === "missing" && !embed)
-    return (
-      <Unavailable
-        title="This profile isn’t available"
-        body="The professional may have paused their profile."
-      />
-    );
   if (professional.status === "loading")
     return (
-      <Shell step="menu" identifier={identifier}>
-        <Loading label={embed ? "Loading times…" : "Loading the menu…"} />
+      <Shell step={selection.step}>
+        <Loading label={embed ? "Loading times…" : "Loading services…"} />
       </Shell>
     );
   if (professional.status !== "ready")
     return (
-      <Shell step="menu" identifier={identifier}>
+      <Shell step={selection.step}>
         <ErrorBox
           message={
             professional.status === "error"
@@ -312,7 +374,7 @@ function Flow({ identifier }: { identifier: string }) {
 
   if (entry.status !== "ready")
     return (
-      <Shell step={step} identifier={identifier} pro={pro}>
+      <Shell step={step} pro={pro}>
         {entry.status === "loading" ? (
           <Loading label="Loading times…" />
         ) : entry.status === "missing" ? (
@@ -320,7 +382,7 @@ function Flow({ identifier }: { identifier: string }) {
             message={
               embed
                 ? "This service isn’t open for booking right now."
-                : "This service isn’t open for booking right now. Choose another from the menu."
+                : "This service isn’t open for booking right now. Choose another service."
             }
             retry={() =>
               go(
@@ -328,7 +390,7 @@ function Flow({ identifier }: { identifier: string }) {
                 !!embed,
               )
             }
-            action={embed ? "Back to the Look" : "Back to the menu"}
+            action={embed ? "Back to the Look" : "Back to services"}
           />
         ) : (
           <ErrorBox message={entry.message} retry={retryEntry} />
@@ -378,71 +440,108 @@ function Unavailable({ title, body }: { title: string; body: string }) {
   );
 }
 
-/** The split screen: the professional's latest Look beside the step. */
+/**
+ * One step's card. On its own screen the title, progress and professional sit
+ * above it; on a Look's page the title is part of the card.
+ */
 function Shell({
   step,
-  identifier,
   pro,
+  lede,
   children,
   footer,
   back,
 }: {
   step: Step;
-  identifier: string;
   pro?: Professional;
+  /** The step's own summary; without it the step is still loading. */
+  lede?: React.ReactNode;
   children: React.ReactNode;
   footer?: React.ReactNode;
   back?: { href: string; label: string };
 }) {
   const embed = useContext(EmbedContext);
-  const latest = pro?.portfolio.items[0];
-  const cover = latest && coverOf(latest);
+  const body = (
+    <>
+      {children}
+      {footer && <div className={styles.stepFooter}>{footer}</div>}
+    </>
+  );
   if (embed)
     return (
-      <div className={styles.embed} data-step={step}>
+      <div data-step={step}>
         <button
           type="button"
-          className={styles.embedBack}
+          className={styles.stepBack}
           onClick={() =>
             setAddress(back?.href ?? `/looks/${embed.look.publicId}`, true)
           }
         >
-          <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
-            <path d="M10 3 5 8l5 5" />
-          </svg>
+          <BackArrow />
           {back?.label ?? "Back to the Look"}
         </button>
-        {children}
-        {footer && <div className={styles.embedFooter}>{footer}</div>}
+        {lede && (
+          <header>
+            <h2 className={styles.stepTitle} tabIndex={-1} data-step-title>
+              {TITLES[step]}
+            </h2>
+            <p className={styles.stepText}>{lede}</p>
+          </header>
+        )}
+        {body}
       </div>
     );
+  const position = STEPS.indexOf(step) + 1;
   return (
-    <div className={styles.flow} data-step={step}>
-      <aside className={styles.flowArt} aria-hidden="true">
-        {cover && latest && (
-          <LookPhoto image={cover} alt="" sizes="50vw" eager />
-        )}
-        {pro && (
-          <p className={styles.flowArtName}>
-            {pro.displayName}
-            {pro.businessName && <span>{pro.businessName}</span>}
-          </p>
-        )}
-      </aside>
-      <main className={styles.flowMain}>
-        <BackLink
-          href={back?.href ?? `/p/${identifier}`}
-          label={back?.label ?? "Back to the profile"}
-        />
-        {children}
-        {footer && <div className={styles.flowFooter}>{footer}</div>}
-      </main>
+    <div className={page.lookPanel} data-step={step}>
+      <div className={styles.stepProgress}>
+        <p>
+          Step {position} of {STEPS.length}
+        </p>
+        <StepBar current={position} total={STEPS.length} />
+      </div>
+      <h1
+        className={`${page.lookTitle} ${styles.screenTitle}`}
+        tabIndex={-1}
+        data-step-title
+      >
+        {TITLES[step]}
+      </h1>
+      {pro && (
+        <div className={page.lookPro}>
+          <StudioPhoto
+            name={pro.displayName}
+            accessUrl={pro.avatar?.accessUrl}
+            sizes="46px"
+            className={page.lookAvatar}
+          />
+          <span className={page.lookProName}>
+            {pro.displayName}{" "}
+            <span className={page.cardHandle}>
+              @{pro.glowId}
+              {pro.businessName && ` at ${pro.businessName}`}
+            </span>
+          </span>
+        </div>
+      )}
+      <section
+        className={styles.lookBooking}
+        data-open
+        aria-label={TITLES[step]}
+      >
+        <div>
+          {back && (
+            <Link href={back.href} className={styles.stepBack}>
+              <BackArrow />
+              {back.label}
+            </Link>
+          )}
+          {lede && <p className={styles.stepText}>{lede}</p>}
+          {body}
+        </div>
+      </section>
     </div>
   );
-}
-
-function StepLabel({ children }: { children: React.ReactNode }) {
-  return <p className={styles.stepLabel}>{children}</p>;
 }
 
 function MenuStep({
@@ -460,18 +559,17 @@ function MenuStep({
 }) {
   const services = pro.services;
   const chosen = services.find((service) => service.id === selection.service);
-  const backHref = selection.look
-    ? `/looks/${selection.look}`
-    : `/p/${pro.slug}`;
   return (
     <Shell
       step="menu"
-      identifier={pro.slug}
       pro={pro}
-      back={{
-        href: backHref,
-        label: selection.look ? "Back to the Look" : "Back to the profile",
-      }}
+      lede={
+        look && (
+          <>
+            Booking from the Look <strong>{look.title}</strong>
+          </>
+        )
+      }
       footer={
         <button
           type="button"
@@ -483,51 +581,34 @@ function MenuStep({
         </button>
       }
     >
-      <header className={styles.stepHead}>
-        <StepLabel>Step 1 of 3 · with {pro.displayName}</StepLabel>
-        <h1 className={styles.stepTitle} tabIndex={-1} data-step-title>
-          The menu
-        </h1>
-        {look && (
-          <p className={styles.fromLook}>
-            Booking from the Look <strong>{look.title}</strong>
-          </p>
-        )}
-      </header>
       {services.length ? (
-        <fieldset className={styles.menu}>
+        <fieldset className={styles.choices}>
           <legend className="sr-only">Choose a service</legend>
           {services.map((service) => {
-            const selected = service.id === selection.service;
             const bookable = service.booking.eligible;
             return (
-              <label
-                key={service.id}
-                className={styles.menuItem}
-                data-selected={selected || undefined}
-                data-disabled={!bookable || undefined}
-              >
+              <label key={service.id} className={styles.choice}>
                 <input
                   type="radio"
                   name="service"
                   value={service.id}
-                  checked={selected}
+                  checked={service.id === selection.service}
                   disabled={!bookable}
                   onChange={() => onChoose(service.id)}
                 />
-                <span className={styles.menuName}>{service.name}</span>
-                <span className={styles.menuPrice}>
+                <span className={styles.choiceName}>{service.name}</span>
+                <strong className={styles.choicePrice}>
                   {formatPrice(service.priceMinor, service.currency)}
-                  {selected && <span aria-hidden="true"> ✓</span>}
+                </strong>
+                <span className={styles.choiceText}>
+                  {service.durationMinutes} min
+                  {!bookable && ", not bookable right now"}
                 </span>
                 {service.description && (
-                  <span className={styles.menuText}>{service.description}</span>
+                  <span className={styles.choiceText}>
+                    {service.description}
+                  </span>
                 )}
-                <span className={styles.menuDuration}>
-                  {bookable
-                    ? `${service.durationMinutes} min`
-                    : `${service.durationMinutes} min · Not bookable right now`}
-                </span>
               </label>
             );
           })}
@@ -652,11 +733,11 @@ function TimeStep({
   return (
     <Shell
       step="time"
-      identifier={pro.slug}
       pro={pro}
+      lede={`${entry.name}, ${entry.durationMinutes} min, ${formatPrice(entry.priceMinor, entry.currency)}`}
       back={{
         href: hrefFor(embed, pro.slug, { ...selection, step: "menu" }),
-        label: embed ? "Back to the Look" : "Back to the menu",
+        label: embed ? "Back to the Look" : "Back to services",
       }}
       footer={
         <button
@@ -669,32 +750,6 @@ function TimeStep({
         </button>
       }
     >
-      {embed ? (
-        <header>
-          <h2 className={styles.embedTitle} tabIndex={-1} data-step-title>
-            Choose a time
-          </h2>
-          <p className={styles.embedText}>
-            {entry.name}, {entry.durationMinutes} min,{" "}
-            {formatPrice(entry.priceMinor, entry.currency)}
-          </p>
-        </header>
-      ) : (
-        <header className={styles.stepHead}>
-          <StepLabel>
-            Step 2 of 3 · {entry.name}, {entry.durationMinutes} min
-          </StepLabel>
-          <h1 className={styles.dateHead} tabIndex={-1} data-step-title>
-            <span className={styles.dateNumber}>{selectedDay.day}</span>
-            <span className={styles.dateWords}>
-              {formatDay(selectedDay, { weekday: "long" })}
-              <br />
-              {formatDay(selectedDay, { month: "long" })}
-            </span>
-          </h1>
-        </header>
-      )}
-
       {entry.locations.length > 1 && (
         <fieldset className={styles.places}>
           <legend>Where</legend>
@@ -762,15 +817,13 @@ function TimeStep({
         </button>
       </div>
 
-      {embed && (
-        <p className={styles.embedDay} aria-live="polite">
-          {formatDay(selectedDay, {
-            weekday: "long",
-            month: "long",
-            day: "numeric",
-          })}
-        </p>
-      )}
+      <p className={styles.chosenDay} aria-live="polite">
+        {formatDay(selectedDay, {
+          weekday: "long",
+          month: "long",
+          day: "numeric",
+        })}
+      </p>
       {differentZone(zone) && (
         <p className={styles.zoneNote}>Times are in {zoneName(zone)}.</p>
       )}
@@ -1028,8 +1081,12 @@ function ReviewStep({
   return (
     <Shell
       step="review"
-      identifier={pro.slug}
       pro={pro}
+      lede={
+        origin
+          ? `Add photos if you want to show ${first} more than this Look.`
+          : `Add photos to show ${first} what you mean.`
+      }
       back={{
         href: hrefFor(embed, pro.slug, { ...selection, step: "time" }),
         label: "Back to times",
@@ -1072,26 +1129,6 @@ function ReviewStep({
         ) : null
       }
     >
-      {embed ? (
-        <header>
-          <h2 className={styles.embedTitle} tabIndex={-1} data-step-title>
-            Check your request
-          </h2>
-          <p className={styles.embedText}>
-            Add photos if you want to show {first} more than this Look.
-          </p>
-        </header>
-      ) : (
-        <header className={styles.stepHead}>
-          <StepLabel>Step 3 of 3</StepLabel>
-          <h1 className={styles.stepTitle} tabIndex={-1} data-step-title>
-            Show {first}
-            <br />
-            what you mean
-          </h1>
-        </header>
-      )}
-
       <div className={styles.refs}>
         {origin && (
           <figure className={styles.ref} data-selected>
@@ -1231,22 +1268,9 @@ function ReviewStep({
         </div>
       </section>
 
-      {!embed && (
-        <div className={styles.modes}>
-          <p className={styles.mode} data-selected>
-            <strong>Request to book</strong>
-            <span>{first} confirms ✓</span>
-          </p>
-          <p className={styles.mode} aria-disabled="true">
-            <strong>Instant booking</strong>
-            <span>Coming later</span>
-          </p>
-        </div>
-      )}
       <p className={styles.terms}>
-        {embed && `Your visit is booked once ${first} confirms. `}Nothing is
-        charged in the app. You can cancel any time before your appointment
-        starts.
+        Your visit is booked once {first} confirms. Nothing is charged in the
+        app. You can cancel any time before your appointment starts.
       </p>
 
       {account && !canRequest && !needsVerification && (

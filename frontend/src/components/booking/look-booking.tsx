@@ -215,7 +215,7 @@ function Sent({
   return (
     <div className={styles.lookSent}>
       <WorldDots />
-      <h2 className={styles.embedTitle} tabIndex={-1} data-after-steps>
+      <h2 className={styles.stepTitle} tabIndex={-1} data-after-steps>
         {confirmed ? "Appointment confirmed" : "Request sent"}
       </h2>
       <p className={styles.lookSentWhen}>
@@ -226,10 +226,10 @@ function Sent({
         })}
         , {formatTime(zone, booking.startsAt, "h12")}
       </p>
-      <p className={styles.embedText}>
+      <p className={styles.stepText}>
         {booking.service.name} with {who}
       </p>
-      <p className={styles.embedText}>
+      <p className={styles.stepText}>
         {confirmed
           ? `${who} confirmed your appointment.`
           : booking.pendingExpiresAt

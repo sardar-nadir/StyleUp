@@ -137,7 +137,8 @@ own rules for each request.
 
 ## Booking
 
-The booking screens follow the "Book an appointment" Figma flow. Code is in
+The booking screens started from the "Book an appointment" Figma flow; its
+steps now share the Look page's design. Code is in
 `src/components/booking/`.
 
 - `/p/{slug}` is the professional profile: the latest Look as the photo, the
@@ -145,11 +146,14 @@ The booking screens follow the "Book an appointment" Figma flow. Code is in
   {name}" with Share. On desktop the photo stays on the left.
 - `/book/{slug}` runs three steps in the address (`step`, `service`,
   `location`, `date`, `start`, `look`, `ref`), so Back, refresh and shared
-  links keep every choice. The steps are The menu, the time (a week of days,
-  then Morning, Afternoon and Evening times) and the review on ink ("Show
-  {name} what you mean", the ticket, Request to book). On desktop the
-  professional's latest Look fills the left half.
-- A Look's page runs the same time and review steps inside its booking card
+  links keep every choice. The steps are "Choose a service", "Choose a time" (a
+  week of days, then Morning, Afternoon and Evening times) and "Check your
+  request" (reference photos, the ticket, Request appointment). The screen uses
+  the Look page's frame: "Step 1 of 3" with its bar, the title, the
+  professional, then one white card with the step and its action, which stays
+  in reach while the card scrolls. From 960px the professional's latest Look
+  (else their photo or initials) stays beside it; phones skip the photo.
+- A Look's page runs the same time and review steps inside its own card
   (`look-booking.tsx`, `LookBookingSteps`), with the choices in the Look's own
   address, so Back, refresh and signing in again return to the same step. The
   Look always travels with the request. Times there read 9:00 AM, like the next
