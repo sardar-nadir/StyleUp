@@ -64,7 +64,7 @@ function AccountChoice({
           width={1122}
           height={1402}
           loading="eager"
-          sizes="(min-width: 1050px) 490px, (min-width: 760px) 46vw, 56vw"
+          unoptimized
         />
       </span>
       <span className={styles.choiceCopy}>

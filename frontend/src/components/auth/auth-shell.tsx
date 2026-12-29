@@ -67,7 +67,12 @@ export function AuthShell({
             alt=""
             fill
             loading={credentials ? "eager" : undefined}
-            sizes="(min-width: 768px) 48vw, (min-width: 556px) 520px, calc(100vw - 36px)"
+            unoptimized={credentials}
+            sizes={
+              credentials
+                ? undefined
+                : "(min-width: 768px) 48vw, (min-width: 556px) 520px, calc(100vw - 36px)"
+            }
           />
         </div>
       )}

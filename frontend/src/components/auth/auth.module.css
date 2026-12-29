@@ -348,7 +348,7 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: 61% 31%;
+  object-position: center top;
 }
 
 .choice[data-role="PROFESSIONAL"] .choicePhoto img {
