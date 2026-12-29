@@ -170,10 +170,11 @@ steps now share the Look page's design. Code is in
   session ends mid-booking, the review asks them to sign in again and the
   started booking (only its path) is opened again afterwards, or from
   "Continue booking" at the end of onboarding.
-- During professional setup the city is fixed to Brooklyn, the pilot. "I travel
-  to my clients" keeps the professional's place as `COMES_TO_YOU` with a city and
-  no street address. Their clients must give an address with the request; it is
-  sent as the booking's private note, so only the two of them see it.
+- During professional setup the city is fixed to Brooklyn, the pilot, and the
+  time zone to New York. "I travel to my clients" keeps the professional's place
+  as `COMES_TO_YOU` with a city and no street address. Their clients must give
+  an address with the request; it is sent as the booking's private note, so only
+  the two of them see it.
 - `/bookings/{id}?sent=1` is "Request sent", worded from the real status.
   `/bookings` ("Your chair time") lists Upcoming, with cancelled future visits
   below, and Past with Book again. `/bookings/{id}` shows one appointment, its

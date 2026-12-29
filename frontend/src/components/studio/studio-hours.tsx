@@ -217,8 +217,13 @@ function Hours({
       dirty={dirty}
       lede={
         <>
-          Times are in {zoneName(timezone)} ({timezone.replaceAll("_", " ")}).{" "}
-          <Link href="/studio/details">Change time zone</Link>
+          Times are in {zoneName(timezone)} ({timezone.replaceAll("_", " ")}).
+          {!setup && (
+            <>
+              {" "}
+              <Link href="/studio/details">Change time zone</Link>
+            </>
+          )}
         </>
       }
     >

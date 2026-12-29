@@ -38,9 +38,12 @@ import styles from "./studio.module.css";
 
 const ZONES = Intl.supportedValuesOf("timeZone");
 
-/** Setup is for the pilot only, so its place is fixed. */
-const PILOT = { city: "Brooklyn", countryCode: "US" };
-const PILOT_ZONE = "America/New_York";
+/** Setup is for the pilot only, so its place and time zone are fixed. */
+const PILOT = {
+  city: "Brooklyn",
+  countryCode: "US",
+  timezone: "America/New_York",
+};
 
 type Form = {
   displayName: string;
@@ -59,11 +62,6 @@ type Form = {
 
 type Errors = Partial<Record<keyof Form, string>>;
 
-function deviceZone() {
-  const zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
-  return ZONES.includes(zone) ? zone : "UTC";
-}
-
 function formFrom(
   profile: StudioProfile,
   setup: boolean,
@@ -74,13 +72,8 @@ function formFrom(
     businessName: profile.businessName ?? "",
     bio: profile.bio ?? "",
     websiteUrl: profile.websiteUrl ?? "",
-    // New profiles start in UTC; suggest the pilot's or the device's zone.
-    timezone:
-      profile.timezone !== "UTC"
-        ? profile.timezone
-        : setup
-          ? PILOT_ZONE
-          : deviceZone(),
+    // New profiles start in UTC; suggest the pilot's zone.
+    timezone: profile.timezone !== "UTC" ? profile.timezone : PILOT.timezone,
     addressLine1: primary?.addressLine1 ?? "",
     city: primary?.city ?? "",
     postalCode: primary?.postalCode ?? "",
@@ -508,18 +501,30 @@ function Details({
         <Field
           label="Time zone"
           id="details-timezone"
-          hint={`Your hours and appointments use ${zoneName(form.timezone)}.`}
+          hint={
+            setup
+              ? "Brooklyn’s time. Your hours and appointments use it."
+              : `Your hours and appointments use ${zoneName(form.timezone)}.`
+          }
         >
-          <select
-            {...described("details-timezone", undefined, "hint")}
-            {...text("timezone")}
-          >
-            {ZONES.map((zone) => (
-              <option key={zone} value={zone}>
-                {zone.replaceAll("_", " ")}
-              </option>
-            ))}
-          </select>
+          {setup ? (
+            <input
+              {...described("details-timezone", undefined, "hint")}
+              value={zoneName(form.timezone)}
+              readOnly
+            />
+          ) : (
+            <select
+              {...described("details-timezone", undefined, "hint")}
+              {...text("timezone")}
+            >
+              {ZONES.map((zone) => (
+                <option key={zone} value={zone}>
+                  {zone.replaceAll("_", " ")}
+                </option>
+              ))}
+            </select>
+          )}
         </Field>
         <Field
           label="Website (optional)"
