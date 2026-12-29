@@ -6,6 +6,8 @@ import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { loadPage, pagesVersion, recallPage } from "@/lib/page-cache";
 import { errorMessage, RequestError } from "@/lib/styleup-api";
 
+import page from "@/components/glowfeed/glowfeed.module.css";
+
 import styles from "./booking.module.css";
 
 /** The time the screen opened, fixed for its lifetime so renders stay pure. */
@@ -121,6 +123,18 @@ export function BackLink({ href, label }: { href: string; label: string }) {
       >
         <path d="M19 12H5M11 6l-6 6 6 6" />
       </svg>
+    </Link>
+  );
+}
+
+/** The way back above a page: a small arrow and where it goes. */
+export function PageBack({ href, label }: { href: string; label: string }) {
+  return (
+    <Link href={href} className={page.back}>
+      <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
+        <path d="M10 3 5 8l5 5" />
+      </svg>
+      {label}
     </Link>
   );
 }

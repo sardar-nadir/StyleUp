@@ -598,3 +598,21 @@
   margin: 14px auto 0;
   text-align: center;
 }
+
+.facts {
+  margin: 20px 0;
+  font-size: 16px;
+}
+
+.facts dt {
+  margin-top: 14px;
+  color: var(--color-muted);
+  font-size: 13px;
+  font-weight: 650;
+}
+
+.facts dd {
+  margin: 2px 0 0;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}

@@ -17,7 +17,7 @@
 
 .photoEdit {
   position: absolute;
-  top: max(14px, env(safe-area-inset-top));
+  top: 14px;
   right: 14px;
   display: inline-flex;
   min-height: 44px;
@@ -49,58 +49,117 @@
   border-color: var(--color-ink);
 }
 
-.handle {
-  margin-top: 10px;
-  color: var(--color-muted);
-  font-size: 14px;
-  font-weight: 600;
-}
-
 .actions {
   display: flex;
-  gap: 8px;
-  margin-top: 20px;
+  gap: 10px;
+  margin-top: 22px;
 }
 
 .actions button {
-  min-height: 48px;
-  flex: 1 1 auto;
-  padding: 0 14px;
+  min-height: 52px;
+  flex: 1 1 0;
+  padding: 0 16px;
+  border-radius: 16px;
+  font-size: 15.5px;
   white-space: nowrap;
 }
 
-.status {
-  margin-top: 20px;
+/* What only the owner sees: page status, requests and account. */
+.account {
+  margin-top: 28px;
+}
+
+.account h2 {
+  margin-bottom: 10px;
+  color: #5f5f6b;
+  font-family: var(--body);
+  font-size: 14px;
+  font-weight: 650;
+  text-transform: none;
+}
+
+.account ul {
+  display: grid;
+  overflow: hidden;
+  gap: 1px;
   padding: 0;
-  border-top: 1px solid #11111514;
+  border: 1px solid #e4e3ec;
+  border-radius: 20px;
+  background: #e4e3ec;
   list-style: none;
 }
 
-.status li > * {
+.account li {
+  min-width: 0;
+  background: var(--color-white);
+}
+
+.account li > * {
   display: flex;
   width: 100%;
-  min-height: 52px;
+  height: 100%;
+  min-height: 70px;
   align-items: center;
   justify-content: space-between;
   gap: 14px;
-  padding: 0;
+  padding: 12px 18px;
   border: 0;
-  border-bottom: 1px solid #11111514;
   background: none;
   color: var(--color-ink);
-  font-size: 15px;
+  font-family: var(--body);
   text-align: left;
   text-decoration: none;
 }
 
-.status strong {
+.account li > :is(a, button):hover {
+  background: #f8f7fc;
+}
+
+.account span {
+  display: grid;
+  min-width: 0;
+  gap: 3px;
+  color: #5f5f6b;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.account strong {
+  color: var(--color-ink);
+  font-size: 15.5px;
+  font-weight: 650;
+  overflow-wrap: anywhere;
+}
+
+.account strong[data-live] {
+  color: #1f6b45;
+}
+
+.account em {
+  flex: none;
+  font-size: 14px;
+  font-style: normal;
+  font-weight: 700;
   text-decoration: underline;
   text-underline-offset: 3px;
 }
 
-.status span[data-live] {
-  color: #1f6b45;
-  font-weight: 650;
+.addLook {
+  display: grid;
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  place-items: center;
+  padding: 12px;
+  border: 1.5px dashed #1111155c;
+  border-radius: 16px;
+  background: #ffffff8c;
+  color: var(--color-ink);
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.addLook:hover {
+  border-color: var(--color-ink);
 }
 
 .add {
@@ -218,35 +277,29 @@
   text-align: right;
 }
 
-.facts {
-  margin: 20px 0;
-  font-size: 16px;
-}
-
-.facts dt {
-  margin-top: 14px;
-  color: var(--color-muted);
-  font-size: 13px;
-  font-weight: 650;
-}
-
-.facts dd {
-  margin: 2px 0 0;
-  font-weight: 600;
-  overflow-wrap: anywhere;
-}
-
 .photoEdit:focus-visible,
 .edit:focus-visible,
-.status li > *:focus-visible,
 .add:focus-visible,
+.addLook:focus-visible,
 .look:focus-visible {
   outline: 2px solid var(--color-ink);
   outline-offset: 3px;
 }
 
-@media (max-width: 359px) {
-  .actions {
-    flex-wrap: wrap;
+/* The card clips its corners, so its focus ring sits inside. */
+.account li > :is(a, button):focus-visible {
+  outline: 2px solid var(--color-ink);
+  outline-offset: -4px;
+  border-radius: 18px;
+}
+
+@media (min-width: 600px) {
+  .actions button {
+    min-width: 180px;
+    flex: 0 1 auto;
+  }
+
+  .account ul {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }

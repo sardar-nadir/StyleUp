@@ -4,18 +4,18 @@ import Link from "next/link";
 import { useId, useState, type MouseEvent, type ReactNode } from "react";
 
 import { Loading } from "@/components/ui/loading";
-import { useSignOut } from "@/components/auth/sign-out";
 import { isExpired, listBookings } from "@/components/booking/booking-api";
 import {
-  BackLink,
+  PageBack,
   useNow,
   useRemote,
 } from "@/components/booking/booking-shared";
 import { dayKey, localDay } from "@/components/booking/booking-time";
 import page from "@/components/booking/booking.module.css";
 import { ProfessionalProfile } from "@/components/booking/professional-profile";
-import { formatPrice } from "@/components/glowfeed/feed-api";
+import { formatPrice, type LookImage } from "@/components/glowfeed/feed-api";
 import { LookPhoto } from "@/components/glowfeed/feed-media";
+import feed from "@/components/glowfeed/glowfeed.module.css";
 import { MemberPage } from "@/components/glowfeed/glowfeed-header";
 import { fitName } from "@/lib/fit-name";
 import { type Account } from "@/lib/styleup-api";
@@ -43,13 +43,7 @@ import {
   StudioServices,
 } from "./studio-services";
 import { StudioPublic, StudioShare } from "./studio-share";
-import {
-  ErrorNote,
-  REQUIREMENTS,
-  SETUP,
-  StudioPhoto,
-  StudioScreen,
-} from "./studio-shell";
+import { ErrorNote, REQUIREMENTS, SETUP, StudioPhoto } from "./studio-shell";
 import studio from "./studio.module.css";
 
 async function loadStudio(signal: AbortSignal, now: number) {
@@ -117,8 +111,7 @@ type Open =
         | "hours"
         | "availability"
         | "public"
-        | "share"
-        | "settings";
+        | "share";
     };
 
 /** Editors that open over the page, by the address of their own screen. */
@@ -131,6 +124,9 @@ const PANELS: Record<string, Exclude<Open["kind"], "look" | "service">> = {
   "/studio/public": "public",
   "/studio/share": "share",
 };
+
+const firstPhoto = (images: LookImage[]) =>
+  [...images].sort((a, b) => a.position - b.position)[0];
 
 const TABS = ["Portfolio", "Services", "Hours", "About"] as const;
 type Tab = (typeof TABS)[number];
@@ -161,8 +157,7 @@ export function OwnerProfile({ account }: { account: Account }) {
       />
     );
   return (
-    // The page colour covers the navbar and the room under the bottom tabs too.
-    <MemberPage className={page.underTabs}>
+    <MemberPage className={feed.page}>
       {state.status === "ready" ? (
         <Owner
           studio={state.data}
@@ -215,6 +210,9 @@ function Owner({
   const where = [profile.businessName, primary?.city]
     .filter(Boolean)
     .join(", ");
+  // Without a photo, the latest Look stands in, as it does for clients.
+  const latest = looks.find((look) => look.status === "published");
+  const cover = latest && firstPhoto(latest.images);
   const labels = new Map(locations.map((item) => [item.id, item.label]));
 
   /** Links to an editor open it here instead of leaving the page. */
@@ -229,14 +227,25 @@ function Owner({
 
   return (
     <main className={page.profile}>
+      <div className={page.profileTop}>
+        <PageBack href="/glowfeed" label="GlowFeed" />
+      </div>
       <div className={page.profilePhoto}>
-        <StudioPhoto
-          accessUrl={profile.avatar?.accessUrl}
-          name={profile.displayName}
-          sizes="(min-width: 960px) 50vw, 100vw"
-          className={styles.photo!}
-        />
-        <BackLink href="/glowfeed" label="Back to GlowFeed" />
+        {cover && !profile.avatar ? (
+          <LookPhoto
+            image={cover}
+            alt={`Your latest Look, ${latest.title}`}
+            sizes="(min-width: 960px) 480px, 100vw"
+            eager
+          />
+        ) : (
+          <StudioPhoto
+            accessUrl={profile.avatar?.accessUrl}
+            name={profile.displayName}
+            sizes="(min-width: 960px) 480px, 100vw"
+            className={styles.photo!}
+          />
+        )}
         <button
           type="button"
           className={styles.photoEdit}
@@ -252,29 +261,27 @@ function Owner({
           <h1 className={page.profileName} style={fitName(profile.displayName)}>
             {profile.displayName}
           </h1>
+          <p className={page.profileMeta}>
+            @{profile.glowId}
+            {world && <span className={page.profileWorld}>{world.name}</span>}
+          </p>
           <div className={page.profileFacts}>
-            <p>
-              {profile.bio ?? "Add a short bio so clients know your work."}
-              {where && (
-                <>
-                  <br />
-                  {where}.
-                </>
-              )}
-            </p>
+            <p>{profile.bio ?? "Add a short bio so clients know your work."}</p>
             <Edit
               label="Edit profile"
               onClick={() => setOpen({ kind: "details" })}
             />
           </div>
-          <p className={styles.handle}>
-            @{profile.glowId}
-            {world && `, ${world.name}`}
-          </p>
+          {where && <p className={page.profileWhere}>{where}</p>}
         </div>
 
         <div className={styles.actions}>
-          <button type="button" className={page.primary} onClick={viewPublic}>
+          {/* Until booking is open, carrying on with setup comes first. */}
+          <button
+            type="button"
+            className={readiness.booking.ready ? page.primary : page.outline}
+            onClick={viewPublic}
+          >
             View as public
           </button>
           <button
@@ -284,35 +291,7 @@ function Owner({
           >
             Share
           </button>
-          <button
-            type="button"
-            className={page.outline}
-            onClick={() => setOpen({ kind: "settings" })}
-          >
-            Settings
-          </button>
         </div>
-
-        <ul className={styles.status}>
-          <li>
-            <button type="button" onClick={() => setOpen({ kind: "public" })}>
-              <span data-live={profile.isPublic || undefined}>
-                {profile.isPublic ? "Your page is live" : "Your page is hidden"}
-              </span>
-              <strong>{profile.isPublic ? "Change" : "Publish"}</strong>
-            </button>
-          </li>
-          <li>
-            <Link href="/studio/appointments">
-              <span>
-                {data.waiting
-                  ? `${data.waiting} ${data.waiting === 1 ? "request" : "requests"} waiting`
-                  : "No requests waiting"}
-              </span>
-              <strong>Appointments</strong>
-            </Link>
-          </li>
-        </ul>
 
         {!readiness.booking.ready && (
           <section
@@ -343,6 +322,54 @@ function Owner({
             </Link>
           </section>
         )}
+
+        <section className={styles.account} aria-labelledby={`${id}-account`}>
+          <h2 id={`${id}-account`}>Only you see this</h2>
+          <ul>
+            <li>
+              <button type="button" onClick={() => setOpen({ kind: "public" })}>
+                <span>
+                  Page
+                  <strong data-live={profile.isPublic || undefined}>
+                    {profile.isPublic
+                      ? "Your page is live"
+                      : "Your page is hidden"}
+                  </strong>
+                </span>
+                <em>{profile.isPublic ? "Change" : "Publish"}</em>
+              </button>
+            </li>
+            <li>
+              <Link href="/studio/appointments">
+                <span>
+                  Requests
+                  <strong>
+                    {data.waiting
+                      ? `${data.waiting} ${data.waiting === 1 ? "request" : "requests"} waiting`
+                      : "No requests waiting"}
+                  </strong>
+                </span>
+                <em>Appointments</em>
+              </Link>
+            </li>
+            <li>
+              <div>
+                <span>
+                  Email
+                  <strong>{account.email}</strong>
+                </span>
+              </div>
+            </li>
+            <li>
+              <div>
+                <span>
+                  Account
+                  <strong>Professional account</strong>
+                </span>
+              </div>
+            </li>
+          </ul>
+        </section>
 
         <div className={page.profileTabs} role="tablist" aria-label="Profile">
           {TABS.map((name, i) => (
@@ -383,18 +410,18 @@ function Owner({
         >
           {tab === "Portfolio" && (
             <>
-              <button
-                type="button"
-                className={styles.add}
-                onClick={() => setOpen({ kind: "look", id: null })}
-              >
-                {looks.length ? "+ Add Look" : "Add your first Look"}
-              </button>
               <ul className={page.portfolio}>
+                <li>
+                  <button
+                    type="button"
+                    className={styles.addLook}
+                    onClick={() => setOpen({ kind: "look", id: null })}
+                  >
+                    {looks.length ? "+ Add Look" : "Add your first Look"}
+                  </button>
+                </li>
                 {looks.map((look) => {
-                  const image = [...look.images].sort(
-                    (a, b) => a.position - b.position,
-                  )[0];
+                  const image = firstPhoto(look.images);
                   return (
                     <li key={look.id}>
                       <button
@@ -512,14 +539,14 @@ function Owner({
           {tab === "About" && (
             <>
               <Section
-                title="About"
-                label="Edit about"
+                title="Website"
+                label="Edit website"
                 onEdit={() => setOpen({ kind: "details" })}
               >
-                <p>{profile.bio ?? "No bio yet."}</p>
-                {profile.websiteUrl && (
-                  <p>{profile.websiteUrl.replace(/^https?:\/\//, "")}</p>
-                )}
+                <p>
+                  {profile.websiteUrl?.replace(/^https?:\/\//, "") ??
+                    "No website yet."}
+                </p>
               </Section>
               <Section
                 title="Where"
@@ -566,7 +593,8 @@ function Owner({
       {open && (
         <Panel
           key={JSON.stringify(open)}
-          label="Edit your GlowID"
+          label={open.kind === "share" ? "Share your work" : "Edit your GlowID"}
+          narrow={open.kind === "share"}
           onClose={() => {
             setOpen(null);
             reload();
@@ -582,51 +610,10 @@ function Owner({
             {open.kind === "share" && <StudioShare />}
             {open.kind === "look" && <LookEditor lookId={open.id} />}
             {open.kind === "service" && <ServiceEditor serviceId={open.id} />}
-            {open.kind === "settings" && (
-              <StudioScreen title="Settings">
-                <AccountSettings account={account} />
-              </StudioScreen>
-            )}
           </div>
         </Panel>
       )}
     </main>
-  );
-}
-
-/** Email and sign out, for clients and professionals alike. */
-export function AccountSettings({
-  account,
-  children,
-}: {
-  account: Account;
-  children?: ReactNode;
-}) {
-  const { leave, pending, error } = useSignOut(account.role);
-  return (
-    <>
-      <dl className={styles.facts}>
-        <dt>Email</dt>
-        <dd>{account.email}</dd>
-        <dt>Account</dt>
-        <dd>
-          {account.role === "PROFESSIONAL"
-            ? "Professional account"
-            : "Client account"}
-        </dd>
-      </dl>
-      {children}
-      <button
-        className={studio.quiet}
-        data-tone="danger"
-        type="button"
-        disabled={pending}
-        onClick={leave}
-      >
-        Sign out
-      </button>
-      {error && <ErrorNote message={error} />}
-    </>
   );
 }
 

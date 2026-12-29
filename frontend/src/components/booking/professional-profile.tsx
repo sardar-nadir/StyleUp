@@ -10,6 +10,7 @@ import {
   type PublicLook,
 } from "@/components/glowfeed/feed-api";
 import { LookPhoto } from "@/components/glowfeed/feed-media";
+import look from "@/components/glowfeed/glowfeed.module.css";
 import { MemberPage } from "@/components/glowfeed/glowfeed-header";
 import { ShareButton } from "@/components/glowfeed/share-button";
 
@@ -20,7 +21,7 @@ import {
   getProfessionalPreview,
   type Professional,
 } from "./booking-api";
-import { BackLink, ErrorBox, useRemote } from "./booking-shared";
+import { ErrorBox, PageBack, useRemote } from "./booking-shared";
 import { formatInZone } from "./booking-time";
 import styles from "./booking.module.css";
 
@@ -37,7 +38,7 @@ function cover(look: PublicLook) {
  */
 export function ProfessionalProfile(props: ProfileProps) {
   return (
-    <MemberPage className={styles.underTabs}>
+    <MemberPage className={look.page}>
       <LoadedProfile {...props} />
     </MemberPage>
   );
@@ -63,6 +64,7 @@ function LoadedProfile({ identifier, preview = false, onExit }: ProfileProps) {
   if (state.status === "loading")
     return (
       <main className={styles.profile} aria-busy="true">
+        <div className={styles.profileTop} />
         <div className={styles.profilePhoto} />
         <div className={styles.profileBody}>
           <Loading label="Loading the profile…" />
@@ -121,6 +123,17 @@ export function Profile({
 
   return (
     <main className={styles.profile}>
+      <div className={styles.profileTop}>
+        {onExit ? (
+          <button type="button" className={styles.exitView} onClick={onExit}>
+            Exit public view
+          </button>
+        ) : preview ? (
+          <PageBack href="/studio/public" label="Public profile" />
+        ) : (
+          <PageBack href="/glowfeed" label="GlowFeed" />
+        )}
+      </div>
       <div className={styles.profilePhoto}>
         {photo && (
           <LookPhoto
@@ -130,18 +143,9 @@ export function Profile({
                 ? `${pro.displayName}’s photo`
                 : `${latest.title}, by ${pro.displayName}`
             }
-            sizes="(min-width: 960px) 50vw, 100vw"
+            sizes="(min-width: 960px) 480px, 100vw"
             eager
           />
-        )}
-        {onExit ? (
-          <button type="button" className={styles.exitView} onClick={onExit}>
-            Exit public view
-          </button>
-        ) : preview ? (
-          <BackLink href="/studio/public" label="Back to Public profile" />
-        ) : (
-          <BackLink href="/glowfeed" label="Back to GlowFeed" />
         )}
       </div>
       <div className={styles.profileBody}>
@@ -149,27 +153,46 @@ export function Profile({
           <h1 className={styles.profileName} style={fitName(pro.displayName)}>
             {pro.displayName}
           </h1>
-          <div className={styles.profileFacts}>
-            <p>
-              {pro.bio}
-              {where && (
-                <>
-                  <br />
-                  {where}.
-                </>
-              )}
-            </p>
+          <p className={styles.profileMeta}>
+            @{pro.glowId}
             {world && <span className={styles.profileWorld}>{world.name}</span>}
-          </div>
+          </p>
+          {pro.bio && (
+            <div className={styles.profileFacts}>
+              <p>{pro.bio}</p>
+            </div>
+          )}
+          {where && <p className={styles.profileWhere}>{where}</p>}
         </div>
 
-        {/* After the intro: the name overlaps the photo above it. */}
         {preview && !pro.preview?.isPublic && (
           <p className={styles.warning}>
             Preview. Your page is hidden, so only you can see it.{" "}
             <Link href="/studio/public">Publish it in Public profile</Link>
           </p>
         )}
+
+        <div className={styles.profileActions}>
+          {bookable ? (
+            <Link href={`/book/${pro.slug}`} className={styles.primary}>
+              Book {pro.displayName}
+            </Link>
+          ) : (
+            <span className={styles.primary} aria-disabled="true">
+              {preview && !pro.preview?.isPublic
+                ? "Booking opens once your page is live"
+                : "Booking isn’t open yet"}
+            </span>
+          )}
+          {!(preview && !pro.preview?.isPublic) && (
+            <ShareButton
+              title={pro.displayName}
+              url={pro.shareUrl}
+              label="Share"
+              className={styles.outline}
+            />
+          )}
+        </div>
 
         <div className={styles.profileTabs} role="tablist" aria-label="Profile">
           {TABS.map((name) => (
@@ -279,14 +302,11 @@ export function Profile({
               <p className={styles.empty}>No services listed yet.</p>
             ))}
 
+          {tab === "About" && !pro.locations.length && !pro.websiteUrl && (
+            <p className={styles.empty}>No location or website yet.</p>
+          )}
           {tab === "About" && (
             <dl className={styles.about}>
-              {pro.bio && (
-                <>
-                  <dt>About</dt>
-                  <dd>{pro.bio}</dd>
-                </>
-              )}
               {pro.locations.length > 0 && (
                 <>
                   <dt>Where</dt>
@@ -304,8 +324,6 @@ export function Profile({
                   ))}
                 </>
               )}
-              <dt>GlowID</dt>
-              <dd>@{pro.glowId}</dd>
               {pro.websiteUrl && (
                 <>
                   <dt>Website</dt>
@@ -323,28 +341,6 @@ export function Profile({
             </dl>
           )}
         </section>
-
-        <div className={styles.profileActions}>
-          {bookable ? (
-            <Link href={`/book/${pro.slug}`} className={styles.primary}>
-              Book {pro.displayName}
-            </Link>
-          ) : (
-            <span className={styles.primary} aria-disabled="true">
-              {preview && !pro.preview?.isPublic
-                ? "Booking opens once your page is live"
-                : "Booking isn’t open yet"}
-            </span>
-          )}
-          {!(preview && !pro.preview?.isPublic) && (
-            <ShareButton
-              title={pro.displayName}
-              url={pro.shareUrl}
-              label="Share"
-              className={styles.outline}
-            />
-          )}
-        </div>
       </div>
     </main>
   );

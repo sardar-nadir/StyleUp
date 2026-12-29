@@ -7,14 +7,17 @@ import styles from "./studio.module.css";
 
 /**
  * An editor over the GlowID page: a sheet on phones, a dialog on wider
- * screens. Unsaved changes are asked about before it closes.
+ * screens. Unsaved changes are asked about before it closes. `narrow` fits it
+ * to a single column, such as the share card.
  */
 export function Panel({
   label,
+  narrow,
   onClose,
   children,
 }: {
   label: string;
+  narrow?: boolean;
   onClose: () => void;
   children: ReactNode;
 }) {
@@ -57,6 +60,7 @@ export function Panel({
     <dialog
       ref={ref}
       className={styles.panel}
+      data-narrow={narrow || undefined}
       aria-label={label}
       onCancel={(event) => {
         // File pickers inside the panel also send a cancel event.

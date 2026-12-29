@@ -208,43 +208,37 @@
 
 /* ------------------------------------------------- Professional profile */
 
+/* The Look page's frame: one rounded photo beside the details. */
 .profile {
-  min-height: calc(100svh - var(--bar, 0px));
-  background: var(--color-paper);
+  display: grid;
+  width: min(100% - 32px, 560px);
+  gap: 8px 0;
+  margin-inline: auto;
+  padding: 12px 0 max(28px, env(safe-area-inset-bottom));
 }
 
-.underTabs {
-  background: var(--color-paper);
+.profileTop {
+  display: flex;
+  min-height: 44px;
+  align-items: center;
 }
 
 .profilePhoto {
   position: relative;
-  height: min(58svh, 520px);
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  max-height: 38svh;
   overflow: hidden;
-  background: linear-gradient(160deg, #e7e5f3, #f4e7ee);
-}
-
-.profilePhoto .back {
-  position: absolute;
-  top: max(14px, env(safe-area-inset-top));
-  left: 14px;
-  margin: 0;
-  background: var(--color-white);
-  box-shadow: 0 6px 16px -8px #11111566;
-  color: var(--color-ink);
+  border-radius: 24px;
+  background: linear-gradient(160deg, #dfe6fb, #f3e2ee);
 }
 
 .exitView {
-  position: absolute;
-  z-index: 3;
-  top: max(14px, env(safe-area-inset-top));
-  left: 14px;
   min-height: 44px;
   padding: 0 18px;
-  border: 0;
+  border: 1px solid #1111153d;
   border-radius: 999px;
   background: var(--color-white);
-  box-shadow: 0 6px 16px -8px #11111566;
   color: var(--color-ink);
   font-size: 14px;
   font-weight: 700;
@@ -256,55 +250,70 @@
 }
 
 .profileBody {
-  position: relative;
-  padding: 0 20px;
+  min-width: 0;
+  padding-top: 16px;
 }
 
 .profileIntro {
-  position: relative;
   container-type: inline-size;
-  margin-top: -64px;
 }
 
 .profileName {
-  display: inline-block;
-  max-width: 100%;
-  inline-size: min-content;
-  padding: 18px 22px 6px 20px;
-  margin-left: -20px;
-  background: var(--color-paper);
-  /* A wide letter is about 0.78em, so the longest word always fits (42px is
-     this block's own padding). */
+  /* A wide letter is about 0.78em, so the longest word always fits. */
   font: var(--display-weight)
-    min(
-      clamp(64px, 18vw, 96px),
-      (100cqi - 42px) / (var(--longest-word) * 0.78)
-    ) /
-    0.86 var(--display);
+    min(clamp(40px, 9vw, 60px), 100cqi / (var(--longest-word) * 0.78)) / 1
+    var(--display);
   font-variation-settings: var(--display-axes);
-  letter-spacing: -0.035em;
+  letter-spacing: -0.025em;
   overflow-wrap: break-word;
+  text-wrap: balance;
+}
+
+.profileMeta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  margin-top: 12px;
+  color: #5f5f6b;
+  font-size: 15px;
+  font-weight: 650;
+}
+
+.profileWorld {
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--world-hair-vivid) 14%, white);
+  color: var(--world-hair-shade);
+  font-size: 13.5px;
+  font-weight: 700;
 }
 
 .profileFacts {
   display: flex;
   align-items: flex-start;
-  justify-content: space-between;
   gap: 16px;
-  margin-top: 14px;
+  margin-top: 16px;
 }
 
 .profileFacts p {
-  max-width: 36ch;
-  font-size: 15px;
-  line-height: 1.45;
+  max-width: 58ch;
+  color: #3b3b46;
+  font-size: 16px;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
 }
 
-.profileWorld {
-  padding-bottom: 3px;
-  border-bottom: 2px solid var(--world-hair-vivid);
-  font-size: 14px;
-  font-weight: 700;
+/* The edit button is taller than a line, so it hangs level with the first. */
+.profileFacts > button {
+  margin-block: -10px;
+}
+
+.profileWhere {
+  margin-top: 8px;
+  color: var(--color-ink);
+  font-size: 15px;
+  font-weight: 650;
 }
 
 .profileTabs {
@@ -439,21 +448,28 @@
   color: inherit;
 }
 
+/* On phones the way to book stays above the tabs; wider, it follows the intro. */
 .profileActions {
-  position: sticky;
+  position: fixed;
   z-index: 2;
+  right: 0;
   bottom: var(--member-tab-inset, 0px);
+  left: 0;
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: start;
   gap: 10px;
-  margin: 0 -20px;
-  padding: 14px 20px max(14px, env(safe-area-inset-bottom));
-  background: linear-gradient(to top, var(--color-paper) 70%, #f4f3ef00);
+  padding: 14px 16px max(14px, env(safe-area-inset-bottom));
+  background: linear-gradient(to top, var(--color-white) 70%, #fff0);
 }
 
-.profileActions .outline {
+.profile:has(.profileActions) {
+  padding-bottom: 96px;
+}
+
+.profileActions :is(.primary, .outline) {
   min-height: 52px;
+  border-radius: 16px;
 }
 
 .profileActions > div {
@@ -468,37 +484,49 @@
 
 @media (min-width: 960px) {
   .profile {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    width: min(100% - 40px, 1240px);
+    grid-template-columns: minmax(0, 5fr) minmax(0, 8fr);
+    align-items: start;
+    gap: 14px clamp(36px, 4.6vw, 64px);
+    padding: 20px 0 56px;
   }
 
+  .profileTop {
+    grid-column: 1 / -1;
+  }
+
+  /* The photo stays in view while the work beside it scrolls. */
   .profilePhoto {
     position: sticky;
-    top: var(--bar, 0px);
-    height: calc(100svh - var(--bar, 0px));
+    top: calc(var(--bar, 0px) + 20px);
+    max-height: calc(100svh - var(--bar, 0px) - 96px);
   }
 
   .profileBody {
-    padding: 0 clamp(32px, 5vw, 80px);
+    padding-top: 0;
   }
 
-  .profileIntro {
-    margin-top: clamp(48px, 8vh, 96px);
+  .profile:has(.profileActions) {
+    padding-bottom: 56px;
   }
 
-  .profileName {
+  .profileActions {
+    position: static;
+    grid-template-columns: auto auto;
+    justify-content: start;
+    margin-top: 22px;
     padding: 0;
-    margin: 0;
     background: none;
   }
 
   .portfolio {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
+}
 
-  .profileActions {
-    margin: 0 calc(-1 * clamp(32px, 5vw, 80px));
-    padding-inline: clamp(32px, 5vw, 80px);
+@media (min-width: 1024px) {
+  .profile {
+    width: min(100% - 80px, 1240px);
   }
 }
 

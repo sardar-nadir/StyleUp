@@ -43,7 +43,13 @@ import {
   type PublicLocation,
   type Slot,
 } from "./booking-api";
-import { ErrorBox, useNow, useRemote, type Remote } from "./booking-shared";
+import {
+  ErrorBox,
+  PageBack,
+  useNow,
+  useRemote,
+  type Remote,
+} from "./booking-shared";
 import {
   addDays,
   dayKey,
@@ -211,13 +217,10 @@ function Screen({ identifier }: { identifier: string }) {
   const cover = latest && coverOf(latest);
   return (
     <main className={`${page.look} ${styles.flow}`}>
-      <Link
+      <PageBack
         href={look ? `/looks/${look}` : `/p/${identifier}`}
-        className={page.back}
-      >
-        <BackArrow />
-        {look ? "Back to the Look" : "Back to the profile"}
-      </Link>
+        label={look ? "Back to the Look" : "Back to the profile"}
+      />
       <div className={`${page.lookMedia} ${styles.flowArt}`} aria-hidden="true">
         {cover ? (
           <LookPhoto

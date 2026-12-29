@@ -198,9 +198,15 @@ owner what others see. There is no `/account` page: `/glowid` finds your own
 page, and old `/account` links redirect there. Administrators have no GlowID,
 so `/glowid` shows them their plain account page.
 
-- Professionals (`studio/owner-profile.tsx`) see the public layout with an
-  edit button on the photo, intro, Looks, services, hours, locations and
-  about. Editors open in a `Panel` over the page and are the same screens used
+- A professional's page uses the Look page's frame and World glow: one rounded
+  photo beside the name, handle, World, bio and actions, then the tabs. Without
+  a profile photo the latest Look stands in. On phones Book stays above the
+  bottom tabs; wider, it follows the intro.
+- Professionals (`studio/owner-profile.tsx`) see that layout with an edit
+  button on the photo, intro, Looks, services, hours, website and locations.
+  "Only you see this" holds the page status, requests, email and account type;
+  there is no Settings, and Sign out is only in the header, for clients too.
+  `Panel` takes `narrow` for one-column content such as Share. Editors open in a `Panel` over the page and are the same screens used
   in setup under `/studio/*`; `StudioScreen` and `useExit` adapt them.
 - Clients (`glowid/glowid-home.tsx`) see the dark GlowID card with a six-World
   ring and QR code and edit it in place. Bookings, Haircuts and Settings beside

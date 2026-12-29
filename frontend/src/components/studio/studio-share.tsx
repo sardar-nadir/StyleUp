@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useContext, useState } from "react";
 
 import { Loading } from "@/components/ui/loading";
 import { useSubmit } from "@/components/auth/auth-controls";
@@ -19,6 +19,7 @@ import {
 } from "./studio-api";
 import {
   ErrorNote,
+  PanelContext,
   REQUIREMENTS,
   StudioPhoto,
   StudioScreen,
@@ -102,6 +103,8 @@ function Share({
   cover: Awaited<ReturnType<typeof loadShare>>["cover"];
   setup: boolean;
 }) {
+  // In a panel, the page this would open is already behind it.
+  const overPage = !!useContext(PanelContext);
   const [profile, setProfile] = useState(initial);
   const publish = usePublish(setProfile);
   const [copied, setCopied] = useState("");
@@ -196,7 +199,7 @@ function Share({
             Share
           </button>
         )}
-        {profile.isPublic && (
+        {profile.isPublic && !overPage && (
           <Link href={path} className={styles.outline}>
             Open my page
           </Link>

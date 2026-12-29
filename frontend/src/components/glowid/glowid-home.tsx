@@ -14,7 +14,7 @@ import { useNow, useRemote } from "@/components/booking/booking-shared";
 import { formatInZone, formatTime } from "@/components/booking/booking-time";
 import { zoneOf } from "@/components/booking/my-bookings";
 import { WORLDS } from "@/components/landing/content";
-import { AccountSettings, Edit } from "@/components/studio/owner-profile";
+import { Edit } from "@/components/studio/owner-profile";
 import { Panel } from "@/components/studio/panel";
 import { QrCode } from "@/components/studio/qr-code";
 import type { Account } from "@/lib/styleup-api";
@@ -349,7 +349,15 @@ function Sections({
         {current === "bookings" && <Visits visits={visits} />}
         {current === "haircuts" && <Haircuts />}
         {current === "settings" && (
-          <AccountSettings account={account}>{children}</AccountSettings>
+          <>
+            <dl className={styles.facts}>
+              <dt>Email</dt>
+              <dd>{account.email}</dd>
+              <dt>Account</dt>
+              <dd>Client account</dd>
+            </dl>
+            {children}
+          </>
         )}
       </section>
     </div>
