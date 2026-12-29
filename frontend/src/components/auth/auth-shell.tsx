@@ -9,9 +9,14 @@ import { StepBar } from "@/components/ui/step-bar";
 
 import styles from "./auth.module.css";
 
-export const AUTH_ART = {
+const AUTH_ART = {
   CLIENT: "/styleup/auth/client.webp",
   PROFESSIONAL: "/styleup/auth/professional.webp",
+} as const;
+
+export const CREDENTIAL_ART = {
+  CLIENT: "/styleup/auth/client-credentials.webp",
+  PROFESSIONAL: "/styleup/auth/professional-credentials.webp",
 } as const;
 
 /** Shows `accent`, a word in the title, in the signature gradient. */
@@ -36,6 +41,7 @@ export function AuthShell({
   progress,
   accountPicker = false,
   member = false,
+  credentials = false,
 }: {
   title: string;
   accent?: string;
@@ -46,6 +52,7 @@ export function AuthShell({
   accountPicker?: boolean;
   /** Signed in: the app navbar instead of the public header. */
   member?: boolean;
+  credentials?: boolean;
 }) {
   const content = (
     <div
@@ -56,10 +63,11 @@ export function AuthShell({
       {role && (
         <div className={styles.art} data-role={role}>
           <Image
-            src={AUTH_ART[role]}
+            src={(credentials ? CREDENTIAL_ART : AUTH_ART)[role]}
             alt=""
             fill
-            sizes="(min-width: 768px) 48vw, 100vw"
+            loading={credentials ? "eager" : undefined}
+            sizes="(min-width: 768px) 48vw, (min-width: 556px) 520px, calc(100vw - 36px)"
           />
         </div>
       )}
@@ -87,7 +95,7 @@ export function AuthShell({
       </MemberPage>
     );
   return (
-    <main className={styles.shell}>
+    <main className={styles.shell} data-credentials={credentials || undefined}>
       <header className={styles.header}>
         <Link href="/" aria-label="StyleUp home">
           <Image

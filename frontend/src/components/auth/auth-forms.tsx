@@ -33,7 +33,7 @@ import {
   useAuthPolicy,
   useSubmit,
 } from "./auth-controls";
-import { AUTH_ART, AuthShell } from "./auth-shell";
+import { AuthShell, CREDENTIAL_ART } from "./auth-shell";
 import { GlowIdField, useGlowId } from "./glow-id-field";
 import styles from "./auth.module.css";
 
@@ -42,15 +42,11 @@ const accountTypes = [
     role: "CLIENT",
     label: "Client",
     description: "Discover Looks, find professionals and book beauty services.",
-    photoWidth: 820,
-    photoHeight: 1230,
   },
   {
     role: "PROFESSIONAL",
     label: "Professional",
     description: "Build your GlowID, share your work and manage appointments.",
-    photoWidth: 720,
-    photoHeight: 960,
   },
 ] as const;
 
@@ -58,17 +54,15 @@ function AccountChoice({
   role,
   label,
   description,
-  photoWidth,
-  photoHeight,
 }: (typeof accountTypes)[number]) {
   return (
     <>
       <span className={styles.choicePhoto}>
         <Image
-          src={AUTH_ART[role]}
+          src={CREDENTIAL_ART[role]}
           alt=""
-          width={photoWidth}
-          height={photoHeight}
+          width={1122}
+          height={1402}
           loading="eager"
           sizes="(min-width: 1050px) 490px, (min-width: 760px) 46vw, 56vw"
         />
@@ -157,6 +151,7 @@ export function Credentials({
       <AuthShell
         title={signup ? "Join StyleUp" : "Sign in to StyleUp"}
         accent="StyleUp"
+        credentials
       >
         <Feedback error={session.error} />
         <button className={styles.textButton} onClick={session.retry}>
@@ -182,6 +177,7 @@ export function Credentials({
         description="How will you use StyleUp?"
         accountPicker
         member={Boolean(session.account)}
+        credentials
       >
         {initialGlowId && !session.account && (
           <p className={styles.pickerHandle}>
@@ -244,6 +240,7 @@ export function Credentials({
 
   return (
     <AuthShell
+      credentials
       role={selectedRole}
       title={
         signup
@@ -263,6 +260,7 @@ export function Credentials({
       <form
         method="post"
         className={styles.form}
+        data-signup={signup || undefined}
         onSubmit={(event) =>
           task.submit(
             event,

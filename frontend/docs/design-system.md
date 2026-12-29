@@ -222,15 +222,12 @@ The landing sections reference interim photographs in `public/styleup/` through 
 Phase 02 uses the same Outfit display and DM Sans form typography as the
 landing page. `AuthShell` applies one full-viewport background to registration,
 sign-in, verification, recovery, and onboarding. It draws on the existing
-landing gradients for lavender, cool grey, rose and warm cream. The registration
-and sign-in layouts have a compact mobile photo panel and a desktop split at
-768 px. Recovery and verification use a centered form.
-
-Figma denied access to the supplied authentication frame `109:6225`. The exact
-gradient values, images, crops and frame dimensions remain unverified. Replace
-the interim Client photograph at `public/styleup/auth/client.webp` and the
-interim Professional photograph at `public/styleup/auth/professional.webp`
-when exports are available.
+landing gradients for lavender, cool grey, rose and warm cream. Sign-in and
+registration use the supplied Brooklyn portrait for clients and the studio team
+portrait for professionals. The photo sits above the form on phones and beside
+it from 768 px. From 1024 px the page fits the viewport, with scrolling inside
+the form panel if the window is short or feedback needs more space. Recovery and
+verification use a centered form.
 
 Both signup variants use a shared, editable GlowID field with a fixed @ prefix, debounced availability, and inline feedback. The backend claims the validated handle during signup and verifies email using a link. Setup
 collects an optional Client city or Professional business location, followed by

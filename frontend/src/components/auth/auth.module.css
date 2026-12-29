@@ -622,6 +622,104 @@
   }
 }
 
+.shell[data-credentials] .art img {
+  object-position: 50% 25%;
+}
+
+@media (width < 768px) {
+  .shell[data-credentials] .art {
+    aspect-ratio: 5 / 4;
+  }
+
+  .shell[data-credentials] .art img {
+    object-position: 50% 7%;
+  }
+}
+
+@media (min-width: 1024px) {
+  .shell[data-credentials] {
+    --auth-edge: clamp(12px, 2.5svh, 26px);
+    height: 100dvh;
+    min-height: 0;
+    grid-template-rows: auto minmax(0, 1fr);
+    overflow: clip;
+  }
+
+  .shell[data-credentials] .header {
+    min-height: clamp(58px, 10svh, 83px);
+  }
+
+  .shell[data-credentials] .split {
+    min-height: 0;
+    grid-template-rows: minmax(0, 1fr);
+    align-items: stretch;
+    padding-block: var(--auth-edge);
+  }
+
+  .shell[data-credentials] .art {
+    height: 100%;
+    min-height: 0;
+    max-width: 100%;
+    justify-self: end;
+    aspect-ratio: 4 / 5;
+  }
+
+  /* Short windows and form feedback can scroll within the form area. */
+  .shell[data-credentials] .split .panel,
+  .shell[data-credentials] .centered,
+  .shell[data-credentials] .picker {
+    display: grid;
+    min-height: 0;
+    align-content: safe center;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  .shell[data-credentials] .split .panel {
+    padding: 8px 6px;
+  }
+
+  .shell[data-credentials] .panel h1 {
+    font-size: clamp(34px, min(3.6vw, 6svh), 48px);
+  }
+
+  .shell[data-credentials] .form {
+    gap: clamp(8px, 1.15svh, 14px);
+    margin-top: clamp(12px, 2.1svh, 22px);
+  }
+
+  .shell[data-credentials] .field {
+    gap: 4px;
+  }
+
+  .shell[data-credentials] .related {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 12px;
+    margin-top: 12px;
+  }
+
+  .shell[data-credentials] .picker {
+    padding: var(--auth-edge) 6px;
+  }
+
+  .shell[data-credentials] .choice {
+    grid-template-rows: clamp(130px, 34svh, 270px) 1fr;
+  }
+}
+
+@media (min-width: 1024px) and (max-height: 680px) {
+  .shell[data-credentials] .form[data-signup] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+  }
+
+  .shell[data-credentials] .form[data-signup] > :nth-child(n + 3) {
+    grid-column: 1 / -1;
+  }
+}
+
 .glowIdInput {
   position: relative;
 }
