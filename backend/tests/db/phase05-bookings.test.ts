@@ -385,6 +385,36 @@ describe.skipIf(!dbEnabled)(
       }
     });
 
+    it("closes a request an hour before the visit and offers no time too near to answer", async () => {
+      const f = await setup();
+      await getPool().query(
+        "UPDATE working_hours SET start_time='00:00', end_time='24:00' WHERE professional_id=$1",
+        [f.professionalId],
+      );
+      const asked = Date.now();
+      const open = await api(
+        availability.GET,
+        "GET",
+        `/api/v1/professionals/${f.identifier}/services/${f.serviceId}/availability?limit=1&locationId=${f.locationId}`,
+        { params: { identifier: f.identifier, serviceId: f.serviceId } },
+      );
+      const soonest: string = (await json(open)).data[0].startsAt;
+      // An hour before the visit, plus the default 30 minutes to answer.
+      const ahead = (Date.parse(soonest) - asked) / 60_000;
+      expect(ahead).toBeGreaterThanOrEqual(90);
+      expect(ahead).toBeLessThan(140);
+
+      const near = (await json(await create(f, { startsAt: soonest }))).data;
+      expect(near.pendingExpiresAt).toBe(later(soonest, -60));
+      expect((await create(f, { startsAt: later(soonest, -60) })).status).toBe(
+        409,
+      );
+
+      const far = (await json(await create(f))).data;
+      const hours = (Date.parse(far.pendingExpiresAt) - asked) / 3_600_000;
+      expect(hours).toBeCloseTo(24, 1);
+    });
+
     it("expires stale holds without waiting for a job and never confirms an expired booking", async () => {
       const f = await setup();
       const first = (await json(await create(f))).data;

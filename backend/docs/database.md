@@ -285,6 +285,11 @@ and their allowed ranges:
 | `BOOKING_MIN_NOTICE_MINUTES`   | 30      | 0–1440 |
 | `BOOKING_PENDING_EXPIRY_HOURS` | 24      | 1–72   |
 
+A request always closes at least one hour before the appointment
+(`CONFIRM_LEAD_MINUTES`), even when the expiry hours allow longer. The minimum
+notice is the professional's shortest time to answer before that, so it is
+added to the hour when times are offered.
+
 ### Production background jobs
 
 Run all three CLI commands together every 15 minutes to conserve Neon compute.

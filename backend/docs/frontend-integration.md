@@ -514,13 +514,15 @@ referenceLookPublicId?, referenceMediaIds?, clientNote? }` to
 
 | Action (POST under `/api/v1/bookings/{bookingId}/`) | Who                    | Allowed transition                                                   |
 | --------------------------------------------------- | ---------------------- | -------------------------------------------------------------------- |
-| `confirm`                                           | Professional           | Pending → confirmed before the hold deadline and start               |
+| `confirm`                                           | Professional           | Pending → confirmed before the hold deadline, an hour before start   |
 | `cancel`                                            | Client or Professional | Pending or confirmed → cancelled before start. Optional `{ reason }` |
 | `complete`                                          | Professional           | Confirmed → completed at or after the end                            |
 | `no-show`                                           | Professional           | Confirmed → `no_show` at or after the end                            |
 
-Pending holds default to 24 hours and always expire before the appointment
-starts. Elapsed holds stop blocking slots immediately. The cleanup job or
+Pending holds default to 24 hours and always expire at least one hour before
+the appointment starts. Times are offered only while the professional still has
+`BOOKING_MIN_NOTICE_MINUTES` to answer before that deadline, so with the
+default of 30 the earliest start is 90 minutes away. Elapsed holds stop blocking slots immediately. The cleanup job or
 the next applicable booking operation records the cancellation.
 
 ## Professional discovery (Phase 06)

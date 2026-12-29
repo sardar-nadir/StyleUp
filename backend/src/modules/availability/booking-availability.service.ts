@@ -3,6 +3,7 @@ import "server-only";
 import { getBookingEnv } from "@/config/env/server";
 import { getDb } from "@/infrastructure/db/client";
 import type { DbExecutor } from "@/infrastructure/db/types";
+import { CONFIRM_LEAD_MINUTES } from "@/modules/bookings/booking-expiry";
 import { requirePublicProfessional } from "@/modules/professionals/professional-access.service";
 import { NotFoundError, ValidationError } from "@/shared/errors";
 
@@ -33,10 +34,10 @@ export type AvailabilityQuery = {
 export function bookingRange(now: Date) {
   const options = getBookingEnv();
   return {
-    from: Math.max(
-      now.getTime(),
-      now.getTime() + options.BOOKING_MIN_NOTICE_MINUTES * MINUTE,
-    ),
+    // The notice is the professional's time to answer, before the deadline.
+    from:
+      now.getTime() +
+      (CONFIRM_LEAD_MINUTES + options.BOOKING_MIN_NOTICE_MINUTES) * MINUTE,
     to: now.getTime() + options.BOOKING_HORIZON_DAYS * DAY,
     interval: options.BOOKING_SLOT_MINUTES,
     pendingHours: options.BOOKING_PENDING_EXPIRY_HOURS,
