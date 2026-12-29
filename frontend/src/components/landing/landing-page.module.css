@@ -415,12 +415,6 @@
 .footer :is(a:hover, a:focus-visible) {
   text-decoration: underline;
 }
-.footerNote {
-  margin-top: 14px;
-  color: var(--color-muted);
-  font-size: 13px;
-  line-height: 1.5;
-}
 .footerBase {
   display: flex;
   align-items: center;

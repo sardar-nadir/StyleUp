@@ -29,7 +29,7 @@ The [landing frame](https://www.figma.com/design/1458WP5ZBhhPIg1JK8EjTL/Untitled
 - The booking card carries the page's one visible "Example" tag; the other sample people, prices and times are unlabelled by choice. Nothing shows invented follower counts or activity. Write "Request Your GlowID", never "Claim", because a handle is only saved when an account is created. Describe Hair booking as a pilot planned in Brooklyn until a live pilot is approved. Say plainly that GlowClips, Snips, Glow, Circles, client posts, MoodBoards, shopping, rescheduling, walk-ins and feedback come later.
 - The landing page has no Explore section; Explore is search, at `/explore`, and the header and bottom tabs link to it. "Explore Hair" on the landing page opens it filtered to Hair; the other Worlds open their waitlist dialog.
 - Glow a Look to appreciate it, or a profile to follow it. When the other person GlowBacks, the two are in each other's Circle; a named Circle still needs its own invitation. The steps are always Glow, GlowBack, Circle.
-- Inline navigation starts at 1024 px. Public discovery and waitlists use the existing gateway paths. Read availability from the World capabilities returned by the API. The footer links to Contact and says privacy and terms pages are still to come; replace that line with links once approved.
+- Inline navigation starts at 1024 px. Public discovery and waitlists use the existing gateway paths. Read availability from the World capabilities returned by the API. The footer links to Contact, the Privacy Policy and the Terms of Service. Both legal pages share the About and Contact layouts, with a collapsible contents list on mobile and a sticky one on desktop.
 
 ## Loading
 

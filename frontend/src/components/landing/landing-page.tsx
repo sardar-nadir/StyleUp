@@ -137,9 +137,6 @@ export function Footer() {
               </a>
             ))}
           </nav>
-          <p className={styles.footerNote}>
-            Privacy and terms pages will be published before launch.
-          </p>
         </div>
         <div className={styles.footerBase}>
           <small>© 2026 StyleUp</small>
@@ -147,10 +144,10 @@ export function Footer() {
         </div>
       </div>
     </footer>
-const refused = (status: string) => status === "taken" || status === "invalid";
-
   );
 }
+
+const refused = (status: string) => status === "taken" || status === "invalid";
 
 /** The public landing page, with shared registration and World entry points. */
 export function LandingPage() {
