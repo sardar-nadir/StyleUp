@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 
-import { keepPage, pagesVersion, recallPage } from "@/lib/page-cache";
+import { loadPage, pagesVersion, recallPage } from "@/lib/page-cache";
 import { errorMessage, RequestError } from "@/lib/styleup-api";
 
 import styles from "./booking.module.css";
@@ -25,7 +25,8 @@ export type Remote<T> =
  * screen can say the thing is unavailable rather than broken.
  *
  * With `keep`, a screen opened before in this tab shows its last copy at once
- * and is refreshed quietly. Leave it out where the data fills a form.
+ * and is refreshed quietly; leaving midway doesn't cancel the load. Leave it
+ * out where the data fills a form.
  */
 export function useRemote<T>(
   key: string | null,
@@ -33,7 +34,9 @@ export function useRemote<T>(
   fallback: string,
   keep?: string,
 ) {
-  const kept = useMemo(() => recallPage<T>(keep), [keep]);
+  // The key counts too: after a saved change it asks for the emptied copy again.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const kept = useMemo(() => recallPage<T>(keep), [keep, key]);
   const [state, setState] = useState<{ key: string | null; value: Remote<T> }>({
     key: null,
     value: { status: "loading" },
@@ -44,14 +47,14 @@ export function useRemote<T>(
     if (key === null) return;
     const controller = new AbortController();
     const asked = pagesVersion();
-    load(controller.signal).then(
+    const loaded = keep
+      ? loadPage(keep, () => load(new AbortController().signal))
+      : load(controller.signal);
+    loaded.then(
       (data) => {
         if (controller.signal.aborted) return;
-        if (keep) {
-          // Something was saved meanwhile, so this answer may predate it.
-          if (asked !== pagesVersion()) return setAttempt((n) => n + 1);
-          keepPage(keep, data);
-        }
+        // Something was saved meanwhile, so this answer may predate it.
+        if (keep && asked !== pagesVersion()) return setAttempt((n) => n + 1);
         setState({ key, value: { status: "ready", data } });
       },
       (cause) => {

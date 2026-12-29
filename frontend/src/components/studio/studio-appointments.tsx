@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import {
   useCallback,
   useEffect,
@@ -32,6 +32,7 @@ import {
 } from "@/components/booking/booking-time";
 import { formatPrice } from "@/components/glowfeed/feed-api";
 import { LookPhoto } from "@/components/glowfeed/feed-media";
+import { loadPage, recallPage } from "@/lib/page-cache";
 import { errorMessage, RequestError } from "@/lib/styleup-api";
 
 import { getStudio } from "./studio-api";
@@ -465,7 +466,9 @@ type Lists = {
   extra: Booking[];
 };
 
-async function loadView(view: View, signal: AbortSignal): Promise<Lists> {
+const pageKey = (view: View) => `appointments:${view}`;
+
+async function loadView(view: View, signal?: AbortSignal): Promise<Lists> {
   const now = new Date().toISOString();
   if (view !== "past") {
     // Pending requests are few and short-lived, so one larger page holds them.
@@ -508,7 +511,6 @@ async function loadView(view: View, signal: AbortSignal): Promise<Lists> {
 
 /** The professional's appointments: requests to answer, visits ahead, history. */
 export function StudioAppointments() {
-  const router = useRouter();
   const params = useSearchParams();
   const raw = params.get("view");
   const view: View = raw === "upcoming" || raw === "past" ? raw : "requests";
@@ -517,9 +519,16 @@ export function StudioAppointments() {
     `${view}:${version}`,
     (signal) => loadView(view, signal),
     "We couldn’t load your appointments.",
-    // After a change here, wait for the new list instead of the old one.
-    version ? undefined : `appointments:${view}`,
+    pageKey(view),
   );
+  // The other tabs load behind the open one, so switching doesn't wait.
+  const lists = state.status === "ready" ? state.data : undefined;
+  useEffect(() => {
+    if (!lists) return;
+    for (const { key: other } of VIEWS)
+      if (other !== view && !recallPage(pageKey(other)))
+        loadPage(pageKey(other), () => loadView(other)).catch(() => undefined);
+  }, [lists, view]);
   const [message, setMessage] = useState("");
   // Clock for this load; a reload after each change refreshes it.
   const [now, setNow] = useState(() => Date.now());
@@ -530,11 +539,11 @@ export function StudioAppointments() {
     status: "idle" | "loading" | "error";
   }>({ key: "", items: [], cursor: null, status: "idle" });
 
-  const changed = useCallback((_: BookingDetail, text: string) => {
+  function changed(_: BookingDetail, text: string) {
     setMessage(text);
     setNow(Date.now());
     setVersion((n) => n + 1);
-  }, []);
+  }
 
   const key = `${view}:${version}`;
   const extraPage = more.key === key ? more : null;
@@ -591,11 +600,13 @@ export function StudioAppointments() {
             onClick={() => {
               setMessage("");
               setNow(Date.now());
-              router.replace(
+              // Only the address changes; the screen is already here.
+              window.history.replaceState(
+                null,
+                "",
                 item.key === "requests"
                   ? "/studio/appointments"
                   : `/studio/appointments?view=${item.key}`,
-                { scroll: false },
               );
             }}
           >

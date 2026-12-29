@@ -48,7 +48,9 @@ session. Sign out with `signOut()`, which clears it.
 Main screens (GlowFeed, Explore, bookings, appointments, both GlowID pages,
 haircuts, the menu and Looks lists) also keep their last copy in memory for the
 tab (`src/lib/page-cache.ts`), for up to 30 minutes. Coming back shows it at
-once and refreshes it quietly. Any saved change, signing out or another account
+once and refreshes it quietly. Leaving midway lets a load finish, and coming
+back joins it (`loadPage`). The appointment and booking tabs also load the tabs
+beside the open one, so switching never shows the loader again. Any saved change, signing out or another account
 empties it, and nothing is written to the device. Forms always load afresh, so
 nobody edits an old copy. Links to your own GlowID use `ownGlowIdPath`, because
 `/glowid` first has to look up whose page to open.

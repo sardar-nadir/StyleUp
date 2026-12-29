@@ -6,6 +6,7 @@
  */
 const MAX_AGE_MS = 30 * 60_000;
 const pages = new Map<string, { at: number; data: unknown }>();
+const loading = new Map<string, Promise<unknown>>();
 let version = 0;
 
 /** Changes whenever the kept screens are emptied. */
@@ -23,7 +24,28 @@ export function keepPage(key: string, data: unknown, asked = version) {
   if (asked === version) pages.set(key, { at: Date.now(), data });
 }
 
+/**
+ * Loads a kept screen. Leaving it midway lets the load finish and be kept, and
+ * coming back joins that load instead of starting again.
+ */
+export function loadPage<T>(key: string, load: () => Promise<T>): Promise<T> {
+  const underway = loading.get(key) as Promise<T> | undefined;
+  if (underway) return underway;
+  const asked = version;
+  const started = load()
+    .then((data) => {
+      keepPage(key, data, asked);
+      return data;
+    })
+    .finally(() => {
+      if (loading.get(key) === started) loading.delete(key);
+    });
+  loading.set(key, started);
+  return started;
+}
+
 export function forgetPages() {
   pages.clear();
+  loading.clear();
   version += 1;
 }

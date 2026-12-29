@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { Loading } from "@/components/ui/loading";
@@ -9,7 +9,7 @@ import { useAccount } from "@/components/auth/auth-controls";
 import { formatPrice } from "@/components/glowfeed/feed-api";
 import { MemberPage } from "@/components/glowfeed/glowfeed-header";
 import { LookPhoto } from "@/components/glowfeed/feed-media";
-import { keepPage, pagesVersion, recallPage } from "@/lib/page-cache";
+import { loadPage, recallPage } from "@/lib/page-cache";
 import { errorMessage } from "@/lib/styleup-api";
 
 import {
@@ -245,6 +245,28 @@ type ListState = {
   error: string;
 };
 
+/** The first page of a view; upcoming also names visits cancelled ahead. */
+async function loadBookings(view: View) {
+  const [first, cancelled] = await Promise.all([
+    listBookings({ view, limit: "20" }),
+    view === "upcoming"
+      ? listBookings({
+          view: "all",
+          status: "cancelled",
+          from: new Date().toISOString(),
+          limit: "10",
+        })
+      : undefined,
+  ]);
+  return {
+    items: first.data,
+    cancelled: cancelled?.data ?? [],
+    cursor: first.meta.nextCursor,
+  };
+}
+type FirstPage = Awaited<ReturnType<typeof loadBookings>>;
+const pageKey = (view: View) => `bookings:${view}`;
+
 /** "Your chair time": the client's upcoming and past appointments. */
 export function MyBookings() {
   return (
@@ -255,7 +277,6 @@ export function MyBookings() {
 }
 
 function BookingList() {
-  const router = useRouter();
   const params = useSearchParams();
   const view: View = params.get("view") === "past" ? "past" : "upcoming";
   // The first page belongs to a view and a version; a mismatch reads as loading.
@@ -269,53 +290,44 @@ function BookingList() {
     status: "loading",
     error: "",
   });
-  // After a change here, wait for the new list instead of the old one.
-  const page = version ? undefined : `bookings:${view}`;
-  const kept = useMemo(
-    () => recallPage<Pick<ListState, "items" | "cancelled">>(page),
-    [page],
-  );
+  // The key counts too: after a change here it asks for the emptied copy again.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const kept = useMemo(() => recallPage<FirstPage>(pageKey(view)), [key]);
   const [featured, setFeatured] = useState<BookingDetail>();
   const token = useRef(0);
 
   const fetchPage = useCallback(
     (cursor?: string) => {
       const id = ++token.current;
-      const asked = pagesVersion();
-      const query: Record<string, string> = { view, limit: "20" };
-      if (cursor) query.cursor = cursor;
-      Promise.all([
-        listBookings(query),
-        view === "upcoming" && !cursor
-          ? listBookings({
-              view: "all",
-              status: "cancelled",
-              from: new Date().toISOString(),
-              limit: "10",
-            })
-          : Promise.resolve(undefined),
-      ]).then(
-        ([first, cancelled]) => {
+      const page: Promise<FirstPage> = cursor
+        ? listBookings({ view, limit: "20", cursor }).then((next) => ({
+            items: next.data,
+            cancelled: [],
+            cursor: next.meta.nextCursor,
+          }))
+        : loadPage(pageKey(view), () => loadBookings(view));
+      page.then(
+        (next) => {
           if (token.current !== id) return;
-          if (page && !cursor)
-            keepPage(
-              page,
-              { items: first.data, cancelled: cancelled?.data ?? [] },
-              asked,
-            );
           setState((current) => ({
             key,
-            items: cursor ? [...current.items, ...first.data] : first.data,
-            cancelled: cancelled?.data ?? (cursor ? current.cancelled : []),
-            cursor: first.meta.nextCursor,
+            items: cursor ? [...current.items, ...next.items] : next.items,
+            cancelled: cursor ? current.cancelled : next.cancelled,
+            cursor: next.cursor,
             status: "idle",
             error: "",
           }));
+          // The other tab loads behind the open one, so switching doesn't wait.
+          const other: View = view === "past" ? "upcoming" : "past";
+          if (!cursor && !recallPage(pageKey(other)))
+            loadPage(pageKey(other), () => loadBookings(other)).catch(
+              () => undefined,
+            );
         },
         (cause) => {
           if (token.current !== id) return;
           // A failed refresh doesn't take away a list that already works.
-          if (!cursor && recallPage(page)) return;
+          if (!cursor && recallPage(pageKey(view))) return;
           setState((current) => ({
             ...(cursor ? current : { items: [], cancelled: [], cursor: null }),
             key,
@@ -325,7 +337,7 @@ function BookingList() {
         },
       );
     },
-    [key, page, view],
+    [key, view],
   );
 
   useEffect(() => {
@@ -377,11 +389,11 @@ function BookingList() {
             aria-selected={view === name}
             className={styles.viewTab}
             onClick={() =>
-              router.replace(
+              // Only the address changes; the screen is already here.
+              window.history.replaceState(
+                null,
+                "",
                 name === "past" ? "/bookings?view=past" : "/bookings",
-                {
-                  scroll: false,
-                },
               )
             }
           >
