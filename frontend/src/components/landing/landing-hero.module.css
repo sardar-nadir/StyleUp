@@ -226,6 +226,7 @@
 @media (min-width: 900px) {
   .request {
     grid-template-columns: minmax(0, 1fr) auto;
+    align-items: start;
     width: min(100%, 520px);
   }
 

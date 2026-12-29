@@ -10,6 +10,7 @@ import {
   type UIEvent,
 } from "react";
 
+import type { GlowIdEntry } from "@/components/auth/use-glow-id";
 import type { AccountType } from "@/lib/styleup-api";
 
 import { EXPLORE_HAIR, WORLDS, type World } from "./content";
@@ -207,7 +208,6 @@ function FeedScreen({ tab }: { tab: (typeof FEED_TABS)[number] }) {
   );
 }
 
-const JOURNEY_STEPS = ["Discover", "Connect", "Request", "Return"] as const;
 /** A row that phones swipe one whole card at a time, and the card in view. */
 function useSwipeRow<T extends HTMLElement>(count: number) {
   const ref = useRef<T>(null);
@@ -261,6 +261,7 @@ function SwipeDots({
   );
 }
 
+const JOURNEY_STEPS = ["Discover", "Connect", "Request", "Return"] as const;
 
 /**
  * One example, followed from the Look to the next visit. Phones show one whole
@@ -596,8 +597,8 @@ const CIRCLES: {
 
 export function CirclesSection() {
   const [ref, inView] = useInView<HTMLDivElement>(0.5);
-
   const { row, current, show } = useSwipeRow<HTMLDivElement>(CIRCLES.length);
+
   return (
     <section
       id="circles"
@@ -709,13 +710,11 @@ const PREVIEWS = [
 ] as const;
 
 export function GlowIDSection({
-  handle,
-  onHandle,
-  onRegister,
+  glowId,
+  onRequestGlowId,
 }: {
-  handle: string;
-  onHandle: (value: string) => void;
-  onRegister: (role: AccountType) => void;
+  glowId: GlowIdEntry;
+  onRequestGlowId: (form: HTMLFormElement, role: AccountType) => void;
 }) {
   const { signedIn, path } = useSignedIn();
   const [ref, inView] = useInView<HTMLDivElement>(0.3);
@@ -750,21 +749,17 @@ export function GlowIDSection({
                 className={styles.glowIdForm}
                 onSubmit={(event) => {
                   event.preventDefault();
-                  onRegister(preview.role);
+                  onRequestGlowId(event.currentTarget, preview.role);
                 }}
               >
-                <HandleField
-                  id="glowid-handle"
-                  handle={handle}
-                  onHandle={onHandle}
-                />
+                <HandleField id="glowid-handle" glowId={glowId} />
                 <button type="submit" className={styles.lightButton}>
                   Request Your GlowID
                 </button>
               </form>
               <p className={styles.glowIdNote}>
-                This is a request, not a reservation. We check the handle and
-                save it when you create your account.
+                This is a request, not a reservation. We save the handle when
+                you create your account.
               </p>
             </>
           )}
@@ -792,7 +787,9 @@ export function GlowIDSection({
             </span>
             <div>
               <strong>{preview.name}</strong>
-              <span className={styles.handle}>@{handle || preview.handle}</span>
+              <span className={styles.handle}>
+                @{glowId.handle || preview.handle}
+              </span>
               <span className={styles.profileWorlds}>
                 {preview.worlds.map((slug) => (
                   <span key={slug} data-world={slug}>

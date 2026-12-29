@@ -5,7 +5,8 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
-import { signupHref } from "@/lib/glow-id";
+import { useGlowId } from "@/components/auth/use-glow-id";
+import { normalizeGlowId, signupHref } from "@/lib/glow-id";
 
 import {
   BRAND_SLOGAN,
@@ -146,6 +147,8 @@ export function Footer() {
         </div>
       </div>
     </footer>
+const refused = (status: string) => status === "taken" || status === "invalid";
+
   );
 }
 
@@ -153,9 +156,24 @@ export function Footer() {
 export function LandingPage() {
   const router = useRouter();
   const [world, setWorld] = useState<World | null>(null);
-  const [handle, setHandle] = useState("");
+  const glowId = useGlowId();
+  /** Goes to sign-up, leaving behind a handle that is known not to work. */
   const register = (role?: AccountType) =>
-    router.push(signupHref(handle, role));
+    router.push(signupHref(refused(glowId.status) ? "" : glowId.handle, role));
+  /** The GlowID forms go on only with a free handle, or none. If the check
+      itself fails, sign-up makes it again. */
+  async function requestGlowId(form: HTMLFormElement, role?: AccountType) {
+    const status = await glowId.settle();
+    const input = form.querySelector("input");
+    // They may have left or typed on while a slow check was running.
+    if (
+      !form.isConnected ||
+      normalizeGlowId(input?.value ?? "") !== glowId.handle
+    )
+      return;
+    if (refused(status)) input?.focus();
+    else router.push(signupHref(glowId.handle, role));
+  }
 
   return (
     <div id="top" className={styles.landing}>
@@ -165,20 +183,15 @@ export function LandingPage() {
       <LandingHeader />
       <main id="main-content">
         <LandingHero
-          handle={handle}
-          onHandle={setHandle}
-          onRequestGlowId={() => register()}
+          glowId={glowId}
+          onRequestGlowId={requestGlowId}
           onProfessional={() => register("PROFESSIONAL")}
         />
         <SixWorlds onWorld={setWorld} />
         <BookingSection />
         <GlowFeedSection />
         <CreateSection />
-        <GlowIDSection
-          handle={handle}
-          onHandle={setHandle}
-          onRegister={register}
-        />
+        <GlowIDSection glowId={glowId} onRequestGlowId={requestGlowId} />
         <CirclesSection />
         <Questions />
         <Closing onJoin={register} />

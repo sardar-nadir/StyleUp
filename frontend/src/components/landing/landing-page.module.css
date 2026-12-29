@@ -101,6 +101,45 @@
   outline-offset: 2px;
 }
 
+.handleGroup {
+  min-width: 0;
+  text-align: left;
+}
+.handleFeedback {
+  color: var(--color-muted);
+  font-size: 14px;
+  line-height: 1.4;
+}
+.handleFeedback:not(:empty) {
+  margin-top: 8px;
+}
+.handleFeedback[data-glow-status="available"] {
+  color: #1d5643;
+}
+.handleFeedback:is([data-glow-status="invalid"], [data-glow-status="taken"]) {
+  color: #85263a;
+}
+.handleChoices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+.handleChoices button {
+  min-height: 44px;
+  padding: 4px 14px;
+  border: 1px solid #6654a14a;
+  border-radius: 999px;
+  background: var(--color-lavender);
+  color: #433382;
+  font-size: 14px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.handleChoices button:hover {
+  border-color: var(--world-eyes);
+}
+
 /* Each question wears its World: a tint while closed, solid once open. */
 .faq {
   padding-block: clamp(44px, 6.5vw, 84px) clamp(72px, 11vw, 140px);

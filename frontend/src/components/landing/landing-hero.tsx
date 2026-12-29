@@ -2,6 +2,7 @@
 
 import { Fragment, type CSSProperties } from "react";
 
+import type { GlowIdEntry } from "@/components/auth/use-glow-id";
 import { ActionButton, ActionLink } from "@/components/ui/action";
 
 import { WORLD_ARC, WORLDS } from "./content";
@@ -14,14 +15,12 @@ const HEADLINE = ["Your", "Beauty", "World,", "Connected."];
 /** The opening: the six-dot mark, the promise and the GlowID request, or
     the way back in for someone who already has one. */
 export function LandingHero({
-  handle,
-  onHandle,
+  glowId,
   onRequestGlowId,
   onProfessional,
 }: {
-  handle: string;
-  onHandle: (value: string) => void;
-  onRequestGlowId: () => void;
+  glowId: GlowIdEntry;
+  onRequestGlowId: (form: HTMLFormElement) => void;
   onProfessional: () => void;
 }) {
   const { signedIn, path } = useSignedIn();
@@ -75,15 +74,10 @@ export function LandingHero({
               data-pending={signedIn === undefined || undefined}
               onSubmit={(event) => {
                 event.preventDefault();
-                onRequestGlowId();
+                onRequestGlowId(event.currentTarget);
               }}
             >
-              <HandleField
-                id="hero-handle"
-                handle={handle}
-                onHandle={onHandle}
-                compact
-              />
+              <HandleField id="hero-handle" glowId={glowId} compact />
               <ActionButton type="submit" className={styles.primaryAction}>
                 Request Your GlowID
               </ActionButton>

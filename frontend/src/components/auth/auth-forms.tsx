@@ -34,7 +34,8 @@ import {
   useSubmit,
 } from "./auth-controls";
 import { AuthShell, CREDENTIAL_ART } from "./auth-shell";
-import { GlowIdField, useGlowId } from "./glow-id-field";
+import { GlowIdField } from "./glow-id-field";
+import { useGlowId } from "./use-glow-id";
 import styles from "./auth.module.css";
 
 const accountTypes = [

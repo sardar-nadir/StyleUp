@@ -1403,6 +1403,19 @@
   padding-inline: 20px;
 }
 
+/* The field's messages, light enough for the dark panel. */
+.glowIdForm p {
+  color: #ffffffc7;
+}
+
+.glowIdForm p[data-glow-status="available"] {
+  color: #a9e6c9;
+}
+
+.glowIdForm p:is([data-glow-status="invalid"], [data-glow-status="taken"]) {
+  color: #ffc4cf;
+}
+
 .glowIdNote {
   max-width: 44ch;
   margin-top: 14px;
