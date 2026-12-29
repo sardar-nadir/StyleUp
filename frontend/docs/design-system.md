@@ -86,6 +86,13 @@ StyleUp. Only Hair photos are used.
 Real Look photos need `NEXT_PUBLIC_MEDIA_BASE_URL` set to the R2 download
 origin at build time, so the CSP allows them as images.
 
+## Not found
+
+`src/app/not-found.tsx` answers every address that doesn't exist (status 404):
+the landing header, the six-dot mark with its last dot fallen out of the arc,
+what happened, and links to the homepage and GlowFeed. The dot drops once, and
+not at all with reduced motion.
+
 ## Members only
 
 GlowFeed, Explore, GlowID profiles, Looks, professional pages and booking are
