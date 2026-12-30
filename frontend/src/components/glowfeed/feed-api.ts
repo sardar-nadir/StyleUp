@@ -1,4 +1,5 @@
 import { request } from "@/lib/styleup-api";
+import { formatInZone } from "@/components/booking/booking-time";
 
 /** The public Look DTO from `GET /api/v1/feed` and `GET /api/v1/looks/{id}`. */
 export type LookImage = {
@@ -124,9 +125,9 @@ export function formatPrice(minor: number, currency: string) {
 }
 
 export function formatOpening(iso: string) {
-  return new Intl.DateTimeFormat(undefined, {
+  return formatInZone(undefined, iso, {
     weekday: "short",
     hour: "numeric",
     minute: "2-digit",
-  }).format(new Date(iso));
+  });
 }

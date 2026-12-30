@@ -12,6 +12,7 @@ import {
   dayKey,
   formatDay,
   formatInZone,
+  formatLocalTime,
   localDay,
   parseDayKey,
   zonedInstant,
@@ -118,7 +119,7 @@ function Changes({
   const describe = (item: Exception) => {
     const times =
       item.startTime && item.endTime
-        ? `${item.startTime.slice(0, 5)}–${item.endTime.slice(0, 5)}`
+        ? `${formatLocalTime(item.startTime)}–${formatLocalTime(item.endTime)}`
         : "";
     const kind = kindOf(item);
     return kind === "off"

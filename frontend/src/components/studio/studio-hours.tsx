@@ -7,7 +7,7 @@ import { useRef, useState } from "react";
 import { Loading } from "@/components/ui/loading";
 import { useSubmit } from "@/components/auth/auth-controls";
 import { useRemote } from "@/components/booking/booking-shared";
-import { zoneName } from "@/components/booking/booking-time";
+import { formatLocalTime, zoneName } from "@/components/booking/booking-time";
 
 import {
   getLocations,
@@ -287,7 +287,7 @@ function Hours({
                     ? spans
                         .map(
                           (span) =>
-                            `${span.start}–${span.end === "00:00" ? "24:00" : span.end}`,
+                            `${formatLocalTime(span.start)}–${formatLocalTime(span.end)}`,
                         )
                         .join(", ")
                     : "Closed"}
@@ -364,7 +364,7 @@ function Hours({
                       <button
                         type="button"
                         className={styles.intervalRemove}
-                        aria-label={`Remove ${span.start} to ${span.end} on ${name}`}
+                        aria-label={`Remove ${formatLocalTime(span.start)} to ${formatLocalTime(span.end)} on ${name}`}
                         onClick={() =>
                           setDay(
                             day,
@@ -378,7 +378,7 @@ function Hours({
                   ))}
                   {spans.some((span) => span.end === "00:00") && (
                     <p id={`${panel}-midnight`} className={styles.fieldHint}>
-                      00:00 closes at midnight.
+                      12:00 AM closes at midnight at the end of the day.
                     </p>
                   )}
                   {spans.length > 0 && (

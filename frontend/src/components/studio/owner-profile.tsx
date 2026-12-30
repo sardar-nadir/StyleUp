@@ -10,7 +10,11 @@ import {
   useNow,
   useRemote,
 } from "@/components/booking/booking-shared";
-import { dayKey, localDay } from "@/components/booking/booking-time";
+import {
+  dayKey,
+  formatLocalTime,
+  localDay,
+} from "@/components/booking/booking-time";
 import page from "@/components/booking/booking.module.css";
 import { ProfessionalProfile } from "@/components/booking/professional-profile";
 import { formatPrice, type LookImage } from "@/components/glowfeed/feed-api";
@@ -508,8 +512,8 @@ function Owner({
                           {spans.length
                             ? spans.map((span, n) => (
                                 <span key={n}>
-                                  {span.startTime.slice(0, 5)}–
-                                  {span.endTime.slice(0, 5)}
+                                  {formatLocalTime(span.startTime)}–
+                                  {formatLocalTime(span.endTime)}
                                   {span.locationId &&
                                     labels.has(span.locationId) &&
                                     `, ${labels.get(span.locationId)}`}

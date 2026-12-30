@@ -164,7 +164,6 @@ export function LookBooking({
                           weekday: "short",
                           hour: "numeric",
                           minute: "2-digit",
-                          hourCycle: "h12",
                         })
                       : formatOpening(opening)}
                     {zone && differentZone(zone) && `, ${zoneName(zone)}`}
@@ -224,7 +223,7 @@ function Sent({
           month: "long",
           day: "numeric",
         })}
-        , {formatTime(zone, booking.startsAt, "h12")}
+        , {formatTime(zone, booking.startsAt)}
       </p>
       <p className={styles.stepText}>
         {booking.service.name} with {who}
@@ -233,7 +232,7 @@ function Sent({
         {confirmed
           ? `${who} confirmed your appointment.`
           : booking.pendingExpiresAt
-            ? `${who} has until ${formatInZone(zone, booking.pendingExpiresAt, { weekday: "long", hour: "numeric", minute: "2-digit", hourCycle: "h12" })} to confirm. Check your bookings for the answer.`
+            ? `${who} has until ${formatInZone(zone, booking.pendingExpiresAt, { weekday: "long", hour: "numeric", minute: "2-digit" })} to confirm. Check your bookings for the answer.`
             : "Check your bookings for the answer."}
       </p>
       <Link href={`/bookings/${booking.id}`} className={styles.outline}>

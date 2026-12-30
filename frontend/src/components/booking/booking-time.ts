@@ -92,31 +92,29 @@ export function formatDay(day: LocalDay, options: Intl.DateTimeFormatOptions) {
   }).format(Date.UTC(day.year, day.month - 1, day.day, 12));
 }
 
-/**
- * 24-hour clock times (09:00, 13:30), as the booking designs show them, or
- * 9:00 AM on a Look's page, where the next opening reads that way.
- */
-export function formatTime(
-  timeZone: string,
-  instant: string | number,
-  clock: "h23" | "h12" = "h23",
-) {
-  return new Intl.DateTimeFormat(undefined, {
-    timeZone,
-    hour: clock === "h12" ? "numeric" : "2-digit",
+export function formatTime(timeZone: string, instant: string | number) {
+  return formatInZone(timeZone, instant, {
+    hour: "numeric",
     minute: "2-digit",
-    hourCycle: clock,
-  }).format(new Date(instant));
+  });
+}
+
+/** Formats a recurring local time without applying a time zone or a date. */
+export function formatLocalTime(time: string) {
+  if (!time) return "";
+  const [hour, minute] = time.split(":");
+  const hours = Number(hour) % 24;
+  return `${hours % 12 || 12}:${minute} ${hours < 12 ? "AM" : "PM"}`;
 }
 
 export function formatInZone(
-  timeZone: string,
+  timeZone: string | undefined,
   instant: string | number,
   options: Intl.DateTimeFormatOptions,
 ) {
-  return new Intl.DateTimeFormat(undefined, {
-    ...(options.hour ? { hourCycle: "h23" as const } : {}),
+  return new Intl.DateTimeFormat(options.hour ? "en-US" : undefined, {
     ...options,
+    ...(options.hour ? { hour: "numeric" as const, hour12: true } : {}),
     timeZone,
   }).format(new Date(instant));
 }

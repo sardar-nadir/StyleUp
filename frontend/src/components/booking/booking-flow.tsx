@@ -865,7 +865,7 @@ function TimeStep({
                         })
                       }
                     >
-                      {formatTime(zone, slot.startsAt, embed ? "h12" : "h23")}
+                      {formatTime(zone, slot.startsAt)}
                     </button>
                   );
                 })}
@@ -1254,7 +1254,7 @@ function ReviewStep({
             })}
           </p>
           <p className={styles.ticketTime}>
-            {formatTime(zone, start, embed ? "h12" : "h23")}
+            {formatTime(zone, start)}
             {differentZone(zone) && <span> {zoneName(zone)}</span>}
           </p>
         </div>
