@@ -1034,9 +1034,8 @@ export function BookingSection() {
                   Hair comes first, with a pilot planned in Brooklyn.
                 </span>
                 <span data-active={view === 1}>
-                  Your craft. Your business. Your world. Showcase your talent,
-                  manage your bookings and build trusted relationships. Past
-                  clients can book the same service again from their visits.
+                  Manage requests from your Looks and profile. Past clients can
+                  book the same service again from their visits.
                 </span>
               </span>
             </SectionHead>

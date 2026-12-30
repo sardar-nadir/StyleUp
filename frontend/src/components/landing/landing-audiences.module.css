@@ -1,0 +1,245 @@
+.section {
+  padding-block: clamp(44px, 6.5vw, 84px);
+  background: var(--color-white);
+}
+
+.layout {
+  max-width: 1180px;
+}
+
+.cards {
+  display: grid;
+  gap: 24px;
+  margin-top: clamp(28px, 4vw, 48px);
+}
+
+.card {
+  --audience-tint: color-mix(in srgb, var(--world-accent) 10%, white);
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  border: 1px solid var(--color-line);
+  border-radius: 28px;
+  background: var(--color-white);
+}
+
+.art {
+  position: relative;
+  display: flex;
+  min-height: clamp(208px, 25vw, 266px);
+  align-items: flex-end;
+  overflow: hidden;
+  border-radius: 27px 27px 0 0;
+  background: var(--audience-tint);
+}
+
+.portrait {
+  object-fit: cover;
+  object-position: center 38%;
+}
+
+.preview {
+  position: relative;
+  width: min(186px, 53%);
+  margin: clamp(12px, 2vw, 22px);
+  padding: 10px;
+  border: 1px solid var(--color-line);
+  border-radius: 15px;
+  background: var(--color-white);
+  box-shadow: 0 8px 24px rgb(17 17 21 / 15%);
+  color: var(--color-ink);
+  font-size: 13px;
+  line-height: 1.35;
+}
+
+.previewHeader,
+.previewLook {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.previewHeader {
+  justify-content: space-between;
+  margin-bottom: 8px;
+  font-weight: 700;
+}
+
+.example {
+  padding: 2px 6px;
+  border-radius: 6px;
+  background: var(--audience-tint);
+  color: var(--world-accent);
+  font-size: 11px;
+}
+
+.previewLook img {
+  width: 36px;
+  height: 36px;
+  flex: none;
+  border-radius: 8px;
+  object-fit: cover;
+}
+
+.previewLook span {
+  display: block;
+  color: var(--color-muted);
+  font-size: 11px;
+}
+
+.body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  padding: clamp(20px, 3vw, 36px);
+}
+
+.label {
+  margin-bottom: 10px;
+  color: var(--world-accent);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.body h3 {
+  font: var(--display-weight) clamp(1.875rem, 1.43rem + 1.35vw, 2.5rem) / 1.06
+    var(--display);
+  font-variation-settings: var(--display-axes);
+  letter-spacing: -0.025em;
+  text-transform: none;
+  text-wrap: balance;
+}
+
+.benefits {
+  display: grid;
+  gap: 12px;
+  margin-block: 20px 24px;
+  color: var(--color-body);
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.benefits li {
+  display: grid;
+  grid-template-columns: 9px minmax(0, 1fr);
+  column-gap: 10px;
+}
+
+.benefits li::before {
+  width: 7px;
+  height: 7px;
+  margin-top: 0.55em;
+  border-radius: 50%;
+  background: var(--world-accent);
+  content: "";
+}
+
+.benefits span {
+  grid-column: 2;
+}
+
+.benefits strong {
+  color: var(--color-ink);
+}
+
+.planned {
+  margin-top: auto;
+  margin-bottom: 18px;
+  padding-top: 14px;
+  border-top: 1px solid var(--color-line);
+  color: var(--color-muted);
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.body > :is(a, button) {
+  border-radius: 999px;
+}
+
+@media (min-width: 760px) {
+  .cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1024px) {
+  .section {
+    display: grid;
+    min-height: 100svh;
+    align-items: center;
+    padding-block: clamp(12px, 2.6svh - 5px, 44px);
+  }
+
+  .section .layout {
+    width: min(100% - 48px, 1180px);
+  }
+
+  .section .head h2 {
+    font-size: clamp(2rem, 5.6svh, 3.75rem);
+  }
+
+  .section .head p {
+    max-width: 72ch;
+    margin-top: 8px;
+  }
+
+  .cards {
+    margin-top: clamp(16px, 2.8svh, 36px);
+  }
+
+  .art {
+    min-height: clamp(116px, 100svh - 630px, 320px);
+  }
+
+  .portrait {
+    object-position: center top;
+  }
+
+  .preview {
+    margin: clamp(10px, 2svh, 22px);
+  }
+
+  .body {
+    padding: clamp(16px, 2.65svh, 30px) clamp(18px, 2vw, 36px);
+  }
+
+  .label {
+    margin-bottom: 6px;
+  }
+
+  .body h3 {
+    font-size: clamp(1.75rem, 4.4svh, 2.5rem);
+  }
+
+  .benefits {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: clamp(8px, 1.4svh, 14px) clamp(12px, 1.6vw, 24px);
+    margin-block: clamp(12px, 2svh, 20px);
+    line-height: 1.4;
+  }
+
+  .benefits li {
+    grid-template-rows: auto 1fr;
+  }
+
+  .planned {
+    margin-bottom: clamp(10px, 1.5svh, 16px);
+    padding-top: clamp(8px, 1.3svh, 14px);
+  }
+
+  .body > :is(a, button) {
+    min-height: clamp(44px, 6.2svh, var(--control-height));
+  }
+}
+
+@media (min-width: 1280px) {
+  .art {
+    min-height: clamp(162px, 100svh - 630px, 320px);
+  }
+}
+
+@media (max-width: 369px) {
+  .preview {
+    width: 152px;
+  }
+}

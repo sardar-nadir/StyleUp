@@ -46,6 +46,18 @@
   background: var(--color-muted);
 }
 
+.signature {
+  --signature-shade: color-mix(in srgb, var(--color-ink) 8%, transparent);
+  background:
+    linear-gradient(var(--signature-shade), var(--signature-shade)),
+    var(--gradient-signature), var(--world-hair);
+  color: var(--color-white);
+}
+
+.signature:hover:not(:disabled) {
+  filter: brightness(0.93);
+}
+
 .outline {
   border-color: currentColor;
   background: transparent;

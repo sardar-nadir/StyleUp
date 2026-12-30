@@ -6,6 +6,16 @@ export const EXPLORE_HAIR = "/explore?world=hair";
 export const LANDING_MEDIA = {
   wordmark: "/styleup/styleup-logo-light.svg",
   footerWordmark: "/styleup/styleup-footer.svg",
+  audiences: {
+    client: {
+      portrait: "/styleup/landing/audience-client.webp",
+      look: "/styleup/glowfeed/knotless-braids.webp",
+    },
+    professional: {
+      portrait: "/styleup/landing/audience-professional.webp",
+      look: "/styleup/glowfeed/low-taper.webp",
+    },
+  },
 } as const;
 
 export const WORLDS = [

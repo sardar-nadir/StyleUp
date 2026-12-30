@@ -3,7 +3,7 @@ import type { ComponentProps } from "react";
 
 import styles from "./action.module.css";
 
-type Variant = "solid" | "outline" | "ink";
+type Variant = "solid" | "outline" | "ink" | "signature";
 
 /** The landing page's shared primary and secondary actions. */
 export function ActionButton({

@@ -16,6 +16,7 @@ import {
   WORLDS,
   type World,
 } from "./content";
+import { LandingAudiences } from "./landing-audiences";
 import { LandingDialog } from "./landing-dialog";
 import type { AccountType } from "@/lib/styleup-api";
 import { LandingHeader } from "./landing-header";
@@ -189,6 +190,7 @@ export function LandingPage() {
         <GlowFeedSection />
         <BookingSection />
         <JourneySection />
+        <LandingAudiences onJoin={register} />
         <CreateSection />
         <GlowIDSection glowId={glowId} onRequestGlowId={requestGlowId} />
         <CirclesSection />
