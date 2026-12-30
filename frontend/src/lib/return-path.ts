@@ -9,16 +9,35 @@ const KEY = "styleup.return-to";
 const TTL_MS = 60 * 60 * 1000;
 const MEMBER_PATH =
   /^\/(?:glowfeed(?:\/picks\/[A-Za-z0-9_-]{1,60})?|explore|(?:glowid|looks|p|book)\/[A-Za-z0-9_-]{3,64})(\?[A-Za-z0-9_\-=&.:%+]*)?$/;
+const LOOK_BOOKING_ANCHOR = "#book-this-look";
+
+const hasLookBookingAnchor = (path: string) =>
+  path.startsWith("/looks/") && path.endsWith(LOOK_BOOKING_ANCHOR);
 
 export function isReturnPath(value: unknown): value is string {
-  return typeof value === "string" && MEMBER_PATH.test(value);
+  if (typeof value !== "string") return false;
+  return MEMBER_PATH.test(
+    hasLookBookingAnchor(value)
+      ? value.slice(0, -LOOK_BOOKING_ANCHOR.length)
+      : value,
+  );
 }
 
 /** True for a booking someone started, which only clients can finish. */
-export const isBookingPath = (path: string) => path.startsWith("/book/");
+export const isBookingPath = (path: string) =>
+  path.startsWith("/book/") ||
+  hasLookBookingAnchor(path) ||
+  (path.startsWith("/looks/") && /[?&]step=(?:time|review)(?:&|$)/.test(path));
+
+export const bookingSignInHref = (path: string) =>
+  `/login?role=client&${new URLSearchParams({ booking: path })}`;
 
 /** The page as it is on screen, with its search, for coming back to it. */
-export const currentPath = () => `${location.pathname}${location.search}`;
+export function currentPath() {
+  const path = `${location.pathname}${location.search}`;
+  const withHash = path + location.hash;
+  return hasLookBookingAnchor(withHash) ? withHash : path;
+}
 
 export function rememberReturn(path: string) {
   if (!isReturnPath(path)) return;

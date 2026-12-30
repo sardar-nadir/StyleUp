@@ -12,7 +12,7 @@ import {
   signupPasswordProblem,
 } from "@/lib/account-validation";
 import { signupHref } from "@/lib/glow-id";
-import { isBookingPath, peekReturn } from "@/lib/return-path";
+import { isBookingPath, peekReturn, rememberReturn } from "@/lib/return-path";
 import {
   accountDestination,
   ownGlowIdPath,
@@ -95,13 +95,17 @@ type ContinueTo = "onboarding" | "account" | "bookings";
  * (a booking only for clients), else GlowFeed. Their own GlowID is never
  * reopened, and admins, who have no feed of their own, get the account page.
  */
-function signedInHome(account: Account, continueTo?: ContinueTo) {
+function signedInHome(
+  account: Account,
+  continueTo?: ContinueTo,
+  bookingReturn?: string,
+) {
   const destination = accountDestination(account);
   if (destination !== "/glowid" || account.role === "ADMIN") return destination;
   if (continueTo === "onboarding") return "/onboarding";
   if (continueTo === "bookings" && account.role === "CLIENT")
     return "/bookings";
-  const back = peekReturn();
+  const back = bookingReturn ?? peekReturn();
   const usable =
     back &&
     back.split("?")[0]?.toLowerCase() !==
@@ -115,12 +119,14 @@ export function Credentials({
   role,
   reset,
   continueTo,
+  bookingReturn,
   initialGlowId,
 }: {
   mode: "signup" | "login";
   role?: AccountType;
   reset?: boolean;
   continueTo?: ContinueTo;
+  bookingReturn?: string;
   initialGlowId?: string;
 }) {
   const router = useRouter();
@@ -141,11 +147,15 @@ export function Credentials({
     signup && (!role || session.account?.onboarding.accountTypeRequired);
 
   useEffect(() => {
+    if (bookingReturn) rememberReturn(bookingReturn);
+  }, [bookingReturn]);
+
+  useEffect(() => {
     if (!session.account) return;
     if (mode === "signup" && session.account.onboarding.accountTypeRequired)
       return;
-    router.replace(signedInHome(session.account, continueTo));
-  }, [continueTo, mode, router, session.account]);
+    router.replace(signedInHome(session.account, continueTo, bookingReturn));
+  }, [bookingReturn, continueTo, mode, router, session.account]);
 
   if (session.error) {
     return (
@@ -340,7 +350,7 @@ export function Credentials({
                 setOtherRole(account.role);
                 return;
               }
-              router.replace(signedInHome(account, continueTo));
+              router.replace(signedInHome(account, continueTo, bookingReturn));
             },
             signup
               ? "We couldn’t create your account. Check your details and try again."

@@ -4,11 +4,14 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
+import { useAccount } from "@/components/auth/auth-controls";
 import {
   formatOpening,
   formatPrice,
+  lookBookingHref,
   type PublicLook,
 } from "@/components/glowfeed/feed-api";
+import { bookingSignInHref } from "@/lib/return-path";
 
 import type { BookingDetail, Professional } from "./booking-api";
 import {
@@ -59,6 +62,7 @@ export function LookBooking({
   professional: readonly [Remote<Professional>, () => void];
   onBooked: () => void;
 }) {
+  const { account } = useAccount();
   const params = useSearchParams();
   const booking = lookBookingService(look, params);
   const [choice, setChoice] = useState<string>();
@@ -185,14 +189,26 @@ export function LookBooking({
               <p className={styles.lookBookingNote}>
                 This Look will be attached to your appointment.
               </p>
-              <button
-                type="button"
-                className={styles.primary}
-                data-after-steps
-                onClick={() => openLookBooking(look, service.id)}
-              >
-                Book this Look
-              </button>
+              {account ? (
+                <button
+                  type="button"
+                  className={styles.primary}
+                  data-after-steps
+                  onClick={() => openLookBooking(look, service.id)}
+                >
+                  Book this Look
+                </button>
+              ) : (
+                <Link
+                  href={bookingSignInHref(
+                    lookBookingHref(look.publicId, service.id),
+                  )}
+                  className={styles.primary}
+                  data-after-steps
+                >
+                  Book this Look
+                </Link>
+              )}
             </>
           ) : (
             <p className={styles.lookBookingNote}>

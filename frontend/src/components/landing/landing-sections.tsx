@@ -413,7 +413,7 @@ export function GlowFeedSection() {
             <span data-world="makeup">
               <Icon d={ICON.image} />
             </span>
-            Browse Looks with your StyleUp account
+            Browse Looks on GlowFeed
           </li>
           <li>
             <span data-world="hair">

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 
+import { useAccount } from "@/components/auth/auth-controls";
 import {
   differentZone,
   formatInZone,
@@ -10,6 +11,7 @@ import {
 } from "@/components/booking/booking-time";
 import { ActionLink } from "@/components/ui/action";
 import { keepPage, recallPage } from "@/lib/page-cache";
+import { bookingSignInHref } from "@/lib/return-path";
 import { errorMessage } from "@/lib/styleup-api";
 
 import {
@@ -138,7 +140,15 @@ function useHairFeed() {
   return { ...feed, load };
 }
 
-function LookCard({ look, index }: { look: PublicLook; index: number }) {
+function LookCard({
+  look,
+  index,
+  signedIn,
+}: {
+  look: PublicLook;
+  index: number;
+  signedIn: boolean;
+}) {
   const cover = [...look.images].sort((a, b) => a.position - b.position)[0];
   const href = `/looks/${look.publicId}`;
   return (
@@ -168,13 +178,23 @@ function LookCard({ look, index }: { look: PublicLook; index: number }) {
             </span>
           </span>
         </Link>
-        {look.booking.eligible && <CardBooking look={look} href={href} />}
+        {look.booking.eligible && (
+          <CardBooking look={look} href={href} signedIn={signedIn} />
+        )}
       </div>
     </li>
   );
 }
 
-function CardBooking({ look, href }: { look: PublicLook; href: string }) {
+function CardBooking({
+  look,
+  href,
+  signedIn,
+}: {
+  look: PublicLook;
+  href: string;
+  signedIn: boolean;
+}) {
   const services = look.services.filter((service) => service.booking.eligible);
   if (!services.length) return null;
   const slots = look.booking.upcomingSlots ?? [];
@@ -187,6 +207,8 @@ function CardBooking({ look, href }: { look: PublicLook; href: string }) {
       ? (moreHref ?? lookBookingHref(look.publicId, services[0]!.id))
       : `${href}#book-this-look`;
   const opening = look.booking.nextAvailableAt;
+  const bookingLink = (path: string) =>
+    signedIn ? path : bookingSignInHref(path);
 
   return (
     <div className={styles.cardBooking} data-world={look.world.slug}>
@@ -201,10 +223,12 @@ function CardBooking({ look, href }: { look: PublicLook; href: string }) {
             {slots.map((slot) => (
               <li key={slot.startsAt}>
                 <Link
-                  href={lookBookingHref(look.publicId, slot.serviceId, {
-                    slot,
-                    select: true,
-                  })}
+                  href={bookingLink(
+                    lookBookingHref(look.publicId, slot.serviceId, {
+                      slot,
+                      select: true,
+                    }),
+                  )}
                 >
                   <time dateTime={slot.startsAt}>
                     {formatInZone(slot.timezone, slot.startsAt, {
@@ -232,7 +256,7 @@ function CardBooking({ look, href }: { look: PublicLook; href: string }) {
       ) : null}
       <div className={styles.cardActions}>
         <ActionLink
-          href={bookHref}
+          href={bookingLink(bookHref)}
           className={styles.cardBook}
           aria-label={`Book ${look.title}`}
         >
@@ -240,7 +264,7 @@ function CardBooking({ look, href }: { look: PublicLook; href: string }) {
         </ActionLink>
         {moreHref && (
           <Link
-            href={moreHref}
+            href={bookingLink(moreHref)}
             className={styles.cardSeeMore}
             aria-label={`See more times for ${look.title}`}
           >
@@ -302,6 +326,7 @@ function Skeletons() {
 
 /** GlowFeed: published Hair Looks, newest first, then Hair inspiration. */
 export function GlowFeed() {
+  const { account } = useAccount();
   const feed = useHairFeed();
   const [sentinel, near] = useNearView<HTMLDivElement>("900px");
   const { cursor, status, load } = feed;
@@ -316,7 +341,7 @@ export function GlowFeed() {
   const hasLooks = feed.looks.length > 0;
 
   return (
-    <MemberPage className={styles.page}>
+    <MemberPage className={styles.page} guestHeader>
       <main id="main-content" className={styles.main}>
         <div className={styles.intro}>
           <h1>GlowFeed</h1>
@@ -327,7 +352,12 @@ export function GlowFeed() {
         {hasLooks && (
           <ul className={styles.grid} aria-label="Hair Looks">
             {feed.looks.map((look, index) => (
-              <LookCard key={look.publicId} look={look} index={index} />
+              <LookCard
+                key={look.publicId}
+                look={look}
+                index={index}
+                signedIn={!!account}
+              />
             ))}
           </ul>
         )}

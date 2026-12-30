@@ -140,11 +140,9 @@ export function PageBack({ href, label }: { href: string; label: string }) {
   );
 }
 
-/** The way back to GlowFeed, for the members who can open it. */
+/** The way back to GlowFeed from a Look. */
 export function GlowFeedBack() {
-  return useSignedIn().signedIn ? (
-    <PageBack href="/glowfeed" label="GlowFeed" />
-  ) : null;
+  return <PageBack href="/glowfeed" label="GlowFeed" />;
 }
 
 /** Where to go from a page that isn't there: GlowFeed, or home for visitors. */

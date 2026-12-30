@@ -10,9 +10,8 @@ import { useAccount } from "./auth-controls";
 import styles from "./auth.module.css";
 
 /**
- * GlowFeed and Explore are for members. A guest is sent to sign in and comes
- * back to this page afterwards (or after joining). Profiles, Looks and booking
- * open for everyone, because professionals share those links.
+ * Explore is for members. A guest is sent to sign in and comes back to that
+ * page afterwards (or after joining).
  * The pages' data stays behind the API's own rules; this decides what the
  * browser shows.
  */
