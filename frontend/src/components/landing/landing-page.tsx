@@ -185,8 +185,8 @@ export function LandingPage() {
           onProfessional={() => register("PROFESSIONAL")}
         />
         <SixWorlds onWorld={setWorld} />
-        <BookingSection />
         <GlowFeedSection />
+        <BookingSection />
         <CreateSection />
         <GlowIDSection glowId={glowId} onRequestGlowId={requestGlowId} />
         <CirclesSection />

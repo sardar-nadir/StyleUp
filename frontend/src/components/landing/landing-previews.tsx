@@ -37,7 +37,7 @@ export function HandleField({
             value={glowId.value}
             onChange={(event) => glowId.edit(event.target.value)}
             onFocus={() => setUsed(true)}
-            placeholder="yourhandle"
+            placeholder="glowID"
             autoComplete="off"
             autoCapitalize="none"
             spellCheck={false}
