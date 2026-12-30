@@ -32,7 +32,7 @@ export const glowIds = pgTable(
   },
   (t) => [
     // Lowercase only, so uniqueness is case-insensitive by construction.
-    check("glow_ids_format", sql`${t.glowId} ~ '^[a-z0-9][a-z0-9_-]{3,31}$'`),
+    check("glow_ids_format", sql`${t.glowId} ~ '^[a-z0-9][a-z0-9._-]{2,29}$'`),
   ],
 );
 

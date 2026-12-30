@@ -59,11 +59,11 @@ describe.skipIf(!dbEnabled)("integrity constraints", () => {
     it("rejects a duplicate GlowID", async () => {
       const [a, b] = [await insertUser(), await insertUser()];
       await getPool().query(
-        `INSERT INTO glow_ids (user_id, glow_id) VALUES ($1, 'glow_ann')`,
+        `INSERT INTO glow_ids (user_id, glow_id) VALUES ($1, 'a.b')`,
         [a],
       );
       const error = await failure(
-        `INSERT INTO glow_ids (user_id, glow_id) VALUES ($1, 'glow_ann')`,
+        `INSERT INTO glow_ids (user_id, glow_id) VALUES ($1, 'a.b')`,
         [b],
       );
       expect(error?.kind).toBe("unique_violation");
@@ -82,19 +82,23 @@ describe.skipIf(!dbEnabled)("integrity constraints", () => {
       expect(error?.kind).toBe("unique_violation");
     });
 
-    it.each(["abc", "UPPER_case", "has space", "-leading", "a".repeat(33)])(
-      "rejects the malformed GlowID %j",
-      async (value) => {
-        const error = await failure(
-          `INSERT INTO glow_ids (user_id, glow_id) VALUES ($1, $2)`,
-          [await insertUser(), value],
-        );
-        expect(error).toMatchObject({
-          kind: "check_violation",
-          constraint: "glow_ids_format",
-        });
-      },
-    );
+    it.each([
+      "ab",
+      "UPPER_case",
+      "has space",
+      "-leading",
+      ".leading",
+      "a".repeat(31),
+    ])("rejects the malformed GlowID %j", async (value) => {
+      const error = await failure(
+        `INSERT INTO glow_ids (user_id, glow_id) VALUES ($1, $2)`,
+        [await insertUser(), value],
+      );
+      expect(error).toMatchObject({
+        kind: "check_violation",
+        constraint: "glow_ids_format",
+      });
+    });
 
     it("cannot be changed or deleted once assigned", async () => {
       const user = await insertUser();

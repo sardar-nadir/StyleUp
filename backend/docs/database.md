@@ -71,7 +71,7 @@ Drizzle's DSL cannot express.
 
 | Rule                                               | Constraint                                                |
 | -------------------------------------------------- | --------------------------------------------------------- |
-| GlowID format `^[a-z0-9][a-z0-9_-]{3,31}$`         | `glow_ids_format`                                         |
+| New GlowID format `^[a-z0-9][a-z0-9._-]{2,29}$`    | `glow_ids_format`                                         |
 | Price 0..100,000,000 minor units                   | `services_price_valid`                                    |
 | Duration 5..720 minutes                            | `services_duration_valid`                                 |
 | Currency `^[A-Z]{3}$`                              | `services_currency_format`, `bookings_currency_format`    |
@@ -85,6 +85,9 @@ Drizzle's DSL cannot express.
 | Audit action is `noun.verb`, metadata is an object | `audit_logs_action_format`, `audit_logs_metadata_object`  |
 
 The complete list is in the migration; names follow `<table>_<rule>`.
+
+Migration `0007_glowid_periods.sql` enforces the new format on writes.
+Existing 31- and 32-character GlowIDs and their share URLs are preserved.
 
 ### Composite foreign keys
 

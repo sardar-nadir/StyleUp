@@ -5,7 +5,11 @@ import {
   GLOW_ID_PATTERN,
   generateGlowId,
 } from "@/modules/glow-id/glow-id.generator";
-import { identifierParamSchema } from "@/modules/glow-id/glow-id.schemas";
+import {
+  identifierParamSchema,
+  requestedGlowIdSchema,
+  storedGlowIdSchema,
+} from "@/modules/glow-id/glow-id.schemas";
 
 describe("GlowID generator", () => {
   it("produces fixed-length ids in the database's allowed format", () => {
@@ -43,6 +47,7 @@ describe("public identifier parameter", () => {
 
   it("normalises case and whitespace", () => {
     expect(parse("  AbC-123 ").data).toEqual({ identifier: "abc-123" });
+    expect(parse("  A.B ").data).toEqual({ identifier: "a.b" });
   });
 
   it.each([
@@ -62,5 +67,24 @@ describe("public identifier parameter", () => {
     expect(
       identifierParamSchema.safeParse({ identifier: "abcd", other: 1 }).success,
     ).toBe(false);
+  });
+});
+
+describe("GlowID length limits", () => {
+  it("allows dotted IDs at both boundaries for new registrations", () => {
+    expect(requestedGlowIdSchema.parse("@A.B")).toBe("a.b");
+    const longest = `a.${"x".repeat(28)}`;
+    expect(requestedGlowIdSchema.parse(longest)).toBe(longest);
+  });
+
+  it("keeps legacy IDs usable without allowing new ones over 30 characters", () => {
+    for (const length of [31, 32]) {
+      const legacy = "x".repeat(length);
+      expect(
+        identifierParamSchema.parse({ identifier: legacy }).identifier,
+      ).toBe(legacy);
+      expect(storedGlowIdSchema.parse(legacy)).toBe(legacy);
+      expect(requestedGlowIdSchema.safeParse(legacy).success).toBe(false);
+    }
   });
 });

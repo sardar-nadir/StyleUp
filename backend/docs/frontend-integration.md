@@ -94,8 +94,10 @@ const res = await post("/api/auth/sign-up/email", {
 
 ### Check a GlowID
 
-Call `GET /api/v1/glow-id/availability?handle=studio_arc` after a short typing
+Call `GET /api/v1/glow-id/availability?handle=studio.arc` after a short typing
 pause. The public route returns `{ data: { glowId, available, suggestions } }`.
+New handles use 3–30 letters, digits, periods, underscores or hyphens and start
+with a letter or digit. The API normalizes them to lowercase.
 An omitted, empty, invalid or reserved handle returns 422. The endpoint allows
 30 checks per minute per client, and the response is advisory. Registration returns
 `409 GLOW_ID_TAKEN` if another account claims it before signup finishes. An

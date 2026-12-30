@@ -1,5 +1,6 @@
 /** Matches the lowercase constraint on glow_ids.glow_id. */
-export const GLOW_ID_PATTERN = /^[a-z0-9][a-z0-9_-]{3,31}$/;
+export const GLOW_ID_PATTERN = /^[a-z0-9][a-z0-9._-]{2,29}$/;
+export const GLOW_ID_MAX_LENGTH = 30;
 
 const RESERVED = new Set([
   "about",

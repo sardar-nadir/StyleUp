@@ -5,6 +5,7 @@ import { z } from "zod";
 
 import { getDb } from "@/infrastructure/db/client";
 import { nextAvailableByService } from "@/modules/availability/booking-availability.service";
+import { storedGlowIdSchema } from "@/modules/glow-id/glow-id.schemas";
 import {
   getPublicLookPreviews,
   portfolioPath,
@@ -32,10 +33,7 @@ import {
 } from "./discovery.repository";
 import type { DiscoveryQuery } from "./discovery.schemas";
 
-const cursorSchema = z.tuple([
-  z.number(),
-  z.string().regex(/^[a-z0-9][a-z0-9_-]{3,31}$/),
-]);
+const cursorSchema = z.tuple([z.number(), storedGlowIdSchema]);
 
 export function discoverProfessionals(query: DiscoveryQuery) {
   const after = query.cursor

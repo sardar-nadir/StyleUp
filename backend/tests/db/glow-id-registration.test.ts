@@ -1,6 +1,8 @@
 import { afterAll, beforeEach, describe, expect, it } from "vitest";
 
 import { GET as availability } from "@/app/api/v1/glow-id/availability/route";
+import { GET as publicGlowId } from "@/app/api/v1/glow-id/[identifier]/route";
+import { PATCH as publishProfile } from "@/app/api/v1/professionals/me/route";
 import { GET as me } from "@/app/api/v1/users/me/route";
 
 import {
@@ -9,6 +11,7 @@ import {
   cookieOf,
   json,
   mailbox,
+  markVerified,
   PASSWORD,
   uniqueEmail,
 } from "./app";
@@ -39,22 +42,22 @@ describe.skipIf(!dbEnabled)("selected GlowID registration", () => {
   afterAll(closePool);
 
   it("checks case-insensitively and leaves the handle free until signup", async () => {
-    const handle = "new-look";
-    expect((await json(await check("@@New-Look"))).data).toEqual({
+    const handle = "a.b";
+    expect((await json(await check("@@A.B"))).data).toEqual({
       glowId: handle,
       available: true,
       suggestions: [],
     });
     expect((await getPool().query("SELECT 1 FROM glow_ids")).rowCount).toBe(0);
 
-    const response = await signUp(uniqueEmail(), "@New-Look");
+    const response = await signUp(uniqueEmail(), "@A.B");
     expect(response.status).toBe(200);
     const profile = await api(me, "GET", "/api/v1/users/me", {
       cookie: cookieOf(response),
     });
     expect((await json(profile)).data.glowId).toBe(handle);
 
-    const unavailable = await json(await check("NEW-LOOK"));
+    const unavailable = await json(await check("A.B"));
     expect(unavailable.data).toMatchObject({
       glowId: handle,
       available: false,
@@ -63,6 +66,46 @@ describe.skipIf(!dbEnabled)("selected GlowID registration", () => {
     expect(
       (await json(await check(unavailable.data.suggestions[0]))).data.available,
     ).toBe(true);
+  });
+
+  it("publishes a 30-character dotted GlowID and keeps suggestions within the limit", async () => {
+    const handle = `studio.${"x".repeat(23)}`;
+    const email = uniqueEmail("pro");
+    const response = await signUp(email, handle, "PROFESSIONAL");
+    expect(response.status).toBe(200);
+    await markVerified(email);
+    const published = await api(
+      publishProfile,
+      "PATCH",
+      "/api/v1/professionals/me",
+      {
+        cookie: cookieOf(response),
+        body: { bio: "Studio owner", isPublic: true },
+      },
+    );
+    expect(published.status).toBe(200);
+    const identifier = handle.toUpperCase();
+    const viewed = await api(
+      publicGlowId,
+      "GET",
+      `/api/v1/glow-id/${identifier}`,
+      {
+        params: { identifier },
+      },
+    );
+    expect(viewed.status).toBe(200);
+    expect((await json(viewed)).data).toMatchObject({
+      glowId: handle,
+      shareUrl: `http://localhost:3000/glowid/${handle}`,
+      slug: expect.stringMatching(/^pro-[a-z0-9]+$/),
+    });
+    const taken = (await json(await check(handle))).data;
+    expect(taken.available).toBe(false);
+    expect(taken.suggestions).toHaveLength(3);
+    for (const suggestion of taken.suggestions) {
+      expect(suggestion).toHaveLength(30);
+      expect((await json(await check(suggestion))).data.available).toBe(true);
+    }
   });
 
   it("rolls back the losing account in a cross-role, mixed-case race", async () => {
@@ -115,11 +158,13 @@ describe.skipIf(!dbEnabled)("selected GlowID registration", () => {
   it.each([
     "ab",
     "-prefix",
+    ".prefix",
     "two words",
     "StyleUp",
     "availability",
     "PRO-studio",
-    "x".repeat(33),
+    "x".repeat(31),
+    "x".repeat(32),
   ])(
     "rejects invalid or reserved handle %s at both entry points",
     async (handle) => {

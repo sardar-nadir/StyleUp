@@ -5,6 +5,8 @@ import { useEffect, useState } from "react";
 import {
   GLOW_ID_HINT,
   GLOW_ID_INVALID,
+  GLOW_ID_MAX_LENGTH,
+  GLOW_ID_MIN_LENGTH,
   GLOW_ID_PATTERN,
   normalizeGlowId,
 } from "@/lib/glow-id";
@@ -103,9 +105,10 @@ export function useGlowId(initial = "") {
 export type GlowIdEntry = ReturnType<typeof useGlowId>;
 
 /** What is wrong with the typed GlowID, in one line. */
-export function invalidGlowId({ reserved, value }: GlowIdEntry) {
+export function invalidGlowId({ reserved, handle }: GlowIdEntry) {
   if (reserved) return "Invalid GlowID. This name is reserved.";
-  return value.length < 4 || value.length > 32
+  return handle.length < GLOW_ID_MIN_LENGTH ||
+    handle.length > GLOW_ID_MAX_LENGTH
     ? `Invalid GlowID. ${GLOW_ID_HINT}.`
     : `Invalid GlowID. ${GLOW_ID_INVALID}`;
 }

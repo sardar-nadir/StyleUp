@@ -262,10 +262,11 @@ An unrecognised role fails closed (treated as no session).
 
 ## GlowID
 
-- A selected GlowID uses 4–32 lowercase letters, digits, underscores, or
+- A new GlowID uses 3–30 lowercase letters, digits, periods, underscores or
   hyphens and starts with a letter or digit. Signup validates the canonical
-  form and rejects reserved names. The existing database uniqueness constraint
-  applies to Clients and Professionals together.
+  form and rejects reserved names. The database uniqueness constraint applies
+  to Clients and Professionals together. Existing 31- and 32-character IDs
+  still resolve.
 - Credential signup with a selected handle inserts the GlowID and the role
   profile inside Better Auth’s registration transaction. A collision returns
   `409 GLOW_ID_TAKEN` and the entire signup rolls back.

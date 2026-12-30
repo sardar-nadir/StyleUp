@@ -50,6 +50,13 @@
       "when": 1798004824136,
       "tag": "0006_client_onboarding",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1798620133192,
+      "tag": "0007_glowid_periods",
+      "breakpoints": true
     }
   ]
 }

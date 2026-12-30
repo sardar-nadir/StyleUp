@@ -288,7 +288,7 @@ export async function changeBooking(
 
 export const BOOKING_ID =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-export const IDENTIFIER = /^[A-Za-z0-9_-]{3,40}$/;
+export const IDENTIFIER = /^[A-Za-z0-9][A-Za-z0-9._-]{2,39}$/;
 
 /** A pending request whose confirmation window has passed no longer holds the time. */
 export function isExpired(booking: Booking, now = Date.now()) {

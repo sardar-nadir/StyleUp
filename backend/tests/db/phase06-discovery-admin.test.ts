@@ -294,6 +294,19 @@ describe.skipIf(!dbEnabled)("Phase 06 discovery and minimal admin", () => {
     ).toEqual(["curlsbyana_two"]);
   });
 
+  it("searches and pages through professionals with dotted GlowIDs", async () => {
+    await studio("Dotted Studio", { glowId: "a.b" });
+    await studio("Another Studio", { glowId: "a.b-two" });
+    await studio("Similar Studio", { glowId: "acb" });
+    const q = "@A.B";
+    const first = await json(await search({ q, limit: "1" }));
+    expect(first.data).toMatchObject([{ glowId: "a.b" }]);
+    expect(first.meta.nextCursor).toEqual(expect.any(String));
+    const next = await json(await search({ q, cursor: first.meta.nextCursor }));
+    expect(next.data).toMatchObject([{ glowId: "a.b-two" }]);
+    expect(next.data).toHaveLength(1);
+  });
+
   it("combines world, service, location, price and readiness filters without duplicate professionals", async () => {
     const first = await studio("First");
     const second = await studio("Second");

@@ -202,7 +202,7 @@ const FIELD_MESSAGES: Record<string, string> = {
   email: "Enter a valid email address, like name@example.com.",
   password: "Use a password of 10 to 128 characters.",
   glowId:
-    "Choose a GlowID of 4 to 32 letters, numbers, hyphens or underscores. Some names are reserved.",
+    "Choose a GlowID with 3 to 30 letters, numbers, periods, underscores or hyphens. Some names are reserved.",
   accountType: "Choose whether you’re joining as a client or a professional.",
   bio: "Your bio is too long. Shorten it and try again.",
   city: "Enter a place name of 80 characters or fewer.",

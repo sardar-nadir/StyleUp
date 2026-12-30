@@ -2385,7 +2385,7 @@ paths:
                 glowId:
                   type: string
                   maxLength: 80
-                  description: "The chosen handle. Normalized to lowercase, and an initial @ prefix is accepted. Canonical form is 4–32 letters, digits, underscores, or hyphens, starts with a letter or digit, and excludes reserved handles. The web forms require it. Omitted legacy requests receive a generated GlowID."
+                  description: "The chosen handle. Normalized to lowercase, and an initial @ prefix is accepted. Canonical form is 3–30 letters, digits, periods, underscores, or hyphens, starts with a letter or digit, and excludes reserved handles. The web forms require it. Omitted legacy requests receive a generated GlowID."
                 callbackURL:
                   {
                     type: string,
@@ -2695,13 +2695,13 @@ components:
       name: identifier
       in: path
       required: true
-      description: "GlowID or professional slug. Trimmed and lower-cased; 3-40 chars of a-z 0-9 _ -, not starting with _ or -."
+      description: "GlowID or professional slug. Trimmed and lower-cased. Accepts 3–40 letters, digits, periods, underscores or hyphens, starting with a letter or digit."
       schema:
         {
           type: string,
           minLength: 3,
           maxLength: 40,
-          pattern: "^[A-Za-z0-9][A-Za-z0-9_-]*$",
+          pattern: "^[A-Za-z0-9][A-Za-z0-9._-]*$",
         }
   responses:
     BookingConflict:

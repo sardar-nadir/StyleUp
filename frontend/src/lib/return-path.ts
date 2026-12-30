@@ -8,7 +8,7 @@
 const KEY = "styleup.return-to";
 const TTL_MS = 60 * 60 * 1000;
 const MEMBER_PATH =
-  /^\/(?:glowfeed(?:\/picks\/[A-Za-z0-9_-]{1,60})?|explore|(?:glowid|looks|p|book)\/[A-Za-z0-9_-]{3,64})(\?[A-Za-z0-9_\-=&.:%+]*)?$/;
+  /^\/(?:glowfeed(?:\/picks\/[A-Za-z0-9_-]{1,60})?|explore|looks\/[A-Za-z0-9_-]{3,64}|(?:glowid|p|book)\/[A-Za-z0-9][A-Za-z0-9._-]{2,63})(\?[A-Za-z0-9_\-=&.:%+]*)?$/;
 const LOOK_BOOKING_ANCHOR = "#book-this-look";
 
 const hasLookBookingAnchor = (path: string) =>
