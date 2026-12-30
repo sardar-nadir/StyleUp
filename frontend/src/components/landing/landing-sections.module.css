@@ -644,10 +644,10 @@
 /* One example followed through four moments. */
 .journey {
   width: min(100% - 40px, 1180px);
-  margin: clamp(56px, 8vw, 96px) auto 0;
+  margin-inline: auto;
 }
 
-.journey h3 {
+.journey h2 {
   color: var(--color-ink);
   text-transform: none;
   font: var(--display-weight) clamp(30px, 4vw, 44px) / 1.05 var(--display);
@@ -793,7 +793,7 @@
   color: var(--world-hair);
 }
 
-.journey h4 {
+.journey h3 {
   margin-top: 16px;
   font-size: 18px;
   font-weight: 700;

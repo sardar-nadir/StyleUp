@@ -26,6 +26,7 @@ import {
   CreateSection,
   GlowFeedSection,
   GlowIDSection,
+  JourneySection,
 } from "./landing-sections";
 import { useSignedIn } from "./use-signed-in";
 import { SixWorlds } from "./world-showcase";
@@ -187,6 +188,7 @@ export function LandingPage() {
         <SixWorlds onWorld={setWorld} />
         <GlowFeedSection />
         <BookingSection />
+        <JourneySection />
         <CreateSection />
         <GlowIDSection glowId={glowId} onRequestGlowId={requestGlowId} />
         <CirclesSection />

@@ -267,71 +267,73 @@ const JOURNEY_STEPS = ["Discover", "Connect", "Request", "Return"] as const;
  * One example, followed from the Look to the next visit. Phones show one whole
  * step per swipe; the dots say where you are and also move between steps.
  */
-function Journey() {
+export function JourneySection() {
   const { row, current, show } = useSwipeRow<HTMLOListElement>(
     JOURNEY_STEPS.length,
   );
 
   return (
-    <div className={styles.journey}>
-      <h3 id="journey-heading">From a Look to the chair</h3>
-      <p id="journey-example" className={styles.previewNote}>
-        Example profile, price, availability and visits.
-      </p>
-      <ol
-        {...row}
-        className={styles.swipeRow}
-        tabIndex={0}
-        aria-labelledby="journey-heading"
-        aria-describedby="journey-example"
-      >
-        <li>
-          <span className={styles.journeyPhoto}>
-            <Portrait
-              src={PHOTO.braids}
-              sizes="(min-width: 1000px) 270px, (min-width: 620px) 44vw, 90vw"
-            />
-          </span>
-          <h4>Discover</h4>
-          <p>Crown braids by @noorvale, in Hair.</p>
-        </li>
-        <li>
-          <span className={styles.journeyPanel}>
-            <Avatar src={PHOTO.noor} slug="hair" size={64} />
-            <strong>Noor Vale</strong>
-            <span>Crown braids</span>
-            <span>120 min · $120</span>
-          </span>
-          <h4>Connect</h4>
-          <p>See the service, its price and how long it takes.</p>
-        </li>
-        <li>
-          <span className={styles.journeyPanel}>
-            <strong>Friday</strong>
-            <span className={styles.journeyTimes}>
-              <span>10 AM</span>
-              <span data-on="true">11 AM</span>
-              <span>2 PM</span>
+    <section className={styles.section} aria-labelledby="journey-heading">
+      <div className={styles.journey}>
+        <h2 id="journey-heading">From a Look to the chair</h2>
+        <p id="journey-example" className={styles.previewNote}>
+          Example profile, price, availability and visits.
+        </p>
+        <ol
+          {...row}
+          className={styles.swipeRow}
+          tabIndex={0}
+          aria-labelledby="journey-heading"
+          aria-describedby="journey-example"
+        >
+          <li>
+            <span className={styles.journeyPhoto}>
+              <Portrait
+                src={PHOTO.braids}
+                sizes="(min-width: 1000px) 270px, (min-width: 620px) 44vw, 90vw"
+              />
             </span>
-            <span>Noor confirms or declines</span>
-          </span>
-          <h4>Request</h4>
-          <p>Pick an open time, then sign in to send your request.</p>
-        </li>
-        <li>
-          <span className={styles.journeyPanel}>
-            <span className={styles.journeyDone}>
-              <Icon d={ICON.check} size={22} />
+            <h3>Discover</h3>
+            <p>Crown braids by @noorvale, in Hair.</p>
+          </li>
+          <li>
+            <span className={styles.journeyPanel}>
+              <Avatar src={PHOTO.noor} slug="hair" size={64} />
+              <strong>Noor Vale</strong>
+              <span>Crown braids</span>
+              <span>120 min · $120</span>
             </span>
-            <strong>Visit completed</strong>
-            <span>Private to you and Noor</span>
-          </span>
-          <h4>Return</h4>
-          <p>Book the same service again from your visits.</p>
-        </li>
-      </ol>
-      <SwipeDots labels={JOURNEY_STEPS} current={current} onShow={show} />
-    </div>
+            <h3>Connect</h3>
+            <p>See the service, its price and how long it takes.</p>
+          </li>
+          <li>
+            <span className={styles.journeyPanel}>
+              <strong>Friday</strong>
+              <span className={styles.journeyTimes}>
+                <span>10 AM</span>
+                <span data-on="true">11 AM</span>
+                <span>2 PM</span>
+              </span>
+              <span>Noor confirms or declines</span>
+            </span>
+            <h3>Request</h3>
+            <p>Pick an open time, then sign in to send your request.</p>
+          </li>
+          <li>
+            <span className={styles.journeyPanel}>
+              <span className={styles.journeyDone}>
+                <Icon d={ICON.check} size={22} />
+              </span>
+              <strong>Visit completed</strong>
+              <span>Private to you and Noor</span>
+            </span>
+            <h3>Return</h3>
+            <p>Book the same service again from your visits.</p>
+          </li>
+        </ol>
+        <SwipeDots labels={JOURNEY_STEPS} current={current} onShow={show} />
+      </div>
+    </section>
   );
 }
 
@@ -432,7 +434,6 @@ export function GlowFeedSection() {
           </li>
         </ul>
       </div>
-      <Journey />
     </section>
   );
 }
