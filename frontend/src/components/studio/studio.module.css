@@ -865,6 +865,17 @@
 
 /* -------------------------------------------------------------- Hours */
 
+.hoursActions {
+  display: grid;
+  gap: 6px;
+  margin-top: 16px;
+}
+
+.hoursActions .status {
+  display: block;
+  line-height: 1.4;
+}
+
 .week {
   margin-top: 16px;
   padding: 0;

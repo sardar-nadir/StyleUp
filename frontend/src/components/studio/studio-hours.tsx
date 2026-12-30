@@ -11,6 +11,7 @@ import { formatLocalTime, zoneName } from "@/components/booking/booking-time";
 
 import {
   getLocations,
+  getStudio,
   getWorkingHours,
   replaceWorkingHours,
   type Interval,
@@ -205,8 +206,17 @@ function Hours({
       const next = weekFrom(result.intervals);
       setSaved(JSON.stringify(next));
       setWeek(next);
-      if (setup) router.push(nextSetup("hours"));
-      else task.setStatus("Hours saved. Clients see the new times now.");
+      if (setup) {
+        router.push(nextSetup("hours"));
+      } else {
+        // Hours can be saved even when the page is hidden or visibility cannot be checked.
+        const profile = await getStudio().catch(() => null);
+        task.setStatus(
+          profile?.isPublic === false
+            ? "Hours saved. Your page is still hidden from clients."
+            : "Hours saved.",
+        );
+      }
     }, "We couldn’t save your hours. Check for overlapping times and try again.");
   }
 
@@ -418,7 +428,7 @@ function Hours({
       </ul>
       <p className={styles.note}>Tap a day to open or close it.</p>
       {task.error && <ErrorNote message={task.error} />}
-      <div className={styles.footer}>
+      <div className={styles.hoursActions}>
         <p className={styles.status} role="status">
           {task.status}
         </p>
