@@ -78,7 +78,11 @@ export function LandingHero({
               }}
             >
               <HandleField id="hero-handle" glowId={glowId} compact />
-              <ActionButton type="submit" className={styles.primaryAction}>
+              <ActionButton
+                type="submit"
+                variant="signature"
+                className={styles.primaryAction}
+              >
                 Request Your GlowID
               </ActionButton>
             </form>

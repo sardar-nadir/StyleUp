@@ -176,7 +176,7 @@
   outline-offset: 2px;
 }
 
-/* An outlined field, so the solid button carries the emphasis. */
+/* An outlined field, so the gradient button carries the emphasis. */
 .request label > span:last-child {
   min-height: 54px;
   padding-inline: 20px;
@@ -202,16 +202,19 @@
 .hero .primaryAction {
   min-height: 54px;
   border-radius: 999px;
-  background: var(--world-eyes);
-  color: var(--color-white);
   font-size: 15px;
   font-weight: 650;
   transition:
     background-color var(--motion-fast) var(--ease-out),
+    filter var(--motion-fast) var(--ease-out),
     scale var(--motion-fast) var(--ease-out);
 }
 
-.hero .primaryAction:hover:not(:disabled) {
+.member .primaryAction {
+  background: var(--world-eyes);
+}
+
+.member .primaryAction:hover:not(:disabled) {
   background: color-mix(
     in srgb,
     var(--world-eyes),
