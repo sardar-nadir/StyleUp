@@ -142,7 +142,14 @@ export function Credentials({
   const selectedRole = role ?? "CLIENT";
   const professional = selectedRole === "PROFESSIONAL";
   const roleName = professional ? "Professional" : "Client";
-  const otherSignIn = `/login?role=${professional ? "client" : "professional"}${continueTo ? `&continue=${continueTo}` : ""}`;
+  const switchRole = professional ? "CLIENT" : "PROFESSIONAL";
+  const switchLabel = `Switch to ${switchRole.toLowerCase()}`;
+  const otherSignInParams = new URLSearchParams({
+    role: switchRole.toLowerCase(),
+  });
+  if (continueTo) otherSignInParams.set("continue", continueTo);
+  if (bookingReturn) otherSignInParams.set("booking", bookingReturn);
+  const otherSignIn = `/login?${otherSignInParams}`;
   const chooseRole =
     signup && (!role || session.account?.onboarding.accountTypeRequired);
 
@@ -426,7 +433,9 @@ export function Credentials({
                 Sign in
               </Link>
             </p>
-            <Link href={signupHref(glowId.handle)}>Change account type</Link>
+            <Link href={signupHref(glowId.handle, switchRole)}>
+              {switchLabel}
+            </Link>
           </>
         ) : (
           <>
@@ -436,9 +445,7 @@ export function Credentials({
                 Create an account
               </Link>
             </p>
-            <Link href={otherSignIn}>
-              {professional ? "Client sign in" : "Professional sign in"}
-            </Link>
+            <Link href={otherSignIn}>{switchLabel}</Link>
           </>
         )}
       </div>
