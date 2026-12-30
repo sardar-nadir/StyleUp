@@ -42,6 +42,12 @@
   margin-inline: auto;
 }
 
+.previewNote {
+  color: var(--color-muted);
+  font-size: 14px;
+  line-height: 1.45;
+}
+
 .worldDot {
   display: inline-block;
   width: 10px;
@@ -648,6 +654,10 @@
   font-variation-settings: var(--display-axes);
 }
 
+.journey .previewNote {
+  margin-top: 8px;
+}
+
 /* A swipeable row on phones, so the cards stay one screen tall. Each card is
    as wide as the text column and the gap clears the screen edge, so the card
    in view is whole and none is cut off beside it. */
@@ -667,6 +677,11 @@
 
 .swipeRow::-webkit-scrollbar {
   display: none;
+}
+
+.swipeRow:focus-visible {
+  outline-color: var(--world-hair);
+  outline-offset: -2px;
 }
 
 .swipeRow > * {

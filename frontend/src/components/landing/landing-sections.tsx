@@ -200,7 +200,7 @@ function FeedScreen({ tab }: { tab: (typeof FEED_TABS)[number] }) {
         <Avatar src={PHOTO.noor} slug="hair" size={36} />
         <span>
           <strong>Noor Vale</strong>
-          <small>Braids from $120</small>
+          <small>Example price: from $120</small>
         </span>
         <span className={styles.clipBook}>Request</span>
       </div>
@@ -275,10 +275,15 @@ function Journey() {
   return (
     <div className={styles.journey}>
       <h3 id="journey-heading">From a Look to the chair</h3>
+      <p id="journey-example" className={styles.previewNote}>
+        Example profile, price, availability and visits.
+      </p>
       <ol
         {...row}
         className={styles.swipeRow}
+        tabIndex={0}
         aria-labelledby="journey-heading"
+        aria-describedby="journey-example"
       >
         <li>
           <span className={styles.journeyPhoto}>
@@ -350,8 +355,8 @@ export function GlowFeedSection() {
     >
       <div className={styles.feedLayout}>
         <SectionHead id="glowfeed-heading" title="Inspiration You Can Act On.">
-          GlowFeed shows you Looks, the talent behind them and the services that
-          bring your inspiration to life.
+          Discover Looks and the talent behind them on GlowFeed. Turn eligible
+          Looks into real appointments.
         </SectionHead>
         <div
           className={styles.segmented}
@@ -382,7 +387,7 @@ export function GlowFeedSection() {
           >
             <div className={styles.screen}>
               <div className={styles.screenTop}>
-                <strong>GlowFeed</strong>
+                <strong>GlowFeed preview</strong>
                 <span className={styles.worldRow}>
                   {WORLDS.map(({ slug }) => (
                     <WorldDot key={slug} slug={slug} />
@@ -493,7 +498,7 @@ export function CreateSection() {
               </span>
             </div>
             <div className={styles.composerRow}>
-              <small>Service</small>
+              <small>Example service and price</small>
               <span className={styles.chips}>
                 <span className={styles.tag} data-on={step >= 4}>
                   <WorldDot slug="hair" />
@@ -507,7 +512,7 @@ export function CreateSection() {
           </div>
           <span className={styles.toast} data-on={step >= 5}>
             <Icon d={ICON.check} size={14} />
-            Live in Hair
+            Published in demo
           </span>
         </div>
         <div className={styles.roles}>
@@ -608,7 +613,7 @@ export function CirclesSection() {
       <div className={styles.circlesLayout}>
         <SectionHead id="circles-heading" title="Beauty Circles">
           Glow a profile to follow it. When they GlowBack, you’re in each
-          other’s Circle.
+          other’s Circle. The profiles and Circles shown here are examples.
         </SectionHead>
         {/* Plays once and rests on Circle. Nobody moves: a line grows from
             each side and a check joins them. */}
@@ -635,7 +640,13 @@ export function CirclesSection() {
           </ol>
         </div>
         <div className={styles.circleExamples}>
-          <div {...row} className={`${styles.swipeRow} ${styles.circleCards}`}>
+          <div
+            {...row}
+            className={`${styles.swipeRow} ${styles.circleCards}`}
+            role="region"
+            aria-label="Example Beauty Circles"
+            tabIndex={0}
+          >
             {CIRCLES.map(({ name, world, access, line, people, chip }) => (
               <article
                 key={name}
@@ -765,10 +776,14 @@ export function GlowIDSection({
           )}
         </div>
         <div ref={ref} className={styles.profile} data-play={inView}>
+          <p id="glowid-preview-note" className={styles.previewNote}>
+            Example GlowID profile
+          </p>
           <div
             className={styles.profileTabs}
             role="group"
             aria-label="Preview a GlowID as"
+            aria-describedby="glowid-preview-note"
           >
             {PREVIEWS.map(({ label }, index) => (
               <button
@@ -841,7 +856,8 @@ const BOOKING_STEPS = [
   { title: "Completed", description: "The visit joins your private history." },
   {
     title: "Verified Feedback",
-    description: "Planned for later, for completed visits only.",
+    description:
+      "Example step. Verified feedback is planned for completed visits.",
   },
   {
     title: "Rebook",
@@ -1048,7 +1064,7 @@ export function BookingSection() {
                 />
                 <span className={styles.bookingBadge}>
                   <WorldDot slug="hair" />
-                  Example
+                  Booking demo
                 </span>
               </div>
               <div className={styles.viewStack}>
@@ -1065,7 +1081,7 @@ export function BookingSection() {
                     </span>
                   </div>
                   <fieldset className={styles.times}>
-                    <legend>Pick a time</legend>
+                    <legend>Pick an example time</legend>
                     {TIMES.map((option) => (
                       <label key={option}>
                         <input
@@ -1094,15 +1110,15 @@ export function BookingSection() {
                       <Icon d={ICON.check} size={16} />
                     </span>
                     {status === "idle" && `Request ${time}`}
-                    {status === "sent" && "Request sent"}
-                    {status === "confirmed" && `Confirmed for ${time}`}
+                    {status === "sent" && "Demo request sent"}
+                    {status === "confirmed" && `Demo confirmed for ${time}`}
                   </button>
                   <p className={styles.bookingStatus} role="status">
                     {status === "idle"
-                      ? "Pick a time and send your request."
+                      ? "Try a booking request with this sample profile and price."
                       : status === "sent"
-                        ? "Noor Vale is reviewing your request."
-                        : "Noor Vale accepted. Cancel any time before it starts."}
+                        ? "In this demo, Noor Vale is reviewing the request."
+                        : "In this demo, Noor Vale accepted the request."}
                   </p>
                 </div>
                 <div data-active={view === 1} inert={view !== 1}>
