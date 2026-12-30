@@ -26,11 +26,7 @@ const destinations = {
     label: "Appointments",
     shortLabel: "Booking",
   },
-  create: {
-    href: "/studio/looks/new",
-    label: "Add a Look",
-    shortLabel: "Create",
-  },
+  create: { href: "/studio/looks/new", label: "Create" },
   glowid: { href: "/glowid", label: "GlowID" },
 } as const;
 
