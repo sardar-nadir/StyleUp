@@ -110,10 +110,13 @@ export async function findTargetSlots(
   });
 }
 
-/** The preview limit bounds work on mixed-professional feed pages. */
-export async function nextAvailableByService(
+type PreviewSlot = { startsAt: string; locationId: string; timezone: string };
+
+/** The preview limits bound work on mixed-professional pages. */
+export async function upcomingSlotsByService(
   tx: DbExecutor,
   offers: { professionalId: string; serviceId: string }[],
+  count: 1 | 2,
   locationIds?: string[],
 ) {
   const unique = [
@@ -126,7 +129,7 @@ export async function nextAvailableByService(
   const selected = unique
     .filter((offer) => ids.includes(offer.professionalId))
     .slice(0, PREVIEW_OFFERS);
-  const result = new Map<string, string>();
+  const result = new Map<string, PreviewSlot[]>();
   if (!selected.length) return result;
   const targets = await listBookableTargets(tx, ids, {
     serviceIds: selected.map((offer) => offer.serviceId),
@@ -135,19 +138,33 @@ export async function nextAvailableByService(
   });
   const now = new Date();
   const { from, to } = bookingRange(now);
-  for (const { target, start } of await findTargetSlots(
-    tx,
-    targets,
-    now,
-    from,
-    to,
-    1,
-  )) {
-    const date = new Date(start).toISOString();
-    const previous = result.get(target.serviceId);
-    if (!previous || date < previous) result.set(target.serviceId, date);
+  const slots = await findTargetSlots(tx, targets, now, from, to, count);
+  slots.sort((a, b) => a.start - b.start);
+  for (const { target, start } of slots) {
+    const previous = result.get(target.serviceId) ?? [];
+    if (previous.length === count) continue;
+    const startsAt = new Date(start).toISOString();
+    // A time offered at multiple locations only takes one preview position.
+    if (previous.at(-1)?.startsAt === startsAt) continue;
+    previous.push({
+      startsAt,
+      locationId: target.location.id,
+      timezone: target.timezone,
+    });
+    result.set(target.serviceId, previous);
   }
   return result;
+}
+
+export async function nextAvailableByService(
+  tx: DbExecutor,
+  offers: { professionalId: string; serviceId: string }[],
+  locationIds?: string[],
+) {
+  const slots = await upcomingSlotsByService(tx, offers, 1, locationIds);
+  return new Map(
+    Array.from(slots, ([serviceId, [slot]]) => [serviceId, slot!.startsAt]),
+  );
 }
 
 export async function availabilityFor(

@@ -3,10 +3,21 @@
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 
+import {
+  differentZone,
+  formatInZone,
+  zoneName,
+} from "@/components/booking/booking-time";
+import { ActionLink } from "@/components/ui/action";
 import { keepPage, recallPage } from "@/lib/page-cache";
 import { errorMessage } from "@/lib/styleup-api";
 
-import { formatOpening, getFeedPage, type PublicLook } from "./feed-api";
+import {
+  formatOpening,
+  getFeedPage,
+  lookBookingHref,
+  type PublicLook,
+} from "./feed-api";
 import { LookPhoto, StaticPhoto, useNearView } from "./feed-media";
 import { MemberPage } from "./glowfeed-header";
 import styles from "./glowfeed.module.css";
@@ -129,39 +140,115 @@ function useHairFeed() {
 
 function LookCard({ look, index }: { look: PublicLook; index: number }) {
   const cover = [...look.images].sort((a, b) => a.position - b.position)[0];
-  const opening = look.booking.nextAvailableAt;
+  const href = `/looks/${look.publicId}`;
   return (
     <li className={styles.card}>
-      <Link href={`/looks/${look.publicId}`} className={styles.cardLink}>
-        <span className={styles.cardMedia}>
-          {cover && (
-            <LookPhoto
-              image={cover}
-              alt={look.title}
-              sizes={CARD_SIZES}
-              eager={index < 3}
-            />
-          )}
-          <span className={styles.worldTag} data-world={look.world.slug}>
-            {look.world.name}
-          </span>
-        </span>
-        <span className={styles.cardBody}>
-          <span className={styles.cardTitle}>{look.title}</span>
-          <span className={styles.cardBy}>
-            {look.professional.displayName}
-            <span className={styles.cardHandle}>
-              @{look.professional.glowId}
+      <div className={styles.cardSurface}>
+        <Link href={href} className={styles.lookCardLink}>
+          <span className={styles.cardMedia}>
+            {cover && (
+              <LookPhoto
+                image={cover}
+                alt={look.title}
+                sizes={CARD_SIZES}
+                eager={index < 3}
+              />
+            )}
+            <span className={styles.worldTag} data-world={look.world.slug}>
+              {look.world.name}
             </span>
           </span>
-          {opening && (
-            <span className={styles.cardOpening}>
-              Next opening {formatOpening(opening)}
+          <span className={styles.cardBody}>
+            <span className={styles.cardTitle}>{look.title}</span>
+            <span className={styles.cardBy}>
+              {look.professional.displayName}
+              <span className={styles.cardHandle}>
+                @{look.professional.glowId}
+              </span>
             </span>
-          )}
-        </span>
-      </Link>
+          </span>
+        </Link>
+        {look.booking.eligible && <CardBooking look={look} href={href} />}
+      </div>
     </li>
+  );
+}
+
+function CardBooking({ look, href }: { look: PublicLook; href: string }) {
+  const services = look.services.filter((service) => service.booking.eligible);
+  if (!services.length) return null;
+  const slots = look.booking.upcomingSlots ?? [];
+  const first = slots[0];
+  const moreHref = first
+    ? lookBookingHref(look.publicId, first.serviceId, { slot: first })
+    : undefined;
+  const bookHref =
+    services.length === 1
+      ? (moreHref ?? lookBookingHref(look.publicId, services[0]!.id))
+      : `${href}#book-this-look`;
+  const opening = look.booking.nextAvailableAt;
+
+  return (
+    <div className={styles.cardBooking} data-world={look.world.slug}>
+      {first ? (
+        <>
+          <p className={styles.cardOpening}>
+            Upcoming times
+            {differentZone(first.timezone, Date.parse(first.startsAt)) &&
+              ` · ${zoneName(first.timezone)}`}
+          </p>
+          <ul className={styles.cardSlots} aria-label="Upcoming times">
+            {slots.map((slot) => (
+              <li key={slot.startsAt}>
+                <Link
+                  href={lookBookingHref(look.publicId, slot.serviceId, {
+                    slot,
+                    select: true,
+                  })}
+                >
+                  <time dateTime={slot.startsAt}>
+                    {formatInZone(slot.timezone, slot.startsAt, {
+                      weekday: "short",
+                      month: "short",
+                      day: "numeric",
+                      hour: "numeric",
+                      minute: "2-digit",
+                    })}
+                  </time>
+                  {services.length > 1 && (
+                    <small>
+                      {services.find(({ id }) => id === slot.serviceId)?.name}
+                    </small>
+                  )}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </>
+      ) : opening ? (
+        <p className={styles.cardOpening}>
+          Next opening {formatOpening(opening)}
+        </p>
+      ) : null}
+      <div className={styles.cardActions}>
+        <ActionLink
+          href={bookHref}
+          className={styles.cardBook}
+          aria-label={`Book ${look.title}`}
+        >
+          Book
+        </ActionLink>
+        {moreHref && (
+          <Link
+            href={moreHref}
+            className={styles.cardSeeMore}
+            aria-label={`See more times for ${look.title}`}
+          >
+            See more
+          </Link>
+        )}
+      </div>
+    </div>
   );
 }
 

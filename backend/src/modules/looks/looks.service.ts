@@ -2,7 +2,7 @@ import "server-only";
 
 import { verificationAllows } from "@/modules/auth/email-verification-policy";
 
-import { nextAvailableByService } from "@/modules/availability/booking-availability.service";
+import { upcomingSlotsByService } from "@/modules/availability/booking-availability.service";
 import { bookingEntryUrl } from "@/server/urls";
 
 import { randomBytes } from "node:crypto";
@@ -77,7 +77,7 @@ function publicDto(
   row: LookRow,
   images: Images,
   services: Services,
-  next?: ReadonlyMap<string, string>,
+  next?: Awaited<ReturnType<typeof upcomingSlotsByService>>,
 ) {
   const canBook =
     row.status === "published" &&
@@ -99,9 +99,20 @@ function publicDto(
         entryUrl: canBook
           ? bookingEntryUrl(row.publicId, service.id, true)
           : null,
-        nextAvailableAt: canBook ? (next?.get(service.id) ?? null) : null,
+        nextAvailableAt: canBook
+          ? (next?.get(service.id)?.[0]?.startsAt ?? null)
+          : null,
       },
     }));
+  const upcomingSlots = canBook
+    ? offerings
+        .flatMap(({ id }) =>
+          (next?.get(id) ?? []).map((slot) => ({ serviceId: id, ...slot })),
+        )
+        .sort((a, b) => a.startsAt.localeCompare(b.startsAt))
+        .filter((slot, i, slots) => slot.startsAt !== slots[i - 1]?.startsAt)
+        .slice(0, 2)
+    : [];
   return {
     publicId: row.publicId,
     title: row.title,
@@ -129,12 +140,8 @@ function publicDto(
     services: offerings,
     booking: {
       eligible: offerings.some((service) => service.booking.eligible),
-      nextAvailableAt:
-        offerings
-          .flatMap((item) =>
-            item.booking.nextAvailableAt ? [item.booking.nextAvailableAt] : [],
-          )
-          .sort()[0] ?? null,
+      nextAvailableAt: upcomingSlots[0]?.startsAt ?? null,
+      upcomingSlots,
     },
   };
 }
@@ -393,7 +400,7 @@ export async function getLook(user: AuthUser | null, identifier: string) {
     if (!row) throw new NotFoundError();
     const { images, services } = await related(tx, [row], true);
     const offerings = services.get(row.id) ?? [];
-    const next = await nextAvailableByService(
+    const next = await upcomingSlotsByService(
       tx,
       row.profileBookable && row.bookingEnabled
         ? offerings.map((service) => ({
@@ -401,6 +408,7 @@ export async function getLook(user: AuthUser | null, identifier: string) {
             professionalId: row.professionalId,
           }))
         : [],
+      2,
     );
     return publicDto(row, images.get(row.id) ?? [], offerings, next);
   }, readSnapshot);
@@ -422,7 +430,7 @@ export async function getPublicLookPage(
     encodeCursor([row.publishedCursor!, row.id]),
   );
   const { images, services } = await related(tx, page.items, true);
-  const next = await nextAvailableByService(
+  const next = await upcomingSlotsByService(
     tx,
     page.items.flatMap((row) =>
       row.profileBookable && row.bookingEnabled
@@ -432,6 +440,7 @@ export async function getPublicLookPage(
           }))
         : [],
     ),
+    2,
   );
   return {
     items: page.items.map((row) =>

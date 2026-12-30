@@ -452,7 +452,11 @@ frontend fetches image bytes directly. Keep bucket public access disabled.
   Eligibility uses the current profile, verification, World capabilities,
   service status and an active location with applicable weekly hours.
   A service card’s `booking.entryUrl` opens its public embedded booking entry.
-  `nextAvailableAt` is a UTC timestamp or null. See the preview limits below.
+  `nextAvailableAt` is a UTC timestamp or null. The Look's
+  `booking.upcomingSlots` adds up to two distinct start times in chronological
+  order, each with the linked service ID, location ID and appointment time zone.
+  Open the Look's booking steps to verify a slot before sending a request.
+  See the preview limits below.
 
 ## Local development checklist
 

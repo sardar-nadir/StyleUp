@@ -16,6 +16,7 @@ import { useAccount } from "@/components/auth/auth-controls";
 import {
   formatPrice,
   getLook,
+  lookBookingHref,
   LOOK_ID,
   type LookImage,
   type PublicLook,
@@ -155,10 +156,7 @@ function setAddress(url: string, replace: boolean) {
 
 /** Opens the steps on a Look's page at the times for one of its services. */
 export function openLookBooking(look: PublicLook, service: string) {
-  setAddress(
-    `/looks/${look.publicId}?${selectionQuery({ step: "time", service })}`,
-    false,
-  );
+  setAddress(lookBookingHref(look.publicId, service), false);
 }
 
 /** The service being booked on a Look's page, if its steps are open. */
@@ -710,9 +708,13 @@ function TimeStep({
     "We couldn’t load times for this day.",
   );
 
+  const requestedStart =
+    !selection.location || selection.location === locationId
+      ? selection.start
+      : undefined;
   const chosen =
     slots.status === "ready"
-      ? slots.data.find((slot) => slot.startsAt === selection.start)
+      ? slots.data.find((slot) => slot.startsAt === requestedStart)
       : undefined;
   const stale = slots.status === "ready" && !!selection.start && !chosen;
   const groups = useMemo(() => {
@@ -850,7 +852,7 @@ function TimeStep({
               <legend>{name}</legend>
               <div className={styles.slotList}>
                 {list.map((slot) => {
-                  const selected = slot.startsAt === selection.start;
+                  const selected = slot.startsAt === requestedStart;
                   return (
                     <button
                       key={slot.startsAt}

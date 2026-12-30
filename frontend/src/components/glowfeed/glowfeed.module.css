@@ -423,7 +423,8 @@
   min-width: 0;
 }
 
-.cardLink {
+.cardLink,
+.cardSurface {
   display: flex;
   height: 100%;
   flex-direction: column;
@@ -440,16 +441,28 @@
     translate var(--motion-base) var(--ease-out);
 }
 
-.cardLink:hover {
+.cardLink:hover,
+.cardSurface:hover {
   box-shadow:
     0 1px 0 #1111150f,
     0 26px 50px -26px #2a206080;
   translate: 0 -3px;
 }
 
-.cardLink:focus-visible {
+.cardLink:focus-visible,
+.lookCardLink:focus-visible {
   outline: 2px solid var(--color-ink);
   outline-offset: 3px;
+}
+
+.lookCardLink {
+  display: block;
+  color: inherit;
+  text-decoration: none;
+}
+
+.lookCardLink:focus-visible {
+  outline-offset: -3px;
 }
 
 .cardMedia {
@@ -528,6 +541,73 @@
 
 .cardOpening {
   color: var(--world-hair);
+}
+
+.cardBooking {
+  display: grid;
+  gap: 8px;
+  margin-top: auto;
+  padding: 0 20px 20px;
+}
+
+.cardSlots {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 0;
+  list-style: none;
+}
+
+.cardSlots li {
+  display: flex;
+  flex: 1 1 118px;
+  min-width: 0;
+}
+
+.cardSlots a {
+  display: grid;
+  width: 100%;
+  min-height: 44px;
+  place-content: center start;
+  padding: 6px 10px;
+  border: 1px solid var(--color-line);
+  border-radius: 12px;
+  color: var(--color-ink);
+  font-size: 13px;
+  font-weight: 650;
+  text-decoration: none;
+}
+
+.cardSlots a:hover {
+  border-color: var(--world-accent);
+}
+
+.cardSlots small {
+  color: var(--color-muted);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.cardActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+}
+
+.cardActions .cardBook {
+  min-height: 44px;
+  border-radius: 999px;
+}
+
+.cardSeeMore {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  color: var(--world-accent);
+  font-size: 14px;
+  font-weight: 650;
+  text-underline-offset: 3px;
 }
 
 .skeleton .cardBody span {

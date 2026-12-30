@@ -219,7 +219,11 @@ describe.skipIf(!dbEnabled)("Phase 04B Looks, portfolios and GlowFeed", () => {
     expect((await media.getMedia(null, images[0]!)).download?.url).toContain(
       "/verified/",
     );
-    expect(live.booking).toEqual({ eligible: false, nextAvailableAt: null });
+    expect(live.booking).toEqual({
+      eligible: false,
+      nextAvailableAt: null,
+      upcomingSlots: [],
+    });
     expect(
       (await patchLook(owner.cookie, draft.id, { status: "draft" })).status,
     ).toBe(200);
@@ -355,21 +359,55 @@ describe.skipIf(!dbEnabled)("Phase 04B Looks, portfolios and GlowFeed", () => {
       booking: { eligible: false, nextAvailableAt: null },
     });
     const location = await insertLocation(owner.profileId);
+    const secondLocation = await insertLocation(owner.profileId);
     await getPool().query(
-      "INSERT INTO working_hours (professional_id, location_id, day_of_week, start_time, end_time) VALUES ($1,$2,3,'09:00','17:00')",
-      [owner.profileId, location],
+      "INSERT INTO working_hours (professional_id, day_of_week, start_time, end_time) VALUES ($1,3,'09:00','17:00')",
+      [owner.profileId],
     );
-    expect((await json(await getLook(look.publicId))).data.booking).toEqual({
+    const { booking } = (await json(await getLook(look.publicId))).data;
+    expect(booking).toMatchObject({
       eligible: true,
       nextAvailableAt: expect.stringMatching(/^\d{4}-\d{2}-\d{2}T/),
     });
+    expect(booking.upcomingSlots).toHaveLength(2);
+    const [first, second] = booking.upcomingSlots;
+    expect(first.startsAt).toBe(booking.nextAvailableAt);
+    expect(Date.parse(second.startsAt)).toBeGreaterThan(
+      Date.parse(first.startsAt),
+    );
+    for (const slot of [first, second]) {
+      expect(slot.serviceId).toBe(eligible);
+      expect([location, secondLocation]).toContain(slot.locationId);
+      expect(slot.timezone).toEqual(expect.any(String));
+    }
+    expect((await json(await feed())).data).toMatchObject([
+      { publicId: look.publicId, booking: { upcomingSlots: [first, second] } },
+    ]);
+    await insertBooking(
+      {
+        clientId: await insertUser("CLIENT"),
+        professionalId: owner.profileId,
+        serviceId: eligible,
+        worldId: hair,
+        locationId: first.locationId,
+      },
+      first.startsAt,
+      { status: "confirmed" },
+    );
+    const refreshed = (await json(await feed())).data[0].booking.upcomingSlots;
+    expect(refreshed).toHaveLength(2);
+    expect(Date.parse(refreshed[0].startsAt)).toBeGreaterThan(
+      Date.parse(first.startsAt),
+    );
     await getPool().query(
       "UPDATE beauty_worlds SET booking_enabled = false WHERE id = $1",
       [hair],
     );
-    expect(
-      (await json(await getLook(look.publicId))).data.booking.eligible,
-    ).toBe(false);
+    expect((await json(await getLook(look.publicId))).data.booking).toEqual({
+      eligible: false,
+      nextAvailableAt: null,
+      upcomingSlots: [],
+    });
     await getPool().query(
       "UPDATE services SET is_active = false WHERE id = $1",
       [eligible],

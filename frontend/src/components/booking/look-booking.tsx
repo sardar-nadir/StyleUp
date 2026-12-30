@@ -65,6 +65,12 @@ export function LookBooking({
   const [sent, setSent] = useState<BookingDetail>();
   const card = useRef<HTMLElement>(null);
 
+  useEffect(() => {
+    if (window.location.hash !== "#book-this-look") return;
+    card.current?.focus({ preventScroll: true });
+    card.current?.scrollIntoView({ block: "start" });
+  }, []);
+
   // Closing the steps, or sending the request, puts focus on what replaced
   // them; the steps look after their own headings.
   const view = booking ? "steps" : sent ? "sent" : "service";
@@ -94,6 +100,8 @@ export function LookBooking({
   return (
     <section
       ref={card}
+      id="book-this-look"
+      tabIndex={-1}
       className={styles.lookBooking}
       data-open={!!booking || undefined}
       aria-label="Book this Look"

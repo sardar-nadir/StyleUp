@@ -3137,6 +3137,18 @@ components:
             format: date-time,
             description: Earliest currently available slot within the preview limits.,
           }
+        upcomingSlots:
+          type: array
+          maxItems: 2
+          description: Distinct upcoming start times in chronological order, for services linked to this Look. Times are advisory.
+          items:
+            type: object
+            required: [serviceId, locationId, startsAt, timezone]
+            properties:
+              serviceId: { type: string, format: uuid }
+              locationId: { type: string, format: uuid }
+              startsAt: { type: string, format: date-time }
+              timezone: { type: string }
     LookImage:
       type: object
       required: [id, position, width, height, contentType, accessUrl]
