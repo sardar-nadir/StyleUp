@@ -550,6 +550,11 @@
   padding: 0 20px 20px;
 }
 
+.cardSlotDay {
+  display: grid;
+  gap: 6px;
+}
+
 .cardSlots {
   display: flex;
   flex-wrap: wrap;
@@ -559,8 +564,9 @@
 }
 
 .cardSlots li {
-  display: flex;
-  flex: 1 1 118px;
+  display: grid;
+  flex: 0 1 104px;
+  gap: 4px;
   min-width: 0;
 }
 
@@ -568,7 +574,7 @@
   display: grid;
   width: 100%;
   min-height: 44px;
-  place-content: center start;
+  place-content: center;
   padding: 6px 10px;
   border: 1px solid var(--color-line);
   border-radius: 12px;
@@ -586,6 +592,7 @@
   color: var(--color-muted);
   font-size: 12px;
   font-weight: 500;
+  text-align: center;
 }
 
 .cardActions {

@@ -5,8 +5,10 @@ import { useCallback, useEffect, useRef, useState } from "react";
 
 import { useAccount } from "@/components/auth/auth-controls";
 import {
-  differentZone,
+  dayKey,
   formatInZone,
+  formatTime,
+  localDay,
   zoneName,
 } from "@/components/booking/booking-time";
 import { ActionLink } from "@/components/ui/action";
@@ -18,6 +20,7 @@ import {
   formatOpening,
   getFeedPage,
   lookBookingHref,
+  type LookOpening,
   type PublicLook,
 } from "./feed-api";
 import { LookPhoto, StaticPhoto, useNearView } from "./feed-media";
@@ -209,46 +212,62 @@ function CardBooking({
   const opening = look.booking.nextAvailableAt;
   const bookingLink = (path: string) =>
     signedIn ? path : bookingSignInHref(path);
+  const slotsByDay = new Map<string, LookOpening[]>();
+  for (const slot of slots) {
+    const day = dayKey(localDay(slot.timezone, Date.parse(slot.startsAt)));
+    const openings = slotsByDay.get(day);
+    if (openings) openings.push(slot);
+    else slotsByDay.set(day, [slot]);
+  }
 
   return (
     <div className={styles.cardBooking} data-world={look.world.slug}>
       {first ? (
-        <>
-          <p className={styles.cardOpening}>
-            Upcoming times
-            {differentZone(first.timezone, Date.parse(first.startsAt)) &&
-              ` · ${zoneName(first.timezone)}`}
-          </p>
-          <ul className={styles.cardSlots} aria-label="Upcoming times">
-            {slots.map((slot) => (
-              <li key={slot.startsAt}>
-                <Link
-                  href={bookingLink(
-                    lookBookingHref(look.publicId, slot.serviceId, {
-                      slot,
-                      select: true,
-                    }),
-                  )}
-                >
-                  <time dateTime={slot.startsAt}>
-                    {formatInZone(slot.timezone, slot.startsAt, {
-                      weekday: "short",
-                      month: "short",
-                      day: "numeric",
-                      hour: "numeric",
-                      minute: "2-digit",
-                    })}
-                  </time>
-                  {services.length > 1 && (
-                    <small>
-                      {services.find(({ id }) => id === slot.serviceId)?.name}
-                    </small>
-                  )}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </>
+        [...slotsByDay].map(([day, openings]) => {
+          const { timezone, startsAt } = openings[0]!;
+          const date = formatInZone(timezone, startsAt, {
+            weekday: "short",
+            month: "short",
+            day: "numeric",
+          });
+          return (
+            <div key={day} className={styles.cardSlotDay}>
+              <p className={styles.cardOpening}>
+                <time dateTime={day}>{date}</time>
+              </p>
+              <ul
+                className={styles.cardSlots}
+                aria-label={`${date} · ${zoneName(timezone)}`}
+              >
+                {openings.map((slot) => {
+                  const time = formatTime(slot.timezone, slot.startsAt);
+                  const service =
+                    services.length > 1
+                      ? services.find(({ id }) => id === slot.serviceId)?.name
+                      : undefined;
+                  return (
+                    <li key={slot.startsAt}>
+                      <Link
+                        href={bookingLink(
+                          lookBookingHref(look.publicId, slot.serviceId, {
+                            slot,
+                            select: true,
+                          }),
+                        )}
+                        aria-label={
+                          service ? `${time} for ${service}` : undefined
+                        }
+                      >
+                        <time dateTime={slot.startsAt}>{time}</time>
+                      </Link>
+                      {service && <small>{service}</small>}
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+          );
+        })
       ) : opening ? (
         <p className={styles.cardOpening}>
           Next opening {formatOpening(opening)}
