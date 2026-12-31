@@ -270,7 +270,10 @@ const pageKey = (view: View) => `bookings:${view}`;
 /** "Your chair time": the client's upcoming and past appointments. */
 export function MyBookings() {
   return (
-    <MemberPage className={styles.appPage} guestHeader>
+    <MemberPage
+      className={`${styles.appPage} ${styles.bookingsPage}`}
+      guestHeader
+    >
       <ClientOnly continueTo="bookings">{() => <BookingList />}</ClientOnly>
     </MemberPage>
   );

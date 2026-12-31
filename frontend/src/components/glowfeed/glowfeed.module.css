@@ -56,6 +56,7 @@
 /* Screens with the navbar take its height off their own full height. */
 .member {
   --bar: 64px;
+  --member-content-width: min(100% - 40px, 1240px);
 }
 
 .guard {
@@ -64,7 +65,7 @@
 
 .headerBar {
   display: flex;
-  width: min(100% - 40px, 1240px);
+  width: var(--member-content-width);
   min-height: 64px;
   align-items: center;
   justify-content: space-between;
@@ -799,6 +800,7 @@
 @media (min-width: 1024px) {
   .member {
     --bar: 72px;
+    --member-content-width: min(100% - 80px, 1240px);
   }
 
   .grid {
@@ -807,7 +809,6 @@
   }
 
   .headerBar {
-    width: min(100% - 80px, 1240px);
     min-height: 72px;
   }
 

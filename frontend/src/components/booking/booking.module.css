@@ -1230,6 +1230,14 @@
   padding: 24px 0 40px;
 }
 
+.bookingsPage .bookings {
+  width: var(--member-content-width);
+}
+
+.bookingsPage .bookings > * {
+  max-width: 720px;
+}
+
 .bookingsTitle {
   font: var(--display-weight) clamp(52px, 14vw, 76px) / 0.92 var(--display);
   font-variation-settings: var(--display-axes);
