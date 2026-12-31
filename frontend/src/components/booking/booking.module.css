@@ -1238,6 +1238,10 @@
   max-width: 720px;
 }
 
+.bookingsPage .bookings > :is(.viewTabs, [role="tabpanel"]) {
+  margin-inline: auto;
+}
+
 .bookingsTitle {
   font: var(--display-weight) clamp(52px, 14vw, 76px) / 0.92 var(--display);
   font-variation-settings: var(--display-axes);
