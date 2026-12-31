@@ -305,12 +305,12 @@ dialog.menu[open] {
 
   .links {
     display: flex;
-    gap: clamp(22px, 2.6vw, 38px);
+    gap: clamp(12px, 3vw - 18px, 32px);
   }
 
   .actions {
     justify-self: end;
-    gap: 24px;
+    gap: clamp(12px, 2.4vw - 12px, 24px);
   }
 
   .signIn {

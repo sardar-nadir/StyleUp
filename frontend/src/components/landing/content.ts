@@ -117,11 +117,17 @@ export const WORLD_STORIES: Record<
   },
 };
 
+export const AUDIENCE_ANCHORS = {
+  client: "for-clients",
+  professional: "for-professionals",
+} as const;
+
 export const SECTION_LINKS = [
   { label: "Beauty Worlds", href: "/#beauty-worlds" },
   { label: "GlowFeed", href: "/#glowfeed" },
   { label: "Booking", href: "/#booking" },
-  { label: "FAQ", href: "/#faq" },
+  { label: "Clients", href: `/#${AUDIENCE_ANCHORS.client}` },
+  { label: "Professionals", href: `/#${AUDIENCE_ANCHORS.professional}` },
   { label: "About", href: "/about" },
   { label: "Contact", href: "/contact" },
 ];

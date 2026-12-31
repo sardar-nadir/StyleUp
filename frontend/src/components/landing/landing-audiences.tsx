@@ -1,11 +1,11 @@
 import Image from "next/image";
+import { useSyncExternalStore, type KeyboardEvent } from "react";
 
 import { ActionButton, ActionLink } from "@/components/ui/action";
 import type { AccountType } from "@/lib/styleup-api";
 
-import { LANDING_MEDIA } from "./content";
+import { AUDIENCE_ANCHORS, LANDING_MEDIA } from "./content";
 import { useSignedIn } from "./use-signed-in";
-import shared from "./landing-sections.module.css";
 import styles from "./landing-audiences.module.css";
 
 const AUDIENCES = [
@@ -65,107 +65,155 @@ const AUDIENCES = [
   },
 ] as const;
 
+function subscribeToAudience(notify: () => void) {
+  window.addEventListener("hashchange", notify);
+  window.addEventListener("popstate", notify);
+  return () => {
+    window.removeEventListener("hashchange", notify);
+    window.removeEventListener("popstate", notify);
+  };
+}
+
+function audienceFromHash() {
+  return window.location.hash === `#${AUDIENCE_ANCHORS.professional}` ? 1 : 0;
+}
+
+function selectAudience(index: number) {
+  const hash = `#${AUDIENCE_ANCHORS[AUDIENCES[index]!.id]}`;
+  if (window.location.hash === hash) return;
+  // Keep the toggle in view while sharing the same URL as the navbar links.
+  window.history.replaceState(window.history.state, "", hash);
+  window.dispatchEvent(new HashChangeEvent("hashchange"));
+}
+
 export function LandingAudiences({
   onJoin,
 }: {
   onJoin: (role: AccountType) => void;
 }) {
   const { signedIn, path } = useSignedIn();
+  const active = useSyncExternalStore(
+    subscribeToAudience,
+    audienceFromHash,
+    () => 0,
+  );
+
+  function moveTab(event: KeyboardEvent<HTMLButtonElement>) {
+    const next =
+      event.key === "Home"
+        ? 0
+        : event.key === "End"
+          ? 1
+          : event.key === "ArrowLeft" || event.key === "ArrowRight"
+            ? 1 - active
+            : undefined;
+    if (next === undefined) return;
+    event.preventDefault();
+    selectAudience(next);
+    document.getElementById(`audience-tab-${AUDIENCES[next]!.id}`)?.focus();
+  }
 
   return (
     <section
       id="audiences"
       className={styles.section}
-      aria-labelledby="audiences-heading"
+      data-world={AUDIENCES[active]!.world}
+      aria-label="StyleUp for clients and professionals"
     >
+      {Object.values(AUDIENCE_ANCHORS).map((id) => (
+        <span key={id} id={id} className={styles.anchor} aria-hidden="true" />
+      ))}
       <div className={`site-container ${styles.layout}`}>
-        <div className={`${shared.head} ${styles.head}`} data-align="center">
-          <h2 id="audiences-heading">For clients and professionals</h2>
-          <p>
-            Discover, create and build relationships in one connected beauty
-            community.
-          </p>
+        <div
+          className={styles.toggle}
+          role="tablist"
+          aria-label="Who is StyleUp for?"
+        >
+          {AUDIENCES.map(({ id, label }, index) => (
+            <button
+              key={id}
+              type="button"
+              role="tab"
+              id={`audience-tab-${id}`}
+              aria-controls={`audience-panel-${id}`}
+              aria-selected={index === active}
+              tabIndex={index === active ? 0 : -1}
+              onClick={() => selectAudience(index)}
+              onKeyDown={moveTab}
+            >
+              {label}
+            </button>
+          ))}
         </div>
-        <div className={styles.cards}>
-          {AUDIENCES.map(
-            ({
-              id,
-              role,
-              world,
-              label,
-              title,
-              benefits,
-              planned,
-              join,
-              preview,
-            }) => (
-              <section
-                key={id}
-                className={styles.card}
-                data-world={world}
-                aria-labelledby={`${id}-audience-heading`}
-              >
-                <div className={styles.art}>
-                  <Image
-                    className={styles.portrait}
-                    src={LANDING_MEDIA.audiences[id].portrait}
-                    alt=""
-                    fill
-                    unoptimized
-                  />
-                  <div className={styles.preview}>
-                    <div className={styles.previewHeader}>
-                      <span>{preview.app}</span>
-                      <span className={styles.example}>Example</span>
-                    </div>
-                    <div className={styles.previewLook}>
-                      <Image
-                        src={LANDING_MEDIA.audiences[id].look}
-                        alt=""
-                        width={44}
-                        height={44}
-                        unoptimized
-                      />
-                      <div>
-                        <strong>{preview.title}</strong>
-                        <span>{preview.detail}</span>
-                      </div>
+        {AUDIENCES.map(
+          ({ id, role, title, benefits, planned, join, preview }, index) => (
+            <div
+              key={id}
+              id={`audience-panel-${id}`}
+              className={styles.panel}
+              role="tabpanel"
+              aria-labelledby={`audience-tab-${id}`}
+              hidden={index !== active}
+            >
+              <h2 className={styles.title}>{title}</h2>
+              <div className={styles.art}>
+                <Image
+                  className={styles.portrait}
+                  src={LANDING_MEDIA.audiences[id].portrait}
+                  alt=""
+                  fill
+                  unoptimized
+                />
+                <div className={styles.preview}>
+                  <div className={styles.previewHeader}>
+                    <span>{preview.app}</span>
+                    <span className={styles.example}>Example</span>
+                  </div>
+                  <div className={styles.previewLook}>
+                    <Image
+                      src={LANDING_MEDIA.audiences[id].look}
+                      alt=""
+                      width={44}
+                      height={44}
+                      unoptimized
+                    />
+                    <div>
+                      <strong>{preview.title}</strong>
+                      <span>{preview.detail}</span>
                     </div>
                   </div>
                 </div>
-                <div className={styles.body}>
-                  <p className={styles.label}>{label}</p>
-                  <h3 id={`${id}-audience-heading`}>{title}</h3>
-                  <ul className={styles.benefits} role="list">
-                    {benefits.map(([benefit, description]) => (
-                      <li key={benefit}>
-                        <strong>{benefit}</strong> <span>{description}</span>
-                      </li>
-                    ))}
-                  </ul>
-                  <p className={styles.planned}>{planned}</p>
-                  {signedIn ? (
-                    <ActionLink
-                      variant="signature"
-                      href={id === "client" ? "/explore" : path}
-                    >
-                      {id === "client"
-                        ? "Explore professionals"
-                        : "Open your GlowID"}
-                    </ActionLink>
-                  ) : (
-                    <ActionButton
-                      variant="signature"
-                      onClick={() => onJoin(role)}
-                    >
-                      {join}
-                    </ActionButton>
-                  )}
-                </div>
-              </section>
-            ),
-          )}
-        </div>
+              </div>
+              <div className={styles.details}>
+                <ul className={styles.benefits} role="list">
+                  {benefits.map(([benefit, description]) => (
+                    <li key={benefit}>
+                      <strong>{benefit}</strong> <span>{description}</span>
+                    </li>
+                  ))}
+                </ul>
+                <p className={styles.planned}>{planned}</p>
+                {signedIn ? (
+                  <ActionLink
+                    variant="signature"
+                    href={id === "client" ? "/explore" : path}
+                  >
+                    {id === "client"
+                      ? "Explore professionals"
+                      : "Open your GlowID"}
+                  </ActionLink>
+                ) : (
+                  <ActionButton
+                    variant="signature"
+                    onClick={() => onJoin(role)}
+                  >
+                    {join}
+                  </ActionButton>
+                )}
+              </div>
+            </div>
+          ),
+        )}
       </div>
     </section>
   );
