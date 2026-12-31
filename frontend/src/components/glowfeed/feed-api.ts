@@ -1,9 +1,5 @@
 import { request } from "@/lib/styleup-api";
-import {
-  dayKey,
-  formatInZone,
-  localDay,
-} from "@/components/booking/booking-time";
+import { formatInZone } from "@/components/booking/booking-time";
 
 /** The public Look DTO from `GET /api/v1/feed` and `GET /api/v1/looks/{id}`. */
 export type LookImage = {
@@ -55,17 +51,13 @@ export type PublicLook = {
 export function lookBookingHref(
   lookId: string,
   serviceId: string,
-  options?: { slot: LookOpening; select?: boolean },
+  options?: { locationId: string; date: string; startsAt?: string },
 ) {
   const params = new URLSearchParams({ step: "time", service: serviceId });
   if (options) {
-    const { slot, select } = options;
-    params.set("location", slot.locationId);
-    params.set(
-      "date",
-      dayKey(localDay(slot.timezone, Date.parse(slot.startsAt))),
-    );
-    if (select) params.set("start", slot.startsAt);
+    params.set("location", options.locationId);
+    params.set("date", options.date);
+    if (options.startsAt) params.set("start", options.startsAt);
   }
   return `/looks/${encodeURIComponent(lookId)}?${params}`;
 }

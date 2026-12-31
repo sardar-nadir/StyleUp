@@ -4,25 +4,11 @@ import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import { useAccount } from "@/components/auth/auth-controls";
-import {
-  dayKey,
-  formatInZone,
-  formatTime,
-  localDay,
-  zoneName,
-} from "@/components/booking/booking-time";
-import { ActionLink } from "@/components/ui/action";
 import { keepPage, recallPage } from "@/lib/page-cache";
-import { bookingSignInHref } from "@/lib/return-path";
 import { errorMessage } from "@/lib/styleup-api";
 
-import {
-  formatOpening,
-  getFeedPage,
-  lookBookingHref,
-  type LookOpening,
-  type PublicLook,
-} from "./feed-api";
+import { CardBooking } from "./card-booking";
+import { getFeedPage, type PublicLook } from "./feed-api";
 import { LookPhoto, StaticPhoto, useNearView } from "./feed-media";
 import { MemberPage } from "./glowfeed-header";
 import styles from "./glowfeed.module.css";
@@ -173,125 +159,16 @@ function LookCard({
           </span>
           <span className={styles.cardBody}>
             <span className={styles.cardTitle}>{look.title}</span>
-            <span className={styles.cardBy}>
-              {look.professional.displayName}
-              <span className={styles.cardHandle}>
-                @{look.professional.glowId}
-              </span>
+            <span className={styles.cardHandle}>
+              @{look.professional.glowId}
             </span>
           </span>
         </Link>
         {look.booking.eligible && (
-          <CardBooking look={look} href={href} signedIn={signedIn} />
+          <CardBooking look={look} signedIn={signedIn} />
         )}
       </div>
     </li>
-  );
-}
-
-function CardBooking({
-  look,
-  href,
-  signedIn,
-}: {
-  look: PublicLook;
-  href: string;
-  signedIn: boolean;
-}) {
-  const services = look.services.filter((service) => service.booking.eligible);
-  if (!services.length) return null;
-  const slots = look.booking.upcomingSlots ?? [];
-  const first = slots[0];
-  const moreHref = first
-    ? lookBookingHref(look.publicId, first.serviceId, { slot: first })
-    : undefined;
-  const bookHref =
-    services.length === 1
-      ? (moreHref ?? lookBookingHref(look.publicId, services[0]!.id))
-      : `${href}#book-this-look`;
-  const opening = look.booking.nextAvailableAt;
-  const bookingLink = (path: string) =>
-    signedIn ? path : bookingSignInHref(path);
-  const slotsByDay = new Map<string, LookOpening[]>();
-  for (const slot of slots) {
-    const day = dayKey(localDay(slot.timezone, Date.parse(slot.startsAt)));
-    const openings = slotsByDay.get(day);
-    if (openings) openings.push(slot);
-    else slotsByDay.set(day, [slot]);
-  }
-
-  return (
-    <div className={styles.cardBooking} data-world={look.world.slug}>
-      {first ? (
-        [...slotsByDay].map(([day, openings]) => {
-          const { timezone, startsAt } = openings[0]!;
-          const date = formatInZone(timezone, startsAt, {
-            weekday: "short",
-            month: "short",
-            day: "numeric",
-          });
-          return (
-            <div key={day} className={styles.cardSlotDay}>
-              <p className={styles.cardOpening}>
-                <time dateTime={day}>{date}</time>
-              </p>
-              <ul
-                className={styles.cardSlots}
-                aria-label={`${date} · ${zoneName(timezone)}`}
-              >
-                {openings.map((slot) => {
-                  const time = formatTime(slot.timezone, slot.startsAt);
-                  const service =
-                    services.length > 1
-                      ? services.find(({ id }) => id === slot.serviceId)?.name
-                      : undefined;
-                  return (
-                    <li key={slot.startsAt}>
-                      <Link
-                        href={bookingLink(
-                          lookBookingHref(look.publicId, slot.serviceId, {
-                            slot,
-                            select: true,
-                          }),
-                        )}
-                        aria-label={
-                          service ? `${time} for ${service}` : undefined
-                        }
-                      >
-                        <time dateTime={slot.startsAt}>{time}</time>
-                      </Link>
-                      {service && <small>{service}</small>}
-                    </li>
-                  );
-                })}
-              </ul>
-            </div>
-          );
-        })
-      ) : opening ? (
-        <p className={styles.cardOpening}>
-          Next opening {formatOpening(opening)}
-        </p>
-      ) : null}
-      <div className={styles.cardActions}>
-        <ActionLink
-          href={bookingLink(bookHref)}
-          className={styles.cardBook}
-          aria-label={`Book ${look.title}`}
-        >
-          Book
-        </ActionLink>
-        {moreHref && (
-          <Link
-            href={bookingLink(moreHref)}
-            className={styles.cardSeeMore}
-            aria-label={`See more times for ${look.title}`}
-          >
-            See more
-          </Link>
-        )}
-      </div>
-    </div>
   );
 }
 

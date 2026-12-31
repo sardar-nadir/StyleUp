@@ -61,9 +61,15 @@ nobody edits an old copy. Links to your own GlowID use `ownGlowIdPath`, because
 
 `/glowfeed` is the app's home: the onboarding welcome and the client GlowID
 link to it. It reads `GET /api/v1/feed?world=hair` (the MVP feed is Hair only),
-newest first, 12 per page with infinite scroll. Cards are white with a 4:5
-photo, the Look title in the display face, the professional and an advisory
-next opening. Look photos are private R2 objects: each card asks
+newest first, 12 per page with infinite scroll. Cards are white and show a World
+badge, the Look title and the professional’s @GlowID. Phones show one card per
+row with 5:4 photos. Wider screens use 4:3 photos.
+Bookable cards offer seven dates starting today and a horizontal row of up to
+eight local appointment times. Choosing a time highlights it on the card. Book opens the
+Look’s booking flow with that selection, through sign-in for guests. See more
+opens the full time list for the selected date. Cards with multiple services
+preview the one with the next opening.
+Look photos are private R2 objects: each card asks
 `/api/v1/media/{id}` for a short-lived signed link only when it nears the
 screen, and links are reused until they near expiry, since each one is charged
 to the media budget.
@@ -97,9 +103,9 @@ not at all with reduced motion.
 
 ## Members only
 
-GlowFeed and its picks are public. Guests who choose Book, select a slot or
-open more booking times sign in as clients before continuing in the Look's
-booking steps. The service, date and selected time carry through sign-in.
+GlowFeed and its picks are public. Guests can pick a date and time on a card.
+Book and See more take them through client sign-in before opening the Look’s
+booking steps. Book carries the service, location, date and selected time.
 Explore uses `MembersOnly` to check the session and send guests to `/login`.
 
 Professionals share links to win clients, so public GlowIDs (`/glowid/{id}`),
