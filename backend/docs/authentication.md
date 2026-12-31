@@ -241,7 +241,7 @@ matrix is one file, `modules/auth/permissions.ts`.
 | `admin.users.disable`         |        |              |   ✓   |
 
 Phase 06 exposes user listing, user details and account disabling to verified
-administrators. Follow the [first administrator procedure](security.md#provision-the-first-administrator)
+administrators. Follow the [administrator procedure](security.md#provision-an-administrator)
 for role provisioning.
 
 An unrecognised role fails closed (treated as no session).

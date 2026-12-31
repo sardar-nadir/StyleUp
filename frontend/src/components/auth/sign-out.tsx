@@ -17,7 +17,8 @@ export function useSignOut(role?: Account["role"]) {
       await signOut();
       // Signing in again starts at GlowFeed, not where this session began.
       forgetReturn();
-      if (role) router.replace(`/login?role=${role.toLowerCase()}`);
+      if (role === "ADMIN") window.location.replace("/login");
+      else if (role) router.replace(`/login?role=${role.toLowerCase()}`);
       else window.location.reload();
     }, "We couldn’t sign you out. Try again.");
   return { leave, pending, error };

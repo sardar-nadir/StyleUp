@@ -44,9 +44,7 @@ export function OnboardingPage() {
   return (
     <ProtectedAccount area="onboarding">
       {(account) =>
-        account.role === "ADMIN" ? (
-          <AccountHome account={account} onboarding />
-        ) : account.role === "CLIENT" ? (
+        account.role === "CLIENT" ? (
           <ClientOnboarding account={account} />
         ) : (
           <Onboarding account={account} />

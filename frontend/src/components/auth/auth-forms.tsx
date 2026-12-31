@@ -93,7 +93,7 @@ type ContinueTo = "onboarding" | "account" | "bookings";
  * Where a signed-in person goes next: an unfinished step first, then the page
  * they were sent from, then the members' page they tried to open as a guest
  * (a booking only for clients), else GlowFeed. Their own GlowID is never
- * reopened, and admins, who have no feed of their own, get the account page.
+ * reopened, and verified administrators open the admin panel.
  */
 function signedInHome(
   account: Account,
@@ -101,7 +101,7 @@ function signedInHome(
   bookingReturn?: string,
 ) {
   const destination = accountDestination(account);
-  if (destination !== "/glowid" || account.role === "ADMIN") return destination;
+  if (destination !== "/glowid") return destination;
   if (continueTo === "onboarding") return "/onboarding";
   if (continueTo === "bookings" && account.role === "CLIENT")
     return "/bookings";

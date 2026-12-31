@@ -361,33 +361,45 @@ rejects administrator targets and commits account status, immediate session
 revocation and one `account.disabled` audit event together. Repeats preserve
 the original disabled timestamp. Bookings, media and GlowID records are kept.
 
-### Provision the first administrator
+### Provision an administrator
 
-Have the designated operator register a dedicated account through the normal
-Client sign-up flow, choose their own password and verify the email. Confirm
-ownership of the account and obtain its internal user UUID through an authorized
-owner lookup. Use the owner connection of the verified target database. In
-`psql`, enter that UUID when prompted and verify that exactly one row is
-returned. A zero-row result means the account failed the provisioning guards.
-The transaction revokes existing sessions so the operator signs in again.
+Confirm the designated operator controls the approved mailbox. For the
+`styleuptech@gmail.com` account, have the operator register a dedicated Client
+account with a password they choose and complete StyleUp's email verification
+from that inbox.
+If verification mail is unavailable, wait for working email delivery or use
+the existing Google sign-in flow if configured and it produces a verified
+account for that mailbox. Complete Client account selection before promotion.
+If the address already belongs to an account, confirm the operator controls
+its credentials and review linked providers before using it. Confirm ownership
+out of band and check the exact email, UUID, `email_verified`, active status and
+Client role through an approved owner lookup. Keep the owner connection outside
+the app runtime.
+
+After approval, connect `psql` to the verified production database and run the
+transaction below with the exact mailbox and reviewed UUID. Exactly one row
+indicates successful promotion. A zero-row result leaves the account unchanged
+and requires review. The transaction revokes existing sessions and records
+`account.admin_provisioned`. Have the operator sign in again and confirm
+StyleUp opens `/admin`.
 
 ```sql
 \prompt 'Verified account UUID: ' admin_user_id
+\prompt 'Verified account email: ' admin_email
 BEGIN;
 SET LOCAL lock_timeout = '5s';
-LOCK TABLE public.users IN SHARE ROW EXCLUSIVE MODE;
 WITH promoted AS (
   UPDATE public.users
   SET role = 'ADMIN', updated_at = now()
   WHERE id = :'admin_user_id'::uuid
+    AND email = lower(:'admin_email')
     AND role = 'CLIENT' AND status = 'active' AND email_verified
-    AND NOT EXISTS (SELECT 1 FROM public.users WHERE role = 'ADMIN')
   RETURNING id
 ), revoked AS (
   DELETE FROM public.sessions s USING promoted p WHERE s.user_id = p.id
 ), audited AS (
   INSERT INTO public.audit_logs (action, resource_type, resource_id)
-  SELECT 'account.admin_provisioned', 'user', id FROM promoted
+  SELECT 'account.admin_provisioned', 'user', id::text FROM promoted
 )
 SELECT id FROM promoted;
 COMMIT;

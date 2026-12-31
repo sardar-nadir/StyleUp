@@ -576,4 +576,5 @@ alreadyDisabled }`. Self-disable and other administrator targets return 409.
 
 All three routes require an active, verified administrator session. Guests
 receive 401 and other roles receive 403. The disable request requires the normal
-same-origin CSRF check.
+same-origin CSRF check. The optional reason is validated. Audit records whether
+it was supplied alongside the actor, target and revoked session count.

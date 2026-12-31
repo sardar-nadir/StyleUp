@@ -185,6 +185,8 @@ export const ownGlowIdPath = (account: Account | null | undefined) =>
 
 export function accountDestination(account: Account | null) {
   if (!account) return "/login";
+  if (account.role === "ADMIN")
+    return account.emailVerified ? "/admin" : "/verify-email";
   if (account.onboarding.accountTypeRequired) return "/signup";
   if (!account.emailVerified && account.emailVerificationRequired !== false)
     return "/verify-email";

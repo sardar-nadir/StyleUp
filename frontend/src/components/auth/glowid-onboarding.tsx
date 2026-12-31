@@ -63,7 +63,10 @@ export function ProtectedAccount({
   const router = useRouter();
   const state = useAccount();
   const destination = accountDestination(state.account ?? null);
-  const ready = state.account && destination === "/glowid";
+  const ready =
+    state.account &&
+    (destination === "/glowid" ||
+      (area === "account" && destination === "/admin"));
 
   useEffect(() => {
     if (state.account === undefined || ready) return;
@@ -524,23 +527,12 @@ function WorldStep({
 }
 
 /** The administrator's account. Clients and professionals have a GlowID home. */
-export function AccountHome({
-  account,
-  onboarding = false,
-}: {
-  account: Account;
-  onboarding?: boolean;
-}) {
+export function AccountHome({ account }: { account: Account }) {
   const router = useRouter();
   const task = useSubmit(true);
 
   return (
-    <AuthShell
-      member={!onboarding}
-      onboarding={onboarding}
-      title="Your StyleUp account"
-      description={account.name}
-    >
+    <AuthShell member title="Your StyleUp account" description={account.name}>
       <div className={styles.accountInfo}>
         <p>{account.email}</p>
         <p>Administrator account</p>

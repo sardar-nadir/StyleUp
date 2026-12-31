@@ -65,7 +65,7 @@ runtime limits and rollout checks.
    Confirm the private bucket and one-day staging-only lifecycle rule.
 4. Schedule [background jobs](database.md#production-background-jobs) on a
    trusted runner and monitor exit status, failed operations and backlog.
-5. [Provision the first administrator](security.md#provision-the-first-administrator)
+5. [Provision approved administrators](security.md#provision-an-administrator)
    using the owner procedure. Configure Resend before onboarding real users
    who need email verification or password recovery.
 

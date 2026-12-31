@@ -1,0 +1,400 @@
+.page {
+  min-height: 100svh;
+  background: linear-gradient(160deg, var(--color-lavender), transparent 350px)
+    var(--color-white);
+}
+
+.bar {
+  border-bottom: 1px solid var(--color-line);
+  background: var(--color-white);
+}
+
+.barInner,
+.main {
+  width: min(100% - 40px, 1120px);
+  margin-inline: auto;
+}
+
+.barInner {
+  display: flex;
+  min-height: 72px;
+  align-items: center;
+  gap: 12px;
+  padding-block: 8px;
+}
+
+.barLabel {
+  padding-inline-start: 12px;
+  border-inline-start: 1px solid var(--color-line);
+  color: var(--color-muted);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.signOut {
+  margin-inline-start: auto;
+}
+
+.main {
+  padding-block: clamp(32px, 6vw, 72px);
+}
+
+.main h1 {
+  font: var(--display-weight) clamp(42px, 7vw, 72px) / 1 var(--display);
+  letter-spacing: -0.035em;
+}
+
+.intro {
+  margin-top: 8px;
+  color: var(--color-muted);
+  font-size: 17px;
+}
+
+.filters {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 12px;
+  align-items: end;
+  margin-block: 26px 16px;
+}
+
+.filterField,
+.reasonField {
+  display: grid;
+  min-width: 0;
+  gap: 6px;
+  color: var(--color-body);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.filterField:first-child,
+.filters > button {
+  grid-column: 1 / -1;
+}
+
+.filters input,
+.filters select,
+.confirm textarea {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding: 10px 12px;
+  border: 1px solid var(--color-line);
+  border-radius: 10px;
+  background: var(--color-white);
+  color: var(--color-ink);
+  font-size: 16px;
+  font-weight: 400;
+}
+
+.filters select {
+  appearance: none;
+  padding-inline-end: 32px;
+}
+
+.filterField:has(select) {
+  position: relative;
+}
+
+.filterField:has(select)::after {
+  position: absolute;
+  inset-inline-end: 15px;
+  inset-block-end: 20px;
+  width: 7px;
+  height: 7px;
+  border: solid var(--color-muted);
+  border-width: 0 1px 1px 0;
+  transform: rotate(45deg);
+  pointer-events: none;
+  content: "";
+}
+
+.directory {
+  border: 1px solid var(--color-line);
+  border-radius: 16px;
+  background: var(--color-white);
+}
+
+.table {
+  width: 100%;
+  text-align: start;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+
+.table th,
+.table td {
+  padding: 12px 16px;
+  text-align: start;
+}
+
+.table th {
+  color: var(--color-muted);
+  font-weight: 700;
+}
+
+.table tbody tr {
+  border-top: 1px solid var(--color-line);
+}
+
+.identity {
+  overflow-wrap: anywhere;
+}
+
+.identity strong,
+.identity span {
+  display: block;
+}
+
+.identity strong {
+  font-size: 16px;
+}
+
+.identity span,
+.joined {
+  color: var(--color-muted);
+}
+
+.joinedLabel {
+  display: none;
+}
+
+.status {
+  display: inline-flex;
+  width: fit-content;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--world-skin-tint);
+  color: var(--world-skin-shade);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.status::before {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+  content: "";
+}
+
+.status[data-status="disabled"] {
+  background: var(--world-makeup-tint);
+  color: var(--world-makeup-shade);
+}
+
+.detailsButton {
+  min-height: 44px;
+  color: var(--world-eyes);
+  font-weight: 700;
+  text-align: start;
+  white-space: nowrap;
+}
+
+.detailsButton:hover:not(:disabled) {
+  text-decoration: underline;
+}
+
+.pagination {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 12px 16px;
+  border-top: 1px solid var(--color-line);
+  color: var(--color-muted);
+  font-size: 14px;
+}
+
+.pagination button {
+  padding-inline: 12px;
+}
+
+.message {
+  display: grid;
+  justify-items: start;
+  align-content: center;
+  gap: 10px;
+  padding: 24px;
+  color: var(--color-body);
+}
+
+.message h2,
+.dialogHeader h2,
+.detailTitle h3 {
+  color: var(--color-ink);
+  font: var(--display-weight) 24px / 1.15 var(--display);
+}
+
+.success {
+  margin-bottom: 12px;
+  padding: 12px 16px;
+  border-radius: 10px;
+  background: var(--world-skin-tint);
+  color: var(--world-skin-shade);
+}
+
+.dialog {
+  position: fixed;
+  inset: 0;
+  width: min(100% - 24px, 560px);
+  max-height: calc(100dvh - 32px);
+  margin: auto;
+  padding: clamp(16px, 5vw, 28px);
+  overflow-y: auto;
+  border: 1px solid var(--color-line);
+  border-radius: 20px;
+  background: var(--color-white);
+  color: var(--color-ink);
+  overscroll-behavior: contain;
+}
+
+.dialog::backdrop {
+  background: #11111580;
+}
+
+.dialogHeader,
+.detailTitle {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 14px;
+}
+
+.detailTitle {
+  margin-block: 12px 18px;
+  overflow-wrap: anywhere;
+}
+
+.detailTitle p,
+.detailFooter p {
+  color: var(--color-muted);
+}
+
+.details {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1px;
+  overflow: hidden;
+  border: 1px solid var(--color-line);
+  border-radius: 12px;
+  background: var(--color-line);
+}
+
+.details > div {
+  padding: 10px 12px;
+  background: var(--color-white);
+  overflow-wrap: anywhere;
+}
+
+.details dt {
+  color: var(--color-muted);
+  font-size: 13px;
+}
+
+.details dd {
+  font-weight: 600;
+}
+
+.userId {
+  grid-column: 1 / -1;
+}
+
+.detailFooter,
+.confirm {
+  margin-top: 20px;
+}
+
+.detailFooter:empty {
+  display: none;
+}
+
+.confirm {
+  display: grid;
+  gap: 16px;
+}
+
+.confirm textarea {
+  resize: vertical;
+}
+
+.reasonNote {
+  color: var(--color-muted);
+  font-size: 13px;
+  font-weight: 400;
+}
+
+.dialogActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.danger {
+  --world-accent: var(--world-makeup);
+}
+
+.dangerOutline {
+  color: var(--world-makeup-shade);
+}
+
+@media (min-width: 760px) {
+  .filters {
+    grid-template-columns:
+      minmax(0, 1fr) minmax(145px, 0.36fr) minmax(120px, 0.3fr)
+      auto;
+  }
+
+  .filterField:first-child,
+  .filters > button {
+    grid-column: auto;
+  }
+
+  .filters > button {
+    min-height: 44px;
+  }
+}
+
+@media (max-width: 679px) {
+  .table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .table,
+  .table tbody {
+    display: block;
+  }
+
+  .table tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 6px 12px;
+    align-items: center;
+    padding: 12px 16px 4px;
+  }
+
+  .table tbody tr:first-child {
+    border-top: 0;
+  }
+
+  .table td {
+    padding: 0;
+  }
+
+  .identity {
+    grid-column: span 2;
+  }
+
+  .joinedLabel {
+    display: inline;
+  }
+}
