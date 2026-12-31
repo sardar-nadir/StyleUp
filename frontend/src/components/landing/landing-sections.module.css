@@ -72,7 +72,6 @@
 
 .avatar img,
 .lookTile img,
-.snipTile img,
 .clip > img,
 .composerPhoto img,
 .profileLooks img {
@@ -302,7 +301,7 @@
   }
 }
 
-/* The three screens stay mounted and cross-fade. */
+/* Both screens stay mounted and cross-fade. */
 .screenPane {
   position: absolute;
   inset: 0;
@@ -340,8 +339,7 @@
   aspect-ratio: 3 / 4.8;
 }
 
-.lookTile .worldDot,
-.snipTile .worldDot {
+.lookTile .worldDot {
   position: absolute;
   top: 8px;
   left: 8px;
@@ -362,42 +360,6 @@
 @keyframes drift {
   to {
     translate: 0 -50%;
-  }
-}
-
-/* Snips: short clips in a tidy grid. */
-.snipsGrid {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 6px;
-  padding-inline: 8px;
-}
-
-.snipTile {
-  position: relative;
-  aspect-ratio: 9 / 12;
-  overflow: hidden;
-  border-radius: 14px;
-}
-
-.snipTime {
-  position: absolute;
-  bottom: 7px;
-  left: 7px;
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  padding: 3px 7px;
-  border-radius: 999px;
-  background: #0b0b12a6;
-  color: var(--color-white);
-  font-size: 10px;
-  font-weight: 650;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .screenPane[data-active] .snipTile {
-    animation: rise 900ms calc(var(--i) * 60ms) var(--ease-out) backwards;
   }
 }
 

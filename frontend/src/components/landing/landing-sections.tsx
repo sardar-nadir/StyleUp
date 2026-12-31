@@ -60,7 +60,6 @@ const ICON = {
   glow: "M12 3c.6 4.6 3.4 7.4 8 8-4.6.6-7.4 3.4-8 8-.6-4.6-3.4-7.4-8-8 4.6-.6 7.4-3.4 8-8Z",
   comment: "M5 5h14v10H9l-4 4V5Z",
   share: "M4 12v7h16v-7M12 4v11M8 8l4-4 4 4",
-  play: "M8 5v14l11-7L8 5Z",
   calendar: "M5 6h14v14H5zM5 10h14M9 4v4m6-4v4",
   check: "m5 12 5 5 9-10",
   image: "M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4M15 9h.01",
@@ -113,7 +112,7 @@ function SectionHead({
 
 /* ---------------------------------------------------------------- GlowFeed */
 
-const FEED_TABS = ["Looks", "GlowClips", "Snips"] as const;
+const FEED_TABS = ["Looks", "GlowClips"] as const;
 
 const LOOKS: { slug: Slug; src: string; tall?: boolean }[] = [
   { slug: "hair", src: PHOTO.braids, tall: true },
@@ -124,15 +123,6 @@ const LOOKS: { slug: Slug; src: string; tall?: boolean }[] = [
   { slug: "body", src: PHOTO.body },
   { slug: "hair", src: PHOTO.fade },
   { slug: "eyes", src: PHOTO.plum, tall: true },
-];
-
-const SNIPS: { slug: Slug; src: string; time: string }[] = [
-  { slug: "makeup", src: PHOTO.makeup, time: "0:14" },
-  { slug: "hair", src: PHOTO.barber, time: "0:21" },
-  { slug: "nails", src: PHOTO.nailArt, time: "0:09" },
-  { slug: "skin", src: PHOTO.glow, time: "0:18" },
-  { slug: "eyes", src: PHOTO.plum, time: "0:12" },
-  { slug: "body", src: PHOTO.body, time: "0:16" },
 ];
 
 function FeedScreen({ tab }: { tab: (typeof FEED_TABS)[number] }) {
@@ -152,27 +142,6 @@ function FeedScreen({ tab }: { tab: (typeof FEED_TABS)[number] }) {
             </div>
           );
         })}
-      </div>
-    );
-  }
-
-  if (tab === "Snips") {
-    return (
-      <div className={styles.snipsGrid}>
-        {SNIPS.map(({ slug, src, time }, index) => (
-          <div
-            key={src}
-            className={styles.snipTile}
-            style={{ "--i": index } as CSSProperties}
-          >
-            <Portrait src={src} sizes="140px" />
-            <span className={styles.snipTime}>
-              <Icon d={ICON.play} size={10} />
-              {time}
-            </span>
-            <WorldDot slug={slug} />
-          </div>
-        ))}
       </div>
     );
   }
@@ -362,7 +331,7 @@ export function GlowFeedSection() {
         </SectionHead>
         <div
           className={styles.segmented}
-          style={{ "--tab": tab } as CSSProperties}
+          style={{ "--tab": tab, "--count": FEED_TABS.length } as CSSProperties}
           role="group"
           aria-label="Content in GlowFeed"
         >
@@ -441,6 +410,7 @@ export function GlowFeedSection() {
 /* ------------------------------------------------------------------ Create */
 
 const CREATE_WORLDS: Slug[] = ["hair"];
+const CREATE_FORMATS = ["Look", "GlowClip", "Snip"];
 
 export function CreateSection() {
   const motion = useMotionAllowed();
@@ -476,9 +446,9 @@ export function CreateSection() {
             <div className={styles.composerRow}>
               <small>Post as</small>
               <span className={styles.chips}>
-                {FEED_TABS.map((label, index) => (
+                {CREATE_FORMATS.map((label, index) => (
                   <span key={label} data-on={step >= 2 && index === 0}>
-                    {label === "Looks" ? "Look" : label.slice(0, -1)}
+                    {label}
                   </span>
                 ))}
               </span>
