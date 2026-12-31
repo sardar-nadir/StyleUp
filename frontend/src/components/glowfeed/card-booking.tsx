@@ -17,6 +17,7 @@ import {
 import { ActionLink } from "@/components/ui/action";
 import { bookingSignInHref } from "@/lib/return-path";
 
+import { BookingDatePicker } from "./booking-date-picker";
 import { lookBookingHref, type LookService, type PublicLook } from "./feed-api";
 import { useNearView } from "./feed-media";
 import styles from "./glowfeed.module.css";
@@ -190,46 +191,16 @@ function CardTimes({
   return (
     <>
       <div className={styles.cardSchedule}>
-        <div className={styles.cardDate}>
-          <svg
-            aria-hidden="true"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.8"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          >
-            <rect x="3.5" y="5.5" width="17" height="15" rx="2" />
-            <path d="M7.5 3.5v4m9-4v4m-13 2h17" />
-          </svg>
-          <select
-            aria-label={`Booking date for ${look.title}`}
-            value={selectedDate}
-            onChange={(event) => {
-              setDate(event.currentTarget.value);
-              setStart(undefined);
-              rail.current?.scrollTo({ left: 0 });
-            }}
-          >
-            {days.map((option) => (
-              <option key={dayKey(option)} value={dayKey(option)}>
-                {dateLabel(option)}
-              </option>
-            ))}
-          </select>
-          <svg
-            aria-hidden="true"
-            viewBox="0 0 16 16"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.8"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          >
-            <path d="m4 6 4 4 4-4" />
-          </svg>
-        </div>
+        <BookingDatePicker
+          title={look.title}
+          days={days}
+          day={day}
+          onChange={(next) => {
+            setDate(next);
+            setStart(undefined);
+            rail.current?.scrollTo({ left: 0 });
+          }}
+        />
         <span className={styles.cardTimeZone}>{zoneName(timezone)}</span>
       </div>
       {otherServices && <p className={styles.cardTimeZone}>{service.name}</p>}

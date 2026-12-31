@@ -429,7 +429,6 @@
   display: flex;
   height: 100%;
   flex-direction: column;
-  overflow: hidden;
   border-radius: 24px;
   background: var(--color-white);
   box-shadow:
@@ -448,6 +447,15 @@
     0 1px 0 #1111150f,
     0 26px 50px -26px #2a206080;
   translate: 0 -3px;
+}
+
+.cardLink {
+  overflow: hidden;
+}
+
+.card:has(.cardDate[open]) {
+  position: relative;
+  z-index: 2;
 }
 
 .cardLink:focus-visible,
@@ -472,6 +480,10 @@
   aspect-ratio: 4 / 3;
   overflow: hidden;
   background: #efedf5;
+}
+
+.lookCardLink .cardMedia {
+  border-radius: 24px 24px 0 0;
 }
 
 .cardMedia .worldTag {
@@ -539,8 +551,7 @@
   padding: 0 16px 14px;
 }
 
-.cardSchedule,
-.cardDate {
+.cardSchedule {
   display: flex;
   min-width: 0;
   flex-wrap: wrap;
@@ -550,35 +561,88 @@
 
 .cardDate {
   position: relative;
-  gap: 6px;
+  width: min(100%, 11rem);
   color: var(--world-accent);
 }
 
-.cardDate select {
-  align-self: stretch;
+.cardDateField {
+  display: grid;
   min-height: 44px;
-  appearance: none;
-  padding: 0 22px 0 24px;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  border: 1px solid var(--color-line);
+  border-radius: 12px;
+  background: var(--color-white);
+  font-size: 14px;
+  font-weight: 700;
+  list-style: none;
+  cursor: pointer;
+}
+
+.cardDateField::-webkit-details-marker {
+  display: none;
+}
+
+.cardDate[open] .cardDateField {
+  border-color: var(--world-accent);
+}
+
+.cardDateField svg {
+  width: 18px;
+  height: 18px;
+}
+
+.cardDateField svg:last-child {
+  width: 16px;
+}
+
+.cardDate[open] .cardDateField svg:last-child {
+  rotate: 180deg;
+}
+
+.cardDateOptions {
+  position: absolute;
+  z-index: 1;
+  inset-block-start: calc(100% + 6px);
+  inset-inline: 0;
+  max-height: min(21rem, 55svh);
+  overflow-y: auto;
+  margin: 0;
+  padding: 4px;
+  border: 1px solid var(--color-line);
+  border-radius: 12px;
+  background: var(--color-white);
+  box-shadow: 0 12px 26px -12px #11111540;
+  list-style: none;
+  overscroll-behavior: contain;
+}
+
+.cardDateOptions button {
+  width: 100%;
+  min-height: 44px;
+  padding: 6px 10px;
   border: 0;
   border-radius: 8px;
-  background: transparent;
-  color: inherit;
+  background: var(--color-white);
+  color: var(--color-ink);
   font-size: 14px;
+  text-align: start;
+}
+
+.cardDateOptions button[aria-pressed="true"],
+.cardDateOptions button:hover {
+  background: color-mix(in srgb, var(--world-accent) 9%, white);
+  color: var(--world-accent);
+}
+
+.cardDateOptions button[aria-pressed="true"] {
   font-weight: 700;
 }
 
-.cardDate svg {
-  position: absolute;
-  left: 0;
-  width: 18px;
-  height: 18px;
-  pointer-events: none;
-}
-
-.cardDate svg:last-child {
-  right: 0;
-  left: auto;
-  width: 16px;
+.cardDateOptions button:focus-visible {
+  outline-offset: -2px;
 }
 
 .cardTimeZone,
