@@ -42,6 +42,7 @@ export function AuthShell({
   accountPicker = false,
   member = false,
   credentials = false,
+  onboarding = false,
 }: {
   title: string;
   accent?: string;
@@ -53,6 +54,7 @@ export function AuthShell({
   /** Signed in: the app navbar instead of the public header. */
   member?: boolean;
   credentials?: boolean;
+  onboarding?: boolean;
 }) {
   const content = (
     <div
@@ -93,6 +95,12 @@ export function AuthShell({
       </div>
     </div>
   );
+  if (onboarding)
+    return (
+      <main className={styles.shell} data-onboarding>
+        {content}
+      </main>
+    );
   if (member)
     return (
       <MemberPage className={styles.shell}>

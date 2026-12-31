@@ -16,6 +16,10 @@
   display: grid;
 }
 
+.shell[data-onboarding] {
+  grid-template-rows: minmax(0, 1fr);
+}
+
 .header {
   display: flex;
   width: min(100% - 36px, 1320px);
@@ -637,26 +641,33 @@
 }
 
 @media (min-width: 1024px) {
-  .shell[data-credentials] {
+  .shell:is([data-credentials], [data-onboarding]) {
     --auth-edge: clamp(12px, 2.5svh, 26px);
     height: 100dvh;
     min-height: 0;
-    grid-template-rows: auto minmax(0, 1fr);
     overflow: clip;
+  }
+
+  .shell[data-credentials] {
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+
+  .shell[data-onboarding] {
+    --auth-edge: clamp(10px, 2svh, 26px);
   }
 
   .shell[data-credentials] .header {
     min-height: clamp(58px, 10svh, 83px);
   }
 
-  .shell[data-credentials] .split {
+  .shell:is([data-credentials], [data-onboarding]) .split {
     min-height: 0;
     grid-template-rows: minmax(0, 1fr);
     align-items: stretch;
     padding-block: var(--auth-edge);
   }
 
-  .shell[data-credentials] .art {
+  .shell:is([data-credentials], [data-onboarding]) .art {
     height: 100%;
     min-height: 0;
     max-width: 100%;
@@ -665,8 +676,8 @@
   }
 
   /* Short windows and form feedback can scroll within the form area. */
-  .shell[data-credentials] .split .panel,
-  .shell[data-credentials] .centered,
+  .shell:is([data-credentials], [data-onboarding]) .split .panel,
+  .shell:is([data-credentials], [data-onboarding]) .centered,
   .shell[data-credentials] .picker {
     display: grid;
     min-height: 0;
@@ -675,11 +686,11 @@
     overscroll-behavior: contain;
   }
 
-  .shell[data-credentials] .split .panel {
+  .shell:is([data-credentials], [data-onboarding]) .split .panel {
     padding: 8px 6px;
   }
 
-  .shell[data-credentials] .panel h1 {
+  .shell:is([data-credentials], [data-onboarding]) .panel h1 {
     font-size: clamp(34px, min(3.6vw, 6svh), 48px);
   }
 
@@ -706,6 +717,29 @@
 
   .shell[data-credentials] .choice {
     grid-template-rows: clamp(130px, 34svh, 270px) 1fr;
+  }
+
+  .shell[data-onboarding] .worldList {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    margin-top: clamp(10px, 1.8svh, 18px);
+  }
+
+  .shell[data-onboarding] .split {
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+    gap: clamp(24px, 4vw, 64px);
+  }
+
+  .shell[data-onboarding] .split .panel {
+    width: min(100%, 600px);
+  }
+
+  .shell[data-onboarding] .worldActions button {
+    min-height: 44px;
+  }
+
+  .shell[data-onboarding] .finish {
+    gap: clamp(8px, 1.3svh, 14px);
+    margin-top: clamp(12px, 2svh, 22px);
   }
 }
 

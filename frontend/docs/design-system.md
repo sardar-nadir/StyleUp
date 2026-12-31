@@ -197,7 +197,7 @@ steps now share the Look page's design. Code is in
   below, and Past with Book again. `/bookings/{id}` shows one appointment, its
   references and Cancel visit.
 - `MemberPage` supplies the shared navbar for signed-in app screens, including
-  GlowFeed, Explore, GlowID, onboarding, studio editors and booking. Desktop
+  GlowFeed, Explore, GlowID, studio editors and booking. Desktop
   places the wordmark on the left, destinations in the middle and Sign out on
   the right. Below 960px the header keeps only the wordmark and Sign out, and
   the full set of tabs, GlowID included, sits at the bottom. Clients get Bookings. Professionals get Appointments and Add
@@ -284,6 +284,8 @@ middle (the framed photo in a six-World ring, name, GlowID, then area and
 chosen Worlds as tinted chips), and "One GlowID. Six Beauty Worlds." in large
 white display type at the bottom. The card updates as the client answers and
 is hidden from assistive technology, since the form says the same. The Worlds grid becomes three columns, shorter on screens
-under 820px tall, and "You're in" splits into the photo and the greeting. The
-greeting uses the whole name, since names do not split reliably. Professionals
-keep the existing two-step onboarding.
+under 820px tall. "You're in" centers a compact card with the framed photo or
+initials, the full name, GlowID, and a button to continue. The onboarding
+route has no navigation bar. From 1024 px the page fits the viewport, with
+scrolling inside the active panel if the window or text size needs more room.
+Professionals choose their Worlds before continuing to their studio setup.

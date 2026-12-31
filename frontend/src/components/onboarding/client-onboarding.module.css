@@ -26,7 +26,7 @@
 .column {
   display: flex;
   width: min(100%, 440px);
-  min-height: calc(100svh - var(--bar, 0px));
+  min-height: 100svh;
   flex-direction: column;
   margin-inline: auto;
   padding: 16px 24px max(32px, env(safe-area-inset-bottom));
@@ -393,67 +393,63 @@
 /* ------------------------------------------------------------- Step 5 */
 
 .welcome {
-  position: relative;
-  display: flex;
-  width: min(100%, 440px);
-  min-height: calc(100svh - var(--bar, 0px));
-  flex-direction: column;
-  margin-inline: auto;
-  background: var(--color-paper);
-  color: var(--color-ink);
+  display: grid;
+  min-height: 100svh;
+  align-items: safe center;
+  justify-items: center;
+  padding: clamp(20px, 5svh, 48px) 20px;
 }
 
-.welcomePhoto {
-  position: relative;
-  height: 62svh;
-  flex: none;
-}
-
-.welcomePhoto img {
-  object-fit: cover;
-  object-position: 50% 25%;
-}
-
-/* The panel steps up into the photo on the left, leaving the photo to run
-   down the right edge. */
 .welcomePanel {
-  position: relative;
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  padding: 0 24px max(32px, env(safe-area-inset-bottom));
+  display: grid;
+  width: min(100%, 480px);
+  justify-items: center;
+  padding: clamp(24px, 4.5vw, 44px);
+  border: 1px solid var(--color-line);
+  border-radius: 28px;
+  background: var(--color-white);
+  box-shadow: 0 22px 56px -36px rgb(54 33 107 / 42%);
+  text-align: center;
 }
 
-.welcomePanel::before {
-  position: absolute;
-  top: -44px;
-  left: 0;
-  width: 86%;
-  height: 44px;
-  background: var(--color-paper);
-  content: "";
+.welcomePanel .cardRing {
+  width: clamp(72px, 12svh, 100px);
 }
 
-.welcomePanel .title {
-  position: relative;
-  margin-top: -26px;
+.welcomePanel .cardPortrait {
+  color: var(--world-eyes);
+  font: var(--display-weight) 32px / 1 var(--display);
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  .welcomePhoto img {
-    animation: welcome-photo 1.2s var(--ease-out) backwards;
-  }
-
-  .welcomePanel .title {
-    animation: step-in 900ms 250ms var(--ease-out) backwards;
-  }
+.welcomePanel .cardPortrait img {
+  object-fit: cover;
 }
 
-@keyframes welcome-photo {
-  from {
-    opacity: 0;
-    scale: 1.06;
-  }
+.welcomeTitle {
+  max-width: 100%;
+  margin-top: 22px;
+  font: var(--display-weight) clamp(32px, 4.5vw, 50px) / 1.06 var(--display);
+  font-variation-settings: var(--display-axes);
+  letter-spacing: -0.025em;
+  overflow-wrap: anywhere;
+  text-transform: none;
+  text-wrap: balance;
+}
+
+.welcomeHandle {
+  max-width: 100%;
+  margin-top: 8px;
+  color: var(--color-muted);
+  font-size: 15px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.welcomePanel .welcomeAction {
+  width: min(100%, 300px);
+  min-height: 50px;
+  margin-top: 26px;
+  border-radius: 999px;
 }
 
 /* ------------------------------------------------------------- Preview */
@@ -471,10 +467,9 @@
   /* The whole left half, edge to edge: the profile card, then the promise. */
   .aside {
     position: sticky;
-    top: var(--bar, 0px);
+    top: 0;
     display: flex;
-    height: calc(100svh - var(--bar, 0px));
-    min-height: 680px;
+    height: 100svh;
     flex-direction: column;
     justify-content: space-between;
     padding: 44px clamp(40px, 5vw, 88px) 52px;
@@ -486,7 +481,6 @@
 
   .column {
     width: min(100% - 64px, 480px);
-    min-height: calc(100svh - var(--bar, 0px));
     justify-content: center;
     padding: 40px 0;
   }
@@ -545,11 +539,11 @@
     padding-block: 32px 36px;
   }
 
-  .cardRing {
+  .aside .cardRing {
     width: 104px;
   }
 
-  .asideTitle {
+  .aside .asideTitle {
     font-size: clamp(34px, 2.8vw, 44px);
   }
 }
@@ -724,35 +718,79 @@
   }
 }
 
-/* ------------------------------------------------------------- Welcome, wide */
+@media (min-width: 1024px) {
+  .canvas {
+    --step-space: clamp(10px, 2svh, 22px);
+    height: 100dvh;
+    overflow: clip;
+  }
 
-@media (min-width: 960px) {
+  .screen {
+    height: 100%;
+    min-height: 0;
+    grid-template-rows: minmax(0, 1fr);
+  }
+
   .welcome {
-    display: grid;
-    width: 100%;
-    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    height: 100%;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
   }
 
-  .welcomePhoto {
-    height: auto;
-    min-height: calc(100svh - var(--bar, 0px));
+  .aside {
+    position: relative;
+    height: 100%;
+    padding-block: clamp(16px, 4svh, 44px);
   }
 
-  .welcomePanel {
-    justify-content: center;
-    padding: 64px clamp(40px, 6vw, 104px);
+  .aside .cardRing {
+    width: clamp(72px, 16svh, 132px);
   }
 
-  .welcomePanel::before {
-    display: none;
+  .aside .asideTitle {
+    font-size: clamp(30px, min(3.4vw, 6.2svh), 56px);
   }
 
-  .welcomePanel .title {
-    margin-top: 0;
-    font-size: clamp(56px, 5vw, 80px);
+  .card {
+    padding-block: clamp(14px, 3.4svh, 34px);
   }
 
-  .welcomePanel .footer {
-    width: min(100%, 380px);
+  /* Extra feedback or zoomed text can scroll inside the active panel. */
+  .column {
+    min-height: 0;
+    justify-content: safe center;
+    overflow-y: auto;
+    padding: var(--step-space) 6px;
+    overscroll-behavior: contain;
+  }
+
+  .progress p {
+    margin-top: clamp(7px, 1.4svh, 18px);
+  }
+
+  .title,
+  .portrait,
+  .photoActions,
+  .worlds {
+    margin-top: var(--step-space);
+  }
+
+  .title {
+    font-size: clamp(32px, min(3.6vw, 6.2svh), 56px);
+  }
+
+  .portrait {
+    width: clamp(118px, (100svh - 445px) * 0.76, 250px);
+    flex: none;
+  }
+
+  .zoom {
+    margin-top: clamp(8px, 1.4svh, 18px);
+  }
+
+  .footer {
+    gap: clamp(6px, 1.4svh, 14px);
+    padding-top: var(--step-space);
   }
 }

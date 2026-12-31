@@ -16,8 +16,8 @@ import {
 const noSubscription = () => () => {};
 
 import { Feedback, useSubmit } from "@/components/auth/auth-controls";
-import { MemberPage } from "@/components/glowfeed/glowfeed-header";
 import { WORLDS } from "@/components/landing/content";
+import { ActionButton } from "@/components/ui/action";
 import { isBookingPath, peekReturn } from "@/lib/return-path";
 import { request, write, type Account } from "@/lib/styleup-api";
 
@@ -37,28 +37,18 @@ import styles from "./client-onboarding.module.css";
 type Step = 2 | 3 | 4 | 5;
 const TOTAL_STEPS = 4;
 
-/** Launch areas offered as you type. Any city or ZIP code can still be saved. */
-const AREAS = [
+/** Suggested neighborhoods for the Brooklyn pilot. */
+const BROOKLYN_AREAS = [
   "Williamsburg, Brooklyn",
-  "Harlem, Manhattan",
-  "Astoria, Queens",
   "Bushwick, Brooklyn",
+  "Park Slope, Brooklyn",
   "Bed-Stuy, Brooklyn",
   "Crown Heights, Brooklyn",
-  "Park Slope, Brooklyn",
   "Fort Greene, Brooklyn",
-  "East Village, Manhattan",
-  "Lower East Side, Manhattan",
-  "SoHo, Manhattan",
-  "Chelsea, Manhattan",
-  "Upper West Side, Manhattan",
-  "Washington Heights, Manhattan",
-  "Long Island City, Queens",
-  "Jackson Heights, Queens",
-  "Flushing, Queens",
-  "Mott Haven, Bronx",
-  "Fordham, Bronx",
-  "St. George, Staten Island",
+  "Greenpoint, Brooklyn",
+  "Flatbush, Brooklyn",
+  "Bay Ridge, Brooklyn",
+  "Downtown Brooklyn",
 ];
 
 /** The same category image for every client. */
@@ -70,8 +60,6 @@ const WORLD_IMAGES: Record<string, string> = {
   eyes: "/styleup/hero-eyes.webp",
   body: "/styleup/hero-body.webp",
 };
-
-const FALLBACK_PORTRAIT = "/styleup/auth/client.webp";
 
 /**
  * The furthest step reached, kept in this browser so a refresh resumes there.
@@ -91,9 +79,9 @@ function savedStep(account: Account): Step {
 
 export function ClientOnboarding({ account }: { account: Account }) {
   return (
-    <MemberPage className={styles.canvas}>
+    <div className={styles.canvas}>
       <Steps account={account} />
-    </MemberPage>
+    </div>
   );
 }
 
@@ -129,6 +117,9 @@ function Steps({ account }: { account: Account }) {
   }, []);
 
   useEffect(() => () => photo && URL.revokeObjectURL(photo.url), [photo]);
+  useEffect(() => {
+    if (savedPortrait) return () => URL.revokeObjectURL(savedPortrait);
+  }, [savedPortrait]);
 
   function go(next: Step) {
     setStep(next);
@@ -149,7 +140,8 @@ function Steps({ account }: { account: Account }) {
     return (
       <Welcome
         name={account.name}
-        portrait={savedPortrait ?? FALLBACK_PORTRAIT}
+        glowId={account.glowId}
+        portrait={savedPortrait}
       />
     );
   }
@@ -496,12 +488,13 @@ function LocationStep({
   const task = useSubmit(true);
   const inputId = useId();
   const listId = useId();
+  const hintId = `${inputId}-hint`;
   const query = city.trim().toLowerCase();
   const suggestions = useMemo(
     () =>
       (query
-        ? AREAS.filter((area) => area.toLowerCase().includes(query))
-        : AREAS
+        ? BROOKLYN_AREAS.filter((area) => area.toLowerCase().includes(query))
+        : BROOKLYN_AREAS
       ).slice(0, 3),
     [query],
   );
@@ -521,6 +514,9 @@ function LocationStep({
       }}
     >
       <Heading>Where are you?</Heading>
+      <p id={hintId} className={styles.description}>
+        We’re starting in Brooklyn. You can enter any city or ZIP code.
+      </p>
       <label className={styles.label} htmlFor={inputId}>
         City or ZIP code
       </label>
@@ -532,9 +528,14 @@ function LocationStep({
         autoComplete="address-level2"
         placeholder="Williamsburg, Brooklyn"
         aria-controls={listId}
+        aria-describedby={hintId}
         onChange={(event) => onCity(event.currentTarget.value)}
       />
-      <ul id={listId} className={styles.suggestions} aria-label="Suggestions">
+      <ul
+        id={listId}
+        className={styles.suggestions}
+        aria-label="Brooklyn suggestions"
+      >
         {suggestions.map((area) => (
           <li key={area}>
             <button
@@ -655,7 +656,15 @@ function WorldsStep({
 
 /* ------------------------------------------------------------- Step 5 */
 
-function Welcome({ name, portrait }: { name: string; portrait: string }) {
+function Welcome({
+  name,
+  glowId,
+  portrait,
+}: {
+  name: string;
+  glowId: string | null;
+  portrait?: string;
+}) {
   const router = useRouter();
   // The page they tried to open as a guest, often a booking, read after
   // hydration (storage is client-only).
@@ -666,39 +675,42 @@ function Welcome({ name, portrait }: { name: string; portrait: string }) {
   );
   // The whole name: names do not reliably split into a first and last part.
   const display = name.trim();
+  const initials = display
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((part) => Array.from(part)[0]?.toUpperCase() ?? "")
+    .join("");
   return (
     <main className={styles.welcome}>
-      <div className={styles.welcomePhoto}>
-        <Image
-          src={portrait}
-          alt=""
-          fill
-          priority
-          unoptimized={portrait.startsWith("blob:")}
-          sizes="(min-width: 960px) 55vw, (min-width: 480px) 440px, 100vw"
-        />
-      </div>
       <div className={styles.welcomePanel}>
-        <h1 id="onboarding-heading" className={styles.title} tabIndex={-1}>
-          {display ? (
-            <>
-              You’re in,
-              <br />
-              {display}.
-            </>
-          ) : (
-            "You’re in."
-          )}
+        <span className={styles.cardRing} aria-hidden="true">
+          <span className={styles.cardPortrait}>
+            {portrait ? (
+              <Image src={portrait} alt="" fill unoptimized />
+            ) : (
+              initials || "S"
+            )}
+          </span>
+        </span>
+        <h1
+          id="onboarding-heading"
+          className={styles.welcomeTitle}
+          tabIndex={-1}
+        >
+          {display ? `You’re in, ${display}.` : "You’re in."}
         </h1>
-        <div className={styles.footer}>
-          <PrimaryButton onClick={() => router.push(back ?? "/glowfeed")}>
-            {!back
-              ? "Open GlowFeed"
-              : isBookingPath(back)
-                ? "Continue booking"
-                : "Continue"}
-          </PrimaryButton>
-        </div>
+        {glowId && <p className={styles.welcomeHandle}>@{glowId}</p>}
+        <ActionButton
+          variant="signature"
+          className={styles.welcomeAction}
+          onClick={() => router.push(back ?? "/glowfeed")}
+        >
+          {!back
+            ? "Open GlowFeed"
+            : isBookingPath(back)
+              ? "Continue booking"
+              : "Continue"}
+        </ActionButton>
       </div>
     </main>
   );

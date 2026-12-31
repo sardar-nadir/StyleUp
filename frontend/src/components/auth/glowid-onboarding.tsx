@@ -85,6 +85,7 @@ export function ProtectedAccount({
 
   return (
     <AuthShell
+      onboarding={area === "onboarding"}
       title={
         area === "onboarding" ? "Set up your GlowID" : "Your StyleUp account"
       }
@@ -114,7 +115,7 @@ export function Onboarding({ account }: { account: Account }) {
   if (professional)
     return (
       <AuthShell
-        member
+        onboarding
         role="PROFESSIONAL"
         progress={{ current: 1, total: SETUP.length }}
         title="Find your Beauty Worlds"
@@ -126,7 +127,7 @@ export function Onboarding({ account }: { account: Account }) {
 
   return (
     <AuthShell
-      member
+      onboarding
       role="CLIENT"
       progress={{ current: step, total: 2 }}
       title={step === 1 ? "Where are you based?" : "Find your Beauty Worlds"}
@@ -523,12 +524,23 @@ function WorldStep({
 }
 
 /** The administrator's account. Clients and professionals have a GlowID home. */
-export function AccountHome({ account }: { account: Account }) {
+export function AccountHome({
+  account,
+  onboarding = false,
+}: {
+  account: Account;
+  onboarding?: boolean;
+}) {
   const router = useRouter();
   const task = useSubmit(true);
 
   return (
-    <AuthShell member title="Your StyleUp account" description={account.name}>
+    <AuthShell
+      member={!onboarding}
+      onboarding={onboarding}
+      title="Your StyleUp account"
+      description={account.name}
+    >
       <div className={styles.accountInfo}>
         <p>{account.email}</p>
         <p>Administrator account</p>
