@@ -23,4 +23,5 @@ export const adminUserParams = z.strictObject({ userId: z.uuid() });
 export const adminDisableSchema = z.strictObject({
   reason: multiLineOrNull(500).optional(),
 });
+export const adminReactivateSchema = z.strictObject({});
 export type AdminUsersQuery = z.output<typeof adminUsersQuerySchema>;

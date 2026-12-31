@@ -69,8 +69,25 @@
 }
 
 .filterField:first-child,
-.filters > button {
+.filterActions {
   grid-column: 1 / -1;
+}
+
+.filterActions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.filterActions button {
+  padding-inline: 12px;
+}
+
+.counts {
+  margin-bottom: 10px;
+  color: var(--color-muted);
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
 }
 
 .filters input,
@@ -350,11 +367,11 @@
   }
 
   .filterField:first-child,
-  .filters > button {
+  .filterActions {
     grid-column: auto;
   }
 
-  .filters > button {
+  .filterActions button {
     min-height: 44px;
   }
 }

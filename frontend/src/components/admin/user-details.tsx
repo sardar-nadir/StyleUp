@@ -21,17 +21,17 @@ import styles from "./admin.module.css";
 export function UserDetails({
   userId,
   onClose,
-  onDisabled,
+  onAccountUpdated,
   onAccessLost,
 }: {
   userId: string;
   onClose: () => void;
-  onDisabled: (name: string) => void;
+  onAccountUpdated: (name: string, action: "disable" | "reactivate") => void;
   onAccessLost: (destination: string) => void;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const keep = useRef<HTMLButtonElement>(null);
-  const disable = useRef<HTMLButtonElement>(null);
+  const accountAction = useRef<HTMLButtonElement>(null);
   const [revision, setRevision] = useState(0);
   const [confirming, setConfirming] = useState(false);
   const task = useSubmit();
@@ -47,6 +47,9 @@ export function UserDetails({
   }, [confirming]);
 
   const user = result.status === "ready" ? result.data.data : undefined;
+  const reactivating = user?.status === "disabled";
+  const action = reactivating ? "reactivate" : "disable";
+  const actionLabel = reactivating ? "Reactivate account" : "Disable account";
   const blocked =
     result.status === "error" ? accessDestination(result.error) : undefined;
 
@@ -62,7 +65,7 @@ export function UserDetails({
     >
       <div className={styles.dialogHeader}>
         <h2 id="admin-account-title">
-          {confirming ? "Disable account?" : "Account details"}
+          {confirming ? `${actionLabel}?` : "Account details"}
         </h2>
         <button
           className={styles.detailsButton}
@@ -107,7 +110,7 @@ export function UserDetails({
                 async (fields) => {
                   const reason = String(fields.get("reason") ?? "").trim();
                   try {
-                    await write(`${path}/disable`, reason ? { reason } : {});
+                    await write(`${path}/${action}`, reason ? { reason } : {});
                   } catch (error) {
                     const destination = accessDestination(error);
                     if (!destination) throw error;
@@ -115,30 +118,34 @@ export function UserDetails({
                     return;
                   }
                   dialog.current?.close();
-                  onDisabled(user.name);
+                  onAccountUpdated(user.name, action);
                 },
-                "We couldn’t disable this account. Try again.",
+                `We couldn’t ${action} this account. Try again.`,
               )
             }
           >
             <p>
-              <strong>{user.name}</strong> will be signed out of all devices and
-              blocked from signing in.
+              <strong>{user.name}</strong>{" "}
+              {reactivating
+                ? "will be able to sign in again."
+                : "will be signed out of all devices and blocked from signing in."}
             </p>
-            <div className={styles.reasonField}>
-              <label htmlFor="admin-disable-reason">Reason (optional)</label>
-              <textarea
-                id="admin-disable-reason"
-                name="reason"
-                rows={3}
-                maxLength={500}
-                readOnly={task.pending}
-                aria-describedby="admin-reason-note"
-              />
-              <span id="admin-reason-note" className={styles.reasonNote}>
-                The audit log records whether you provided a reason.
-              </span>
-            </div>
+            {!reactivating && (
+              <div className={styles.reasonField}>
+                <label htmlFor="admin-disable-reason">Reason (optional)</label>
+                <textarea
+                  id="admin-disable-reason"
+                  name="reason"
+                  rows={3}
+                  maxLength={500}
+                  readOnly={task.pending}
+                  aria-describedby="admin-reason-note"
+                />
+                <span id="admin-reason-note" className={styles.reasonNote}>
+                  The audit log records whether you provided a reason.
+                </span>
+              </div>
+            )}
             <Feedback error={task.error} />
             <div className={styles.dialogActions}>
               <ActionButton
@@ -148,17 +155,21 @@ export function UserDetails({
                 onClick={() => {
                   task.setError("");
                   setConfirming(false);
-                  requestAnimationFrame(() => disable.current?.focus());
+                  requestAnimationFrame(() => accountAction.current?.focus());
                 }}
               >
-                Keep account active
+                {reactivating ? "Keep account disabled" : "Keep account active"}
               </ActionButton>
               <ActionButton
                 type="submit"
-                className={styles.danger}
+                className={reactivating ? undefined : styles.danger}
                 disabled={task.pending}
               >
-                {task.pending ? "Disabling…" : "Disable account"}
+                {task.pending
+                  ? reactivating
+                    ? "Reactivating…"
+                    : "Disabling…"
+                  : actionLabel}
               </ActionButton>
             </div>
           </form>
@@ -211,16 +222,14 @@ export function UserDetails({
               {user.role === "ADMIN" ? (
                 <p>Administrator accounts are protected from disabling.</p>
               ) : (
-                user.status === "active" && (
-                  <ActionButton
-                    ref={disable}
-                    variant="outline"
-                    className={styles.dangerOutline}
-                    onClick={() => setConfirming(true)}
-                  >
-                    Disable account
-                  </ActionButton>
-                )
+                <ActionButton
+                  ref={accountAction}
+                  variant="outline"
+                  className={reactivating ? undefined : styles.dangerOutline}
+                  onClick={() => setConfirming(true)}
+                >
+                  {actionLabel}
+                </ActionButton>
               )}
             </div>
           </>

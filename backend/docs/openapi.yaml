@@ -241,7 +241,7 @@ paths:
                       type: array,
                       items: { $ref: "#/components/schemas/AdminUser" },
                     }
-                  meta: { $ref: "#/components/schemas/Phase03PageMeta" }
+                  meta: { $ref: "#/components/schemas/AdminUsersPageMeta" }
         "400": { $ref: "#/components/responses/BadRequest" }
         "401": { $ref: "#/components/responses/Unauthorized" }
         "403": { $ref: "#/components/responses/ForbiddenOrUnverified" }
@@ -299,6 +299,42 @@ paths:
                     properties:
                       alreadyDisabled: { type: boolean }
                       sessionsRevoked: { type: integer, minimum: 0 }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/ForbiddenOrUnverified" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { description: Administrator target refused. }
+        "422": { $ref: "#/components/responses/Validation" }
+        "429": { $ref: "#/components/responses/RateLimited" }
+  /api/v1/admin/users/{userId}/reactivate:
+    parameters:
+      - { $ref: "#/components/parameters/AdminUserId" }
+    post:
+      tags: [Admin]
+      summary: Reactivate a disabled client or professional account
+      description: Verified administrators only. Idempotent. Clears the disabled timestamp. Users sign in again with a new session.
+      requestBody:
+        content:
+          application/json:
+            schema: { type: object, additionalProperties: false }
+      responses:
+        "200":
+          description: Account is active
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    type: object
+                    required: [changed]
+                    properties:
+                      changed:
+                        {
+                          type: boolean,
+                          description: Whether the account was reactivated by this request.,
+                        }
         "400": { $ref: "#/components/responses/BadRequest" }
         "401": { $ref: "#/components/responses/Unauthorized" }
         "403": { $ref: "#/components/responses/ForbiddenOrUnverified" }
@@ -2773,6 +2809,20 @@ components:
         glowId: { type: [string, "null"] }
         createdAt: { type: string, format: date-time }
         disabledAt: { type: [string, "null"], format: date-time }
+    AdminUsersPageMeta:
+      allOf:
+        - { $ref: "#/components/schemas/Phase03PageMeta" }
+        - type: object
+          required: [totalCount, filteredCount]
+          properties:
+            totalCount:
+              { type: integer, minimum: 0, description: All registered users. }
+            filteredCount:
+              {
+                type: integer,
+                minimum: 0,
+                description: Users matching the filters across every page.,
+              }
     DiscoveryProfessional:
       type: object
       required:

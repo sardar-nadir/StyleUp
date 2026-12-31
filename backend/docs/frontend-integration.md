@@ -567,14 +567,21 @@ A known World with no matching professionals returns an empty page.
 - `GET /api/v1/admin/users` accepts `q` (name or email substring, 2–120
   characters), `role`, `status`, `from`, `to`, `limit` and `cursor`. Dates filter
   registration time, inclusive at `from` and exclusive at `to`. Results are
-  newest first, with the user ID breaking ties.
+  newest first, with the user ID breaking ties. `meta.totalCount` is the total
+  number of users. `meta.filteredCount` counts all users matching the filters
+  across pages.
 - `GET /api/v1/admin/users/{userId}` returns registration and account details.
 - `POST /api/v1/admin/users/{userId}/disable` accepts an optional JSON
   `{ reason }` up to 500 characters and returns `{ sessionsRevoked,
 alreadyDisabled }`. Self-disable and other administrator targets return 409.
   Repeat calls are safe. Existing appointments and identity are preserved.
+- `POST /api/v1/admin/users/{userId}/reactivate` accepts an empty body or `{}`.
+  It restores sign-in and clears the disabled timestamp for a disabled client
+  or professional. It returns `{ changed: true }` for a reactivation or
+  `{ changed: false }` if the account is already active. Reactivated users sign
+  in again. Administrator targets return 409 and deleted accounts return 404.
 
-All three routes require an active, verified administrator session. Guests
-receive 401 and other roles receive 403. The disable request requires the normal
-same-origin CSRF check. The optional reason is validated. Audit records whether
-it was supplied alongside the actor, target and revoked session count.
+All routes require an active, verified administrator session. Guests receive
+401 and other roles receive 403. Account changes require the normal same-origin
+CSRF check. The optional disable reason is validated. Audit records whether it
+was supplied alongside the actor, target and revoked session count.

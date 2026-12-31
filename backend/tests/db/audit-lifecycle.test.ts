@@ -349,9 +349,12 @@ describe.skipIf(!dbEnabled)("account lifecycle (disable / reactivate)", () => {
     const routes: string[] = [];
     for await (const file of glob("src/app/api/**/route.ts")) routes.push(file);
     expect(
-      routes.filter((r) => /admin|disable|role|status/i.test(r)).sort(),
+      routes
+        .filter((r) => /admin|disable|reactivate|role|status/i.test(r))
+        .sort(),
     ).toEqual([
       "src/app/api/v1/admin/users/[userId]/disable/route.ts",
+      "src/app/api/v1/admin/users/[userId]/reactivate/route.ts",
       "src/app/api/v1/admin/users/[userId]/route.ts",
       "src/app/api/v1/admin/users/route.ts",
       "src/app/api/v1/admin/waitlist/route.ts",

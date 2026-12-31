@@ -21,7 +21,7 @@ email endpoint details.
 | Image uploads and retrieval    | `/media/uploads`, `/media/{mediaId}/complete`, `/media/{mediaId}`                                                                                                         |
 | Availability and booking entry | `/professionals/{identifier}/availability`, and under each public service `/availability` and `/booking`. Look entry at `/looks/{lookId}/booking/{serviceId}`             |
 | Appointment management         | `/bookings`, `/bookings/{bookingId}`, its `/confirm`, `/cancel`, `/complete`, `/no-show` operations, and `/references/{mediaId}`                                          |
-| Administration                 | `/admin/users`, `/admin/users/{userId}`, `/admin/users/{userId}/disable`                                                                                                  |
+| Administration                 | `/admin/users`, `/admin/users/{userId}`, `/admin/users/{userId}/disable`, `/admin/users/{userId}/reactivate`                                                              |
 
 ## Integrating screens
 

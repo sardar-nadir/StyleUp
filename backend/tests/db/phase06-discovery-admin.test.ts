@@ -3,6 +3,7 @@ import { afterAll, beforeEach, describe, expect, it } from "vitest";
 import * as admin from "@/app/api/v1/admin/users/route";
 import * as user from "@/app/api/v1/admin/users/[userId]/route";
 import * as disable from "@/app/api/v1/admin/users/[userId]/disable/route";
+import * as reactivate from "@/app/api/v1/admin/users/[userId]/reactivate/route";
 import * as booking from "@/app/api/v1/bookings/route";
 import * as discovery from "@/app/api/v1/discovery/professionals/route";
 import * as feed from "@/app/api/v1/feed/route";
@@ -52,6 +53,12 @@ const disableUser = (userId: string, cookie?: string, reason?: string) =>
     cookie,
     params: { userId },
     body: reason === undefined ? undefined : { reason },
+  });
+const reactivateUser = (userId: string, cookie?: string, body?: object) =>
+  api(reactivate.POST, "POST", adminPath + "/" + userId + "/reactivate", {
+    cookie,
+    params: { userId },
+    body,
   });
 
 async function account(
@@ -449,6 +456,12 @@ describe.skipIf(!dbEnabled)("Phase 06 discovery and minimal admin", () => {
     expect(results.data).toMatchObject([
       { id: client.id, email: client.email, role: "CLIENT" },
     ]);
+    expect(results.meta).toMatchObject({ totalCount: 3, filteredCount: 1 });
+    const empty = await json(
+      await adminList(adminActor.cookie, { q: "nonexistent" }),
+    );
+    expect(empty.data).toEqual([]);
+    expect(empty.meta).toMatchObject({ totalCount: 3, filteredCount: 0 });
     const detail = await json(await adminDetail(client.id, adminActor.cookie));
     expect(Object.keys(detail.data).sort()).toEqual([
       "createdAt",
@@ -464,14 +477,19 @@ describe.skipIf(!dbEnabled)("Phase 06 discovery and minimal admin", () => {
     expect(
       (await adminDetail(crypto.randomUUID(), adminActor.cookie)).status,
     ).toBe(404);
-    const page = await json(await adminList(adminActor.cookie, { limit: "1" }));
+    const page = await json(
+      await adminList(adminActor.cookie, { limit: "1", q: "StyleUp" }),
+    );
     const next = await json(
       await adminList(adminActor.cookie, {
         limit: "1",
+        q: "StyleUp",
         cursor: page.meta.nextCursor,
       }),
     );
     expect(page.data[0].id).not.toBe(next.data[0].id);
+    expect(page.meta).toMatchObject({ totalCount: 3, filteredCount: 2 });
+    expect(next.meta).toMatchObject({ totalCount: 3, filteredCount: 2 });
     const audits = await sql(
       "SELECT action,resource_id,metadata FROM audit_logs WHERE actor_user_id=$1 AND action LIKE 'admin.%'",
       [adminActor.id],
@@ -487,6 +505,64 @@ describe.skipIf(!dbEnabled)("Phase 06 discovery and minimal admin", () => {
       metadata: { returned: 1 },
     });
     expect(JSON.stringify(audits.rows)).not.toContain(client.email);
+  });
+
+  it("allows only verified administrators to reactivate disabled public accounts and audits the change once", async () => {
+    const actor = await account("ADMIN");
+    const unverified = await account("ADMIN");
+    const target = await account("CLIENT");
+    const professional = await account("PROFESSIONAL");
+    await sql("UPDATE users SET email_verified=false WHERE id=$1", [
+      unverified.id,
+    ]);
+    expect((await reactivateUser(target.id)).status).toBe(401);
+    expect((await reactivateUser(target.id, target.cookie)).status).toBe(403);
+    expect((await reactivateUser(target.id, professional.cookie)).status).toBe(
+      403,
+    );
+    const denied = await reactivateUser(target.id, unverified.cookie);
+    expect(denied.status).toBe(403);
+    expect((await json(denied)).error.code).toBe("EMAIL_NOT_VERIFIED");
+    expect(
+      (await reactivateUser(target.id, actor.cookie, { role: "ADMIN" })).status,
+    ).toBe(422);
+    expect((await reactivateUser(actor.id, actor.cookie)).status).toBe(409);
+    expect(
+      (await reactivateUser(crypto.randomUUID(), actor.cookie)).status,
+    ).toBe(404);
+    expect((await disableUser(target.id, actor.cookie)).status).toBe(200);
+    expect((await login(target.email)).response.status).toBe(403);
+
+    const outcomes = await Promise.all([
+      reactivateUser(target.id, actor.cookie),
+      reactivateUser(target.id, actor.cookie),
+    ]);
+    expect(outcomes.map(({ status }) => status)).toEqual([200, 200]);
+    const changes = await Promise.all(outcomes.map(json));
+    expect(changes.map(({ data }) => data.changed)).toContain(true);
+    expect(changes.map(({ data }) => data.changed)).toContain(false);
+    const detail = await json(await adminDetail(target.id, actor.cookie));
+    expect(detail.data).toMatchObject({
+      status: "active",
+      disabledAt: null,
+      role: "CLIENT",
+    });
+    expect(
+      (await api(me.GET, "GET", "/api/v1/users/me", { cookie: target.cookie }))
+        .status,
+    ).toBe(401);
+    expect((await login(target.email)).response.status).toBe(200);
+    const audits = await sql(
+      "SELECT actor_user_id, resource_id FROM audit_logs WHERE action='account.reactivated' AND resource_id=$1",
+      [target.id],
+    );
+    expect(audits.rows).toEqual([
+      { actor_user_id: actor.id, resource_id: target.id },
+    ]);
+
+    expect((await disableUser(target.id, actor.cookie)).status).toBe(200);
+    await sql("UPDATE users SET deleted_at=now() WHERE id=$1", [target.id]);
+    expect((await reactivateUser(target.id, actor.cookie)).status).toBe(404);
   });
 
   it("blocks admin targets, disables once, revokes sessions and preserves booking and media history", async () => {

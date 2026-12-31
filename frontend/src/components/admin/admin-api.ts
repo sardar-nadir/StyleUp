@@ -18,7 +18,11 @@ export type AdminUser = {
 
 export type UserPage = {
   data: AdminUser[];
-  meta: { nextCursor: string | null };
+  meta: {
+    nextCursor: string | null;
+    totalCount?: number;
+    filteredCount?: number;
+  };
 };
 
 export const roleLabels = {

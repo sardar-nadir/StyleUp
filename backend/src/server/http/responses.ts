@@ -8,7 +8,7 @@ export function ok<T>(data: T, init?: ResponseInit): Response {
 }
 
 /** A page of results. See docs/api-conventions.md. */
-export function okPage<T>(items: T[], meta: PageMeta): Response {
+export function okPage<T, M extends PageMeta>(items: T[], meta: M): Response {
   return Response.json({ data: items, meta } satisfies ApiSuccess<T[]>);
 }
 

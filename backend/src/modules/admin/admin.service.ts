@@ -3,7 +3,10 @@ import "server-only";
 import { z } from "zod";
 
 import { recordAuditBestEffort } from "@/modules/audit/audit.service";
-import { disableAccount } from "@/modules/auth/account-lifecycle.service";
+import {
+  disableAccount,
+  reactivateAccount,
+} from "@/modules/auth/account-lifecycle.service";
 import { assertPermission, type AuthUser } from "@/modules/auth/authorization";
 import {
   buildPage,
@@ -35,7 +38,7 @@ export async function getAdminUsers(
   const after = query.cursor
     ? decodeCursor(query.cursor, cursorSchema)
     : undefined;
-  const rows = await listAdminUsers(query, after);
+  const { rows, counts } = await listAdminUsers(query, after);
   const page = buildPage(rows, query.limit, ({ user, cursorTime }) =>
     encodeCursor([cursorTime, user.id]),
   );
@@ -50,6 +53,7 @@ export async function getAdminUsers(
   return {
     items: page.items.map(({ user }) => toDto(user)),
     nextCursor: page.nextCursor,
+    counts,
   };
 }
 
@@ -72,4 +76,4 @@ export async function getAdminUser(
   return toDto(user);
 }
 
-export { disableAccount };
+export { disableAccount, reactivateAccount };

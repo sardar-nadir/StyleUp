@@ -17,5 +17,6 @@ export const GET = createRouteHandler(async ({ request, requestId }) => {
   return okPage(page.items, {
     limit: query.limit,
     nextCursor: page.nextCursor,
+    ...page.counts,
   });
 });

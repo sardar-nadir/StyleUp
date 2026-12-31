@@ -1,6 +1,6 @@
 import "server-only";
 
-import { and, eq } from "drizzle-orm";
+import { and, eq, isNull, ne } from "drizzle-orm";
 
 import { getDb } from "@/infrastructure/db/client";
 import { sessions, users } from "@/infrastructure/db/schema";
@@ -102,17 +102,30 @@ export async function reactivateAccount({
     const updated = await tx
       .update(users)
       .set({ status: "active", disabledAt: null })
-      .where(and(eq(users.id, targetUserId), eq(users.status, "disabled")))
+      .where(
+        and(
+          eq(users.id, targetUserId),
+          eq(users.status, "disabled"),
+          ne(users.role, "ADMIN"),
+          isNull(users.deletedAt),
+        ),
+      )
       .returning({ id: users.id });
     if (updated.length === 0) {
-      const [exists] = await tx
-        .select({ id: users.id })
+      const [target] = await tx
+        .select({ role: users.role, deletedAt: users.deletedAt })
         .from(users)
         .where(eq(users.id, targetUserId))
         .limit(1);
-      if (!exists) throw new NotFoundError();
+      if (!target || target.deletedAt) throw new NotFoundError();
+      if (target.role === "ADMIN") {
+        throw new ConflictError(
+          "Administrator accounts cannot be reactivated here",
+        );
+      }
       return { changed: false };
     }
+    await revokeAllSessions(tx, targetUserId);
     await recordAudit(tx, {
       action: "account.reactivated",
       actorUserId: actor.id,

@@ -18,6 +18,8 @@ import {
 import { UserDetails } from "./user-details";
 import styles from "./admin.module.css";
 
+const formatCount = new Intl.NumberFormat("en-US");
+
 export function UserDirectory() {
   const router = useRouter();
   const heading = useRef<HTMLHeadingElement>(null);
@@ -60,7 +62,11 @@ export function UserDirectory() {
       const value = fields.get(key);
       if (typeof value === "string" && value) next.set(key, value);
     }
-    setFilters(next.toString());
+    showFilters(next.toString());
+  }
+
+  function showFilters(next: string) {
+    setFilters(next);
     setCursors([undefined]);
     setFeedback("");
     setRevision((current) => current + 1);
@@ -68,6 +74,8 @@ export function UserDirectory() {
 
   const blocked =
     result.status === "error" ? accessDestination(result.error) : undefined;
+  const { totalCount, filteredCount } =
+    result.status === "ready" ? result.data.meta : {};
 
   if (accessLost) return <Loading label="Leaving the admin panel…" />;
   if (blocked)
@@ -88,7 +96,17 @@ export function UserDirectory() {
       <p className={styles.intro}>
         Find StyleUp accounts and manage their access.
       </p>
-      <form className={styles.filters} onSubmit={applyFilters}>
+      <form
+        className={styles.filters}
+        onSubmit={applyFilters}
+        onReset={(event) => {
+          const input = event.currentTarget.elements.namedItem(
+            "q",
+          ) as HTMLInputElement;
+          input.setCustomValidity("");
+          showFilters("");
+        }}
+      >
         <div className={styles.filterField}>
           <label htmlFor="admin-search">Name or email</label>
           <input
@@ -119,14 +137,28 @@ export function UserDirectory() {
             <option value="disabled">Disabled</option>
           </select>
         </div>
-        <ActionButton type="submit" variant="ink">
-          Apply filters
-        </ActionButton>
+        <div className={styles.filterActions}>
+          <ActionButton type="submit" variant="ink">
+            Apply filters
+          </ActionButton>
+          <ActionButton type="reset" variant="outline">
+            Clear filters
+          </ActionButton>
+        </div>
       </form>
 
       {feedback && (
         <p className={styles.success} role="status">
           {feedback}
+        </p>
+      )}
+
+      {totalCount !== undefined && filteredCount !== undefined && (
+        <p className={styles.counts} role="status">
+          {formatCount.format(totalCount)} total{" "}
+          {totalCount === 1 ? "user" : "users"}
+          {filters &&
+            ` · ${formatCount.format(filteredCount)} matching filters`}
         </p>
       )}
 
@@ -250,8 +282,10 @@ export function UserDirectory() {
           userId={selected}
           onClose={() => setSelected(undefined)}
           onAccessLost={loseAccess}
-          onDisabled={(name) => {
-            setFeedback(`${name}’s account is disabled.`);
+          onAccountUpdated={(name, action) => {
+            setFeedback(
+              `${name}’s account ${action === "reactivate" ? "was reactivated" : "is disabled"}.`,
+            );
             setRevision((current) => current + 1);
             heading.current?.focus();
           }}
