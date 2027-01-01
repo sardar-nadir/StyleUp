@@ -68,6 +68,9 @@ runtime limits and rollout checks.
 5. [Provision approved administrators](security.md#provision-an-administrator)
    using the owner procedure. Configure Resend before onboarding real users
    who need email verification or password recovery.
+6. For admin communications, apply `0008_admin_communications.sql` and the
+   communications grants in `scripts/sql/runtime-role.sql` before deploying the
+   apps. The inbox receives submissions made after this rollout.
 
 ## Verified locally and pending in production
 

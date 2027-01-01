@@ -353,6 +353,8 @@ describe.skipIf(!dbEnabled)("account lifecycle (disable / reactivate)", () => {
         .filter((r) => /admin|disable|reactivate|role|status/i.test(r))
         .sort(),
     ).toEqual([
+      "src/app/api/v1/admin/contact/route.ts",
+      "src/app/api/v1/admin/notifications/route.ts",
       "src/app/api/v1/admin/users/[userId]/disable/route.ts",
       "src/app/api/v1/admin/users/[userId]/reactivate/route.ts",
       "src/app/api/v1/admin/users/[userId]/route.ts",

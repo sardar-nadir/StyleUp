@@ -44,7 +44,7 @@ export async function resetData(): Promise<void> {
     // audit_logs forbids DELETE/TRUNCATE by design; the trigger is disabled only here, in the test database.
     await client.query("ALTER TABLE audit_logs DISABLE TRIGGER USER");
     await client.query(
-      `TRUNCATE users, media_assets, media_usage_counters, beauty_worlds, rate_limits, verifications, audit_logs RESTART IDENTITY CASCADE`,
+      `TRUNCATE users, media_assets, media_usage_counters, beauty_worlds, rate_limits, verifications, audit_logs, contact_messages RESTART IDENTITY CASCADE`,
     );
     await client.query("ALTER TABLE audit_logs ENABLE TRIGGER USER");
   } finally {

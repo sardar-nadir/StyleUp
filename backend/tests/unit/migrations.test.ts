@@ -61,8 +61,11 @@ describe("migration files", () => {
       "0005_waitlist_email_signups",
       "0006_client_onboarding",
       "0007_glowid_periods",
+      "0008_admin_communications",
     ]);
-    expect(journal.entries.map((e) => e.idx)).toEqual([0, 1, 2, 3, 4, 5, 6, 7]);
+    expect(journal.entries.map((e) => e.idx)).toEqual([
+      0, 1, 2, 3, 4, 5, 6, 7, 8,
+    ]);
   });
 
   it("parse as valid PostgreSQL", () => {

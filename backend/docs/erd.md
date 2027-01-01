@@ -1,7 +1,7 @@
 # Entity-relationship diagram
 
 Generated from the Drizzle schema by `npm run docs:erd`. Do not edit by hand.
-26 tables. `PK` primary key, `FK` foreign key, `UK` unique.
+29 tables. `PK` primary key, `FK` foreign key, `UK` unique.
 Relationship labels are the foreign-key columns; a composite key shows as
 `a+b`. `|o` on the parent side means the reference is optional.
 
@@ -120,6 +120,15 @@ erDiagram
     uuid world_id PK,FK
     timestamptz created_at
   }
+  contact_messages {
+    uuid id PK
+    text topic
+    text role
+    text message
+    text name
+    text email
+    timestamp_with_time_zone created_at
+  }
   glow_ids {
     uuid id PK
     uuid user_id FK,UK
@@ -179,6 +188,17 @@ erDiagram
   media_usage_counters {
     text key PK
     bigint count
+  }
+  notification_recipients {
+    uuid notification_id PK,FK
+    uuid user_id PK,FK
+  }
+  notifications {
+    uuid id PK
+    uuid sender_id FK
+    text title
+    text message
+    timestamp_with_time_zone created_at
   }
   professional_locations {
     uuid id PK
@@ -316,6 +336,9 @@ erDiagram
   services ||--o{ look_services : "service_id+professional_id+world_id"
   professional_worlds ||--o{ looks : "professional_id+world_id"
   users ||--o{ media_assets : "owner_id"
+  notifications ||--o{ notification_recipients : "notification_id"
+  users ||--o{ notification_recipients : "user_id"
+  users ||--o{ notifications : "sender_id"
   professional_profiles ||--o{ professional_locations : "professional_id"
   users ||--o| professional_profiles : "user_id"
   media_assets |o--o{ professional_profiles : "avatar_media_id"

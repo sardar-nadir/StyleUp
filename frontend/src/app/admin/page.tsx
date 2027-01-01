@@ -1,8 +1,13 @@
 import Image from "next/image";
+import Link from "next/link";
 import { headers } from "next/headers";
 import { notFound, redirect } from "next/navigation";
 
 import { UserDirectory } from "@/components/admin/user-directory";
+import {
+  ContactInbox,
+  NotificationCenter,
+} from "@/components/admin/communications";
 import styles from "@/components/admin/admin.module.css";
 import { SignOutButton } from "@/components/auth/sign-out";
 import { ActionButton } from "@/components/ui/action";
@@ -40,8 +45,20 @@ async function checkAdmin() {
   return true;
 }
 
-export default async function AdminPage() {
+const sections = [
+  { id: "users", label: "Users", href: "/admin" },
+  { id: "inbox", label: "Contact inbox", href: "/admin?view=inbox" },
+  {
+    id: "notifications",
+    label: "Notifications",
+    href: "/admin?view=notifications",
+  },
+] as const;
+
+export default async function AdminPage({ searchParams }: PageProps<"/admin">) {
   const allowed = await checkAdmin();
+  const { view } = await searchParams;
+  const current = view === "inbox" || view === "notifications" ? view : "users";
 
   return (
     <div className={styles.page}>
@@ -57,10 +74,31 @@ export default async function AdminPage() {
           <SignOutButton role="ADMIN" className={styles.signOut} />
         </div>
       </header>
-      <main className={styles.main}>
-        {allowed ? (
-          <UserDirectory />
-        ) : (
+      {allowed ? (
+        <div className={styles.workspace}>
+          <nav className={styles.sideNav} aria-label="Admin sections">
+            {sections.map(({ id, label, href }) => (
+              <Link
+                key={id}
+                href={href}
+                aria-current={id === current ? "page" : undefined}
+              >
+                {label}
+              </Link>
+            ))}
+          </nav>
+          <main className={styles.workArea}>
+            {current === "inbox" ? (
+              <ContactInbox />
+            ) : current === "notifications" ? (
+              <NotificationCenter />
+            ) : (
+              <UserDirectory />
+            )}
+          </main>
+        </div>
+      ) : (
+        <main className={styles.main}>
           <div className={styles.message}>
             <h1>Admin is temporarily unavailable</h1>
             <p role="alert">We couldn’t verify your access. Try again.</p>
@@ -70,8 +108,8 @@ export default async function AdminPage() {
               </ActionButton>
             </form>
           </div>
-        )}
-      </main>
+        </main>
+      )}
     </div>
   );
 }

@@ -9,6 +9,7 @@ export const ROLE_PERMISSIONS = {
   CLIENT: [
     "account.read",
     "account.update",
+    "notifications.read",
     "glowid.read",
     "client_profile.manage",
     "bookings.create",
@@ -19,6 +20,7 @@ export const ROLE_PERMISSIONS = {
   PROFESSIONAL: [
     "account.read",
     "account.update",
+    "notifications.read",
     "glowid.read",
     "professional_profile.manage",
     "bookings.manage",
@@ -32,6 +34,8 @@ export const ROLE_PERMISSIONS = {
     "admin.users.read",
     "admin.waitlist.read",
     "admin.users.disable",
+    "admin.contact.read",
+    "admin.notifications.manage",
   ],
 } as const satisfies Record<Role, readonly string[]>;
 

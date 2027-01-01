@@ -15,6 +15,8 @@ export type AuditAction =
   | "account.reactivated"
   | "admin.users_listed"
   | "admin.user_viewed"
+  | "admin.contact_listed"
+  | "admin.notification_sent"
   | "auth.signed_in"
   | "auth.email_verified"
   | "auth.password_changed"
@@ -54,6 +56,8 @@ export interface AuditEvent {
   resourceType:
     | "user"
     | "session"
+    | "contact_message"
+    | "notification"
     | "professional_world"
     | "professional_location"
     | "professional_service"

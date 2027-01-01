@@ -13,4 +13,5 @@ export * from "./looks";
 export * from "./scheduling";
 export * from "./bookings";
 export * from "./audit";
+export * from "./communications";
 export * from "./relations";

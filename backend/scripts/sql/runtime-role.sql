@@ -86,3 +86,4 @@ GRANT UPDATE (status, cancelled_at, cancelled_by_user_id, cancellation_reason, u
 -- Append-only (also enforced by triggers, which the owner could drop; this
 -- grant is what stops the application from doing so).
 GRANT SELECT, INSERT ON audit_logs TO styleup_runtime;
+GRANT SELECT, INSERT ON contact_messages, notifications, notification_recipients TO styleup_runtime;

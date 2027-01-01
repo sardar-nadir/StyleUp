@@ -376,11 +376,28 @@ anyone, signed in or not: `{ topic, role?, message, name?, email?, website? }`.
 `topic` is `idea`, `problem`, `question`, `partnership` or `praise`; `role` is
 `client`, `professional` or `curious`; `message` is 10 to 2000 characters. `website` is a hidden field that people never see:
 a filled value is dropped silently with the same `{ data: { sent: true } }`.
-The message is emailed to `CONTACT_INBOX_EMAIL`, `styleuptech@gmail.com` by
-default (never to an address the visitor chooses); the visitor's `email`, when
-given, is only the Reply-To. Without Resend the route answers 503 and the page says messages
-cannot be delivered yet. Limits: 5 per network per 10 minutes, and 120 per hour
-for the whole inbox.
+The message is saved for the verified administrator inbox. When email delivery
+is configured, it is also forwarded to `CONTACT_INBOX_EMAIL`, with the supplied
+email as Reply-To. Forwarding failures leave the saved message available in the
+inbox. Limits: 5 per network per 10 minutes and 120 per hour for the whole inbox.
+
+`GET /api/v1/admin/contact` returns paginated private contact messages with
+`id`, `topic`, `role`, `message`, `name`, `email` and `createdAt`. Sender fields
+are nullable. Reads are audited without contact text or addresses in the audit
+record.
+
+## In-app notifications
+
+Verified administrators use `POST /api/v1/admin/notifications` with
+`{ idempotencyKey, title, message }`. The UUID key is reused for retries of the
+same message. The title is 3–100 characters and the message is 10–2,000 characters.
+The result contains `id` and `recipientCount`. Sending snapshots the active,
+email-verified client and professional audience and audits the send in the same
+transaction. `GET /api/v1/admin/notifications` returns paginated send history.
+
+`GET /api/v1/notifications` returns `{ id, title, message, createdAt }` entries
+for the signed-in, verified member's assigned notifications, newest first.
+List requests accept `limit` and `cursor`. The UI renders both fields as plain text.
 
 ## Image uploads (Phase 04A)
 

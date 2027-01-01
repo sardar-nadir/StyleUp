@@ -57,6 +57,13 @@
       "when": 1798620133192,
       "tag": "0007_glowid_periods",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1798791044236,
+      "tag": "0008_admin_communications",
+      "breakpoints": true
     }
   ]
 }

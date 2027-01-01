@@ -191,6 +191,158 @@ paths:
         "400": { $ref: "#/components/responses/BadRequest" }
         "422": { $ref: "#/components/responses/Validation" }
         "429": { $ref: "#/components/responses/RateLimited" }
+  /api/v1/contact:
+    post:
+      summary: Send a message to StyleUp
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [topic, message]
+              properties:
+                topic:
+                  {
+                    type: string,
+                    enum: [idea, problem, question, partnership, praise],
+                  }
+                role: { type: string, enum: [client, professional, curious] }
+                message: { type: string, minLength: 10, maxLength: 2000 }
+                name: { type: string, maxLength: 80 }
+                email: { type: string, maxLength: 254 }
+                website: { type: string, maxLength: 200 }
+      responses:
+        "200":
+          description: Message accepted
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data: { type: object, properties: { sent: { const: true } } }
+        "403": { $ref: "#/components/responses/ForbiddenOrUnverified" }
+        "422": { $ref: "#/components/responses/Validation" }
+        "429": { $ref: "#/components/responses/RateLimited" }
+  /api/v1/admin/contact:
+    get:
+      tags: [Admin]
+      summary: Read saved contact messages
+      parameters:
+        - { $ref: "#/components/parameters/SearchLimit" }
+        - { $ref: "#/components/parameters/SearchCursor" }
+      responses:
+        "200":
+          description: Private inbox page
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data, meta]
+                properties:
+                  data:
+                    {
+                      type: array,
+                      items:
+                        { $ref: "#/components/schemas/ContactInboxMessage" },
+                    }
+                  meta: { $ref: "#/components/schemas/Phase03PageMeta" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/ForbiddenOrUnverified" }
+        "429": { $ref: "#/components/responses/RateLimited" }
+  /api/v1/admin/notifications:
+    get:
+      tags: [Admin]
+      summary: Read notification send history
+      parameters:
+        - { $ref: "#/components/parameters/SearchLimit" }
+        - { $ref: "#/components/parameters/SearchCursor" }
+      responses:
+        "200":
+          description: Sent notifications page
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data, meta]
+                properties:
+                  data:
+                    type: array
+                    items:
+                      allOf:
+                        - { $ref: "#/components/schemas/Notification" }
+                        - type: object
+                          required: [recipientCount]
+                          properties:
+                            recipientCount: { type: integer, minimum: 0 }
+                  meta: { $ref: "#/components/schemas/Phase03PageMeta" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/ForbiddenOrUnverified" }
+        "429": { $ref: "#/components/responses/RateLimited" }
+    post:
+      tags: [Admin]
+      summary: Send an in-app notification to active verified clients and professionals
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [idempotencyKey, title, message]
+              properties:
+                idempotencyKey: { type: string, format: uuid }
+                title: { type: string, minLength: 3, maxLength: 100 }
+                message: { type: string, minLength: 10, maxLength: 2000 }
+      responses:
+        "200":
+          description: Notification sent or previously sent with the same key
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    type: object
+                    required: [id, recipientCount]
+                    properties:
+                      id: { type: string, format: uuid }
+                      recipientCount: { type: integer, minimum: 1 }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/ForbiddenOrUnverified" }
+        "409":
+          {
+            description: No eligible recipients or key reused for different content.,
+          }
+        "422": { $ref: "#/components/responses/Validation" }
+        "429": { $ref: "#/components/responses/RateLimited" }
+  /api/v1/notifications:
+    get:
+      summary: Read notifications assigned to the signed-in verified member
+      parameters:
+        - { $ref: "#/components/parameters/SearchLimit" }
+        - { $ref: "#/components/parameters/SearchCursor" }
+      responses:
+        "200":
+          description: Notifications page
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data, meta]
+                properties:
+                  data:
+                    {
+                      type: array,
+                      items: { $ref: "#/components/schemas/Notification" },
+                    }
+                  meta: { $ref: "#/components/schemas/Phase03PageMeta" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/ForbiddenOrUnverified" }
+        "429": { $ref: "#/components/responses/RateLimited" }
   /api/v1/admin/users:
     get:
       tags: [Admin]
@@ -2785,6 +2937,26 @@ components:
       content:
         { application/json: { schema: { $ref: "#/components/schemas/Error" } } }
   schemas:
+    ContactInboxMessage:
+      type: object
+      required: [id, topic, role, name, email, message, createdAt]
+      properties:
+        id: { type: string, format: uuid }
+        topic:
+          { type: string, enum: [idea, problem, question, partnership, praise] }
+        role: { type: [string, "null"] }
+        name: { type: [string, "null"] }
+        email: { type: [string, "null"] }
+        message: { type: string }
+        createdAt: { type: string, format: date-time }
+    Notification:
+      type: object
+      required: [id, title, message, createdAt]
+      properties:
+        id: { type: string, format: uuid }
+        title: { type: string }
+        message: { type: string }
+        createdAt: { type: string, format: date-time }
     AdminUser:
       type: object
       required:

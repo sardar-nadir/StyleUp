@@ -15,6 +15,11 @@ const input = {
   email: "ana@example.com",
 };
 
+const saved = vi.hoisted(() => vi.fn());
+vi.mock("@/modules/contact/contact.repository", () => ({
+  saveContactMessage: saved,
+}));
+
 async function load() {
   // Configuration is read once per module instance.
   vi.resetModules();
@@ -26,6 +31,7 @@ async function load() {
 
 describe("contact service", () => {
   beforeEach(() => {
+    saved.mockReset();
     vi.stubEnv("RESEND_API_KEY", "");
     vi.stubEnv("EMAIL_FROM", "");
   });
@@ -37,13 +43,11 @@ describe("contact service", () => {
     expect(testMailbox.all()[0]?.to).toBe("styleuptech@gmail.com");
   });
 
-  it("refuses with 503 while email is not configured, and sends nothing", async () => {
+  it("saves messages without configured email delivery", async () => {
     vi.stubEnv("NODE_ENV", "development");
     const { sendContactMessage, testMailbox } = await load();
-    await expect(sendContactMessage(input)).rejects.toMatchObject({
-      status: 503,
-      message: "Messages cannot be delivered yet",
-    });
+    await expect(sendContactMessage(input)).resolves.toBe(true);
+    expect(saved).toHaveBeenCalledWith(input);
     expect(testMailbox.all()).toHaveLength(0);
   });
 
@@ -64,6 +68,7 @@ describe("contact service", () => {
     await expect(
       sendContactMessage({ ...input, website: "https://spam.example" }),
     ).resolves.toBe(false);
+    expect(saved).not.toHaveBeenCalled();
     expect(testMailbox.all()).toHaveLength(0);
   });
 

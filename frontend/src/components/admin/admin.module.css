@@ -10,8 +10,9 @@
 }
 
 .barInner,
-.main {
-  width: min(100% - 40px, 1120px);
+.main,
+.workspace {
+  width: min(100% - 40px, 1240px);
   margin-inline: auto;
 }
 
@@ -39,9 +40,192 @@
   padding-block: clamp(32px, 6vw, 72px);
 }
 
-.main h1 {
+.main h1,
+.workArea h1 {
   font: var(--display-weight) clamp(42px, 7vw, 72px) / 1 var(--display);
   letter-spacing: -0.035em;
+}
+
+.workspace {
+  display: grid;
+  gap: 24px;
+  align-items: start;
+  padding-block: 20px 64px;
+}
+
+.sideNav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding: 4px;
+  border: 1px solid var(--color-line);
+  border-radius: 12px;
+  background: var(--color-white);
+}
+
+.sideNav a {
+  display: flex;
+  min-height: 44px;
+  align-items: center;
+  padding: 8px 12px;
+  border-radius: 8px;
+  color: var(--color-body);
+  font-size: 14px;
+  font-weight: 650;
+  text-decoration: none;
+}
+
+.sideNav a:is(:hover, [aria-current="page"]) {
+  background: var(--color-lavender);
+  color: var(--world-eyes-shade);
+}
+
+.workArea {
+  min-width: 0;
+}
+
+@media (min-width: 960px) {
+  .workspace {
+    grid-template-columns: 172px minmax(0, 1fr);
+    gap: 32px;
+    padding-top: 40px;
+  }
+
+  .sideNav {
+    display: grid;
+    position: sticky;
+    top: 20px;
+    padding: 8px;
+  }
+}
+
+.listSpace {
+  margin-top: 24px;
+}
+
+.communicationRows > li + li {
+  border-top: 1px solid var(--color-line);
+}
+
+.thread summary,
+.notificationTitle {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px 16px;
+}
+
+.thread summary {
+  min-height: 64px;
+  padding: 12px 18px;
+  border-radius: 12px;
+  cursor: pointer;
+  list-style: none;
+}
+
+.thread summary::-webkit-details-marker {
+  display: none;
+}
+
+.thread summary:hover,
+.thread[open] summary {
+  background: var(--color-lavender);
+}
+
+.thread summary::after {
+  width: 7px;
+  height: 7px;
+  flex: 0 0 auto;
+  border: solid var(--world-eyes);
+  border-width: 0 1.5px 1.5px 0;
+  transform: rotate(45deg);
+  content: "";
+}
+
+.thread[open] summary::after {
+  transform: rotate(225deg);
+}
+
+.threadTitle {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+  gap: 2px;
+  overflow-wrap: anywhere;
+}
+
+.threadTitle span,
+.thread time,
+.notificationTitle time,
+.messageMeta {
+  color: var(--color-muted);
+  font-size: 14px;
+}
+
+.thread time,
+.notificationTitle time {
+  flex: none;
+}
+
+.threadBody,
+.notificationItem {
+  display: grid;
+  gap: 10px;
+  padding: 16px 18px;
+  overflow-wrap: anywhere;
+}
+
+.messageText {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.messageMeta a {
+  color: var(--world-eyes);
+  text-decoration: underline;
+}
+
+.compose,
+.sentSection {
+  display: grid;
+  gap: 14px;
+  margin-top: 24px;
+}
+
+.compose {
+  justify-items: start;
+  padding: clamp(16px, 3vw, 24px);
+  border: 1px solid var(--color-line);
+  border-radius: 16px;
+  background: var(--color-white);
+}
+
+.compose .reasonField {
+  width: min(100%, 680px);
+}
+
+.compose h2,
+.sentSection h2,
+.dialog h2 {
+  font: var(--display-weight) 24px / 1.15 var(--display);
+}
+
+.notificationTitle {
+  flex-wrap: wrap;
+}
+
+.notificationTitle h3 {
+  font-weight: 700;
+}
+
+.reviewPreview {
+  display: grid;
+  gap: 6px;
+  margin-block: 14px;
+  padding: 14px;
+  border-radius: 10px;
+  background: var(--color-lavender);
+  overflow-wrap: anywhere;
 }
 
 .intro {
@@ -92,7 +276,8 @@
 
 .filters input,
 .filters select,
-.confirm textarea {
+.confirm textarea,
+.compose :is(input, textarea) {
   width: 100%;
   min-width: 0;
   min-height: 44px;

@@ -14,11 +14,11 @@ const rateLimiter = createDatabaseRateLimiter({
 
 /** A message from the contact page, open to anyone, signed in or not. */
 export const POST = createRouteHandler(
-  async ({ request }) => {
+  async ({ request, requestId }) => {
     const input = await readJsonBody(request, contactMessageSchema, {
       maxBytes: 8 * 1024,
     });
-    await sendContactMessage(input);
+    await sendContactMessage(input, requestId);
     // An automated submission gets the same answer, so it learns nothing.
     return ok({ sent: true });
   },

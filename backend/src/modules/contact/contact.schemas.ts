@@ -22,7 +22,12 @@ const emptyToUndefined = (value: unknown) =>
 export const contactMessageSchema = z.strictObject({
   topic: z.enum(CONTACT_TOPICS),
   role: z.enum(CONTACT_ROLES).optional(),
-  message: z.string().trim().min(10, "Write at least 10 characters").max(2000),
+  message: z
+    .string()
+    .trim()
+    .min(10, "Write at least 10 characters")
+    .max(2000)
+    .refine((value) => !value.includes("\0")),
   name: z.preprocess(emptyToUndefined, singleLine(80).optional()),
   email: z.preprocess(
     emptyToUndefined,
