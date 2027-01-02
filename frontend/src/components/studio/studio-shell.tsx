@@ -234,6 +234,8 @@ function BackIcon() {
  * A studio screen: back arrow, the big title, an optional action at the top
  * right and, in setup, the step count with "Set up later". With `backToOrigin`
  * the arrow returns to the screen they came from, and `back` is the fallback.
+ * `wide` lines the screen up with the navbar. `titleActions` sit beside the
+ * title on desktop only, so the screen also shows them itself on phones.
  */
 export function StudioScreen({
   title,
@@ -241,6 +243,8 @@ export function StudioScreen({
   backLabel = "Back to your GlowID",
   backToOrigin = false,
   action,
+  titleActions,
+  wide = false,
   setup,
   dirty = false,
   lede,
@@ -251,6 +255,8 @@ export function StudioScreen({
   backLabel?: string;
   backToOrigin?: boolean;
   action?: ReactNode;
+  titleActions?: ReactNode;
+  wide?: boolean;
   setup?: SetupKey;
   dirty?: boolean;
   lede?: ReactNode;
@@ -295,7 +301,7 @@ export function StudioScreen({
           </h2>
           <button
             type="button"
-            className={styles.back}
+            className={styles.close}
             aria-label="Close"
             onClick={() => panel.close()}
           >
@@ -310,7 +316,7 @@ export function StudioScreen({
 
   return (
     <MemberPage className={styles.canvas} onLeave={leave}>
-      <main className={styles.screen}>
+      <main className={styles.screen} data-wide={wide || undefined}>
         <div className={styles.screenInner}>
           {step >= 0 && (
             <div className={styles.setup}>
@@ -335,12 +341,18 @@ export function StudioScreen({
               onClick={goBack}
             >
               <BackIcon />
+              Back
             </Link>
             {action}
           </div>
-          <h1 className={styles.title} ref={heading} tabIndex={-1}>
-            {title}
-          </h1>
+          <div className={styles.titleRow}>
+            <h1 className={styles.title} ref={heading} tabIndex={-1}>
+              {title}
+            </h1>
+            {titleActions && (
+              <div className={styles.titleActions}>{titleActions}</div>
+            )}
+          </div>
           {lede && <p className={styles.lede}>{lede}</p>}
           {children}
         </div>

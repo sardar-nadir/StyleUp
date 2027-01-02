@@ -125,29 +125,21 @@
 }
 
 .back {
-  display: inline-grid;
-  width: 44px;
-  height: 44px;
-  place-items: center;
-  margin-left: -10px;
-  border-radius: 999px;
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  justify-self: start;
+  gap: 8px;
   color: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  text-decoration: none;
 }
 
 /* ------------------------------------------------------------- States */
 
 .empty {
   padding: 24px 0;
-  color: var(--color-muted);
-  font-size: 15px;
-  line-height: 1.5;
-}
-
-.emptyBlock {
-  display: grid;
-  justify-items: start;
-  gap: 14px;
-  padding: 28px 0;
   color: var(--color-muted);
   font-size: 15px;
   line-height: 1.5;
@@ -357,8 +349,7 @@
   border-bottom: 1px solid #11111514;
 }
 
-.profileTab,
-.viewTab {
+.profileTab {
   min-width: 44px;
   min-height: 44px;
   padding: 0 0 2px;
@@ -372,14 +363,12 @@
   font-weight: 600;
 }
 
-.profileTab[aria-selected="true"],
-.viewTab[aria-selected="true"] {
+.profileTab[aria-selected="true"] {
   border-color: var(--color-ink);
   color: var(--color-ink);
 }
 
-.profileTab:focus-visible,
-.viewTab:focus-visible {
+.profileTab:focus-visible {
   outline: 2px solid var(--color-ink);
   outline-offset: 2px;
 }
@@ -1303,44 +1292,18 @@
   width: var(--site-bar-width);
 }
 
-.bookingsPage .bookings > * {
-  max-width: 720px;
-}
-
-.bookingsPage .bookings > :is(.viewTabs, [role="tabpanel"]) {
-  margin-inline: auto;
-}
-
 .bookingsTitle {
-  font: var(--display-weight) clamp(52px, 14vw, 76px) / 0.92 var(--display);
+  font: var(--display-weight) clamp(42px, 11.5vw, 60px) / 0.98 var(--display);
   font-variation-settings: var(--display-axes);
-  letter-spacing: -0.03em;
+  letter-spacing: -0.025em;
 }
 
-.viewTabs {
-  display: flex;
-  gap: 24px;
-  margin: 22px 0 20px;
-  border-bottom: 1px solid #11111514;
-}
-
+/* The next visit: its day, its photo, then what it is and what to do. */
 .lead {
   display: grid;
-  gap: 12px;
-}
-
-.leadLink {
-  display: grid;
   grid-template-columns: auto minmax(0, 1fr);
-  gap: 12px 18px;
-  color: inherit;
-  text-decoration: none;
-}
-
-.leadLink:focus-visible {
-  outline: 2px solid var(--color-ink);
-  outline-offset: 4px;
-  border-radius: 8px;
+  gap: 18px;
+  padding: 18px 0 16px;
 }
 
 .leadWhen,
@@ -1351,7 +1314,7 @@
 }
 
 .leadDay {
-  font: var(--display-weight) clamp(84px, 24vw, 120px) / 0.82 var(--display);
+  font: var(--display-weight) clamp(84px, 24vw, 112px) / 0.82 var(--display);
   font-variation-settings: var(--display-axes);
   letter-spacing: -0.05em;
 }
@@ -1367,19 +1330,30 @@
   position: relative;
   aspect-ratio: 1;
   overflow: hidden;
-  border-radius: 4px;
+  border-radius: 14px;
   background: linear-gradient(160deg, #e7e5f3, #f4e7ee);
 }
 
-.leadService {
+/* Without a photo the rest of the date moves beside the day. */
+.lead:not(:has(.leadPhoto)) .leadWhen {
+  grid-auto-flow: column;
+  align-items: end;
+}
+
+.leadBody {
+  display: grid;
   grid-column: 1 / -1;
-  font: var(--display-weight) clamp(28px, 8vw, 36px) / 1 var(--display);
+  gap: 12px;
+}
+
+.leadService {
+  font: var(--display-weight) clamp(26px, 7vw, 34px) / 1.05 var(--display);
   font-variation-settings: var(--display-axes);
   letter-spacing: -0.02em;
+  text-transform: none;
 }
 
 .leadWho {
-  grid-column: 1 / -1;
   margin-top: -6px;
   color: #45454f;
   font-size: 14.5px;
@@ -1447,6 +1421,11 @@
   width: 100%;
 }
 
+/* The question takes the full row, under the other button. */
+.leadActions .cancel:has([role="group"]) {
+  grid-column: 1 / -1;
+}
+
 .cancel p {
   font-size: 14px;
   font-weight: 600;
@@ -1459,117 +1438,13 @@
   margin-top: 8px;
 }
 
-.rows {
-  display: grid;
-  margin-top: 24px;
-  padding: 0;
-  list-style: none;
-  border-top: 1px solid #11111514;
-}
-
-.row {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 12px;
-  border-bottom: 1px solid #11111514;
-}
-
-.rowLink {
-  display: grid;
-  grid-template-columns: 52px minmax(0, 1fr);
-  align-items: center;
-  gap: 14px;
-  padding: 14px 0;
-  color: inherit;
-  text-decoration: none;
-}
-
-.rowLink:focus-visible,
-.rowAgain:focus-visible {
-  outline: 2px solid var(--color-ink);
-  outline-offset: 2px;
-  border-radius: 6px;
-}
-
-.rowDate {
-  display: grid;
-  justify-items: center;
-  font-size: 12px;
-  font-weight: 650;
-}
-
-.rowDate strong {
-  font: var(--display-weight) 30px / 1 var(--display);
-  font-variation-settings: var(--display-axes);
-}
-
-.rowMain {
-  display: grid;
-  gap: 2px;
-  min-width: 0;
-}
-
-.rowService {
-  font-size: 16px;
-  font-weight: 700;
-}
-
-.rowMeta {
-  overflow: hidden;
-  color: #45454f;
-  font-size: 13.5px;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.rowStatus {
-  color: #7a5a00;
-  font-size: 12.5px;
-  font-weight: 700;
-}
-
-.rowStatus[data-status="confirmed"],
-.rowStatus[data-status="completed"] {
-  color: #24694a;
-}
-
-.rowStatus[data-status="cancelled"],
-.rowStatus[data-status="expired"],
-.rowStatus[data-status="no_show"] {
-  color: #8a1f2c;
-}
-
-.rowAgain {
-  display: inline-flex;
-  min-height: 44px;
-  align-items: center;
-  padding: 0 14px;
-  border: 1px solid #1111153d;
-  border-radius: 999px;
-  color: var(--color-ink);
-  font-size: 13.5px;
-  font-weight: 700;
-  text-decoration: none;
-  white-space: nowrap;
-}
-
 .bookings > div > .outline {
   margin-top: 18px;
 }
 
-.cancelledGroup {
-  margin-top: 36px;
-}
-
-.cancelledGroup h2,
 .detailHeading {
   font-size: 15px;
   font-weight: 700;
-}
-
-.cancelledGroup .rows {
-  margin-top: 10px;
 }
 
 /* One booking */
@@ -1641,18 +1516,28 @@
 }
 
 @media (min-width: 960px) {
+  .bookingsPage .bookings {
+    padding-top: 40px;
+  }
+
   .lead {
-    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
-    align-items: start;
-    column-gap: 40px;
+    grid-template-columns: auto 240px minmax(0, 1fr);
+    gap: 36px;
+    padding: 24px 0 20px;
   }
 
-  .lead > :not(.leadLink) {
-    grid-column: 2;
+  .lead:not(:has(.leadPhoto)) {
+    grid-template-columns: auto minmax(0, 1fr);
   }
 
-  .leadLink {
-    grid-row: span 4;
+  .lead:not(:has(.leadPhoto)) .leadWhen {
+    grid-auto-flow: row;
+  }
+
+  .leadBody {
+    grid-column: auto;
+    max-width: 480px;
+    align-content: start;
   }
 }
 

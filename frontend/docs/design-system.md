@@ -207,8 +207,8 @@ steps now share the Look page's design. Code is in
   an address with the request; it is sent as the booking's private note, so only
   the two of them see it.
 - `/bookings/{id}?sent=1` is "Request sent", worded from the real status.
-  `/bookings` ("Your chair time") lists Upcoming, with cancelled future visits
-  below, and Past with Book again. `/bookings/{id}` shows one appointment, its
+  `/bookings` ("Bookings") opens with "Your next visit" in a card, then the rest
+  of Upcoming, with cancelled future visits below, and Past with Book again. `/bookings/{id}` shows one appointment, its
   references and Cancel visit.
 - `MemberPage` supplies the shared navbar for signed-in app screens, including
   GlowFeed, Explore, GlowID, studio editors and booking. Desktop
@@ -216,11 +216,20 @@ steps now share the Look page's design. Code is in
   the member's name on the right. Their photo (or initials)
   and name, cut short with "…" when long (`account-menu.tsx`), drop down GlowID
   and Sign out. Below 960px the header keeps only the wordmark and Sign out, and
-  the full set of tabs, GlowID included, sits at the bottom. Clients get Bookings. Professionals get Appointments and Add
-  a Look, shown as Booking and Create in the mobile bar. Studio and booking
+  the full set of tabs, GlowID included, sits at the bottom. Clients get Bookings. Professionals get Appointments and
+  Create. A destination has one name: the same in the navbar, the mobile tabs and
+  its page title (Create opens New Look). Studio and booking
   actions sit above the mobile tabs. Both bars respect unsaved editor changes.
-  The Back arrow on a new Look returns to the screen it was opened from, or to
-  Your Looks when there is none.
+  Back on a new Look and on Appointments returns to the screen it was opened
+  from, or to Your Looks and GlowID when there is none.
+- Appointments and Bookings are built from the same parts
+  (`booking/visit-list.tsx`): the tabs, the bordered card for what comes first,
+  the rows and the empty states. From 960px the rows share columns (date,
+  service and person, time and place, status and actions); on phones they stack.
+- `StudioScreen` takes `wide` to line up with the navbar, and `titleActions` for
+  buttons beside the title on desktop. The Look editor uses both: photos on the
+  left, the rest on the right. On phones its buttons end the form, and in a
+  `Panel` they stay at the bottom. Photos can be dropped anywhere on the form.
   For verified members the bell drops notifications down from
   the header (`notifications/notification-bell.tsx`). They have no page of
   their own; `/notifications` opens GlowFeed.

@@ -124,6 +124,7 @@ export function BackLink({ href, label }: { href: string; label: string }) {
       >
         <path d="M19 12H5M11 6l-6 6 6 6" />
       </svg>
+      Back
     </Link>
   );
 }

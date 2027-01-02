@@ -30,6 +30,13 @@ import {
   formatTime,
   zoneName,
 } from "@/components/booking/booking-time";
+import {
+  NoVisits,
+  ViewTabs,
+  VisitCard,
+  VisitList,
+  VisitRow,
+} from "@/components/booking/visit-list";
 import { formatPrice } from "@/components/glowfeed/feed-api";
 import { LookPhoto } from "@/components/glowfeed/feed-media";
 import { loadPage, recallPage } from "@/lib/page-cache";
@@ -586,39 +593,30 @@ export function StudioAppointments() {
   }
 
   return (
-    <StudioScreen title="Appointments">
-      <div className={styles.segments} role="tablist" aria-label="Show">
-        {VIEWS.map((item) => (
-          <button
-            key={item.key}
-            type="button"
-            role="tab"
-            id={`appointments-${item.key}`}
-            aria-selected={view === item.key}
-            aria-controls="appointments-panel"
-            className={styles.segment}
-            onClick={() => {
-              setMessage("");
-              setNow(Date.now());
-              // Only the address changes; the screen is already here.
-              window.history.replaceState(
-                null,
-                "",
-                item.key === "requests"
-                  ? "/studio/appointments"
-                  : `/studio/appointments?view=${item.key}`,
-              );
-            }}
-          >
-            {item.label}
-          </button>
-        ))}
-      </div>
+    <StudioScreen title="Appointments" backLabel="Back" backToOrigin wide>
+      <ViewTabs
+        label="Show"
+        panel="appointments"
+        views={VIEWS}
+        current={view}
+        onSelect={(next) => {
+          setMessage("");
+          setNow(Date.now());
+          // Only the address changes; the screen is already here.
+          window.history.replaceState(
+            null,
+            "",
+            next === "requests"
+              ? "/studio/appointments"
+              : `/studio/appointments?view=${next}`,
+          );
+        }}
+      />
       <p className={styles.status} role="status">
         {message}
       </p>
       <div
-        id="appointments-panel"
+        id="appointments"
         role="tabpanel"
         aria-labelledby={`appointments-${view}`}
       >
@@ -692,62 +690,59 @@ function ViewBody({
     />
   );
 
-  if (view === "past")
-    return (
-      <>
-        {lists.extra.length > 0 && (
-          <section aria-labelledby="mark-title" className={styles.apptGroup}>
-            <h2 id="mark-title" className={styles.apptGroupTitle}>
-              Did these visits happen?
-            </h2>
-            <p className={styles.note}>
-              Mark each one so your history stays accurate.
-            </p>
-            <ul className={styles.appts}>
-              {lists.extra.map((booking) => row(booking, true))}
-            </ul>
-          </section>
-        )}
-        {items.length ? (
-          <ul className={styles.appts} aria-label="Past appointments">
-            {items.map((booking) => row(booking, false))}
-          </ul>
-        ) : (
-          !lists.extra.length && (
-            <div className={styles.empty}>
-              <p>
-                No past appointments yet. Completed, cancelled and missed visits
-                show up here.
-              </p>
-            </div>
-          )
-        )}
-      </>
-    );
-
-  if (!items.length)
-    return (
-      <div className={styles.empty}>
-        <p>
-          {view === "requests"
-            ? "No requests waiting. When a client asks for a time, it appears here for you to confirm or decline."
-            : "No confirmed appointments coming up."}
-        </p>
-        <Link href="/studio/share" className={styles.outline}>
-          Share your page
-        </Link>
-      </div>
-    );
+  const list = (title?: string) => (
+    <VisitList id={`${view}-list`} title={title} label={EMPTY[view].list}>
+      {items.map((booking) => row(booking, view === "requests"))}
+    </VisitList>
+  );
 
   return (
-    <ul
-      className={styles.appts}
-      aria-label={view === "requests" ? "Requests" : "Upcoming appointments"}
-    >
-      {items.map((booking) => row(booking, view === "requests"))}
-    </ul>
+    <>
+      {/* Visits that ended but were never marked come before the history. */}
+      {lists.extra.length > 0 && (
+        <VisitCard id="mark-title" title="Did these visits happen?">
+          <VisitList inCard label="Visits to mark">
+            {lists.extra.map((booking) => row(booking, true))}
+          </VisitList>
+        </VisitCard>
+      )}
+      {items.length
+        ? list(view === "past" ? "Appointment history" : undefined)
+        : !lists.extra.length && (
+            <NoVisits
+              title={EMPTY[view].title}
+              action={
+                view !== "past" && (
+                  <Link href="/studio/share" className={styles.outline}>
+                    Share your page
+                  </Link>
+                )
+              }
+            >
+              {EMPTY[view].text}
+            </NoVisits>
+          )}
+    </>
   );
 }
+
+const EMPTY: Record<View, { list: string; title: string; text: string }> = {
+  requests: {
+    list: "Requests",
+    title: "No requests yet",
+    text: "New appointment requests will appear here.",
+  },
+  upcoming: {
+    list: "Upcoming appointments",
+    title: "Nothing coming up",
+    text: "Appointments you confirm will appear here.",
+  },
+  past: {
+    list: "Past appointments",
+    title: "No past appointments",
+    text: "Completed, cancelled and missed visits will appear here.",
+  },
+};
 
 function AppointmentRow({
   booking,
@@ -764,41 +759,29 @@ function AppointmentRow({
 }) {
   const status = proStatus(booking, now);
   const deadline = booking.status === "pending" ? replyBy(zone, booking) : null;
+  const waiting = status.key === "pending";
   return (
-    <li className={styles.appt}>
-      <span className={styles.changeDate} aria-hidden="true">
-        {formatInZone(zone, booking.startsAt, { day: "numeric" })}
-        <small>
-          {formatInZone(zone, booking.startsAt, { month: "short" })}
-        </small>
-      </span>
-      <div className={styles.apptBody}>
-        <Link
-          href={`/studio/appointments/${booking.id}`}
-          className={styles.apptLink}
-        >
-          <span className={styles.changeTitle}>{booking.service.name}</span>
-          <span className="sr-only">, open details</span>
-        </Link>
-        <span className={styles.apptClient}>{clientName(booking)}</span>
-        <span className={styles.changeMeta}>
-          {when(zone, booking)}
-          {booking.location?.label && ` · ${placeName(booking.location.label)}`}
-          {" · "}
-          {formatPrice(booking.service.priceMinor, booking.service.currency)}
-        </span>
-        {deadline && status.key === "pending" && (
-          <span className={styles.apptDeadline}>
-            Reply by {deadline} ({zoneName(zone)})
-          </span>
-        )}
-      </div>
-      {/* A request's reply-by line already says it is waiting. */}
-      {status.key !== "pending" && (
-        <span className={styles.apptStatus} data-status={status.key}>
-          {status.label}
-        </span>
-      )}
+    <VisitRow
+      href={`/studio/appointments/${booking.id}`}
+      zone={zone}
+      startsAt={booking.startsAt}
+      endsAt={booking.endsAt}
+      service={booking.service.name}
+      person={clientName(booking)}
+      details={[
+        booking.location?.label && placeName(booking.location.label),
+        formatPrice(booking.service.priceMinor, booking.service.currency),
+      ]
+        .filter(Boolean)
+        .join(" · ")}
+      note={
+        waiting && deadline
+          ? `Reply by ${deadline} (${zoneName(zone)})`
+          : undefined
+      }
+      // A request's reply-by line already says it is waiting.
+      status={waiting ? undefined : status}
+    >
       {actions && (
         <BookingActions
           booking={booking}
@@ -808,7 +791,7 @@ function AppointmentRow({
           compact
         />
       )}
-    </li>
+    </VisitRow>
   );
 }
 

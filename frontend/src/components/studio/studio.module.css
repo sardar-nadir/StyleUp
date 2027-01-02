@@ -44,15 +44,52 @@
   gap: 12px;
 }
 
+.back,
+.close {
+  display: inline-flex;
+  min-height: 44px;
+  flex: none;
+  align-items: center;
+  color: inherit;
+}
+
 .back {
-  display: inline-grid;
+  gap: 8px;
+  font-size: 15px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.close {
   width: 44px;
   height: 44px;
-  flex: none;
-  place-items: center;
-  margin-left: -10px;
+  justify-content: center;
+  margin-right: -10px;
+  border: 0;
   border-radius: 999px;
-  color: inherit;
+  background: none;
+}
+
+/* Lines up with the navbar; its actions are in the page, not a fixed bar. */
+.screen[data-wide] {
+  padding-right: 0;
+  padding-bottom: 40px;
+  padding-left: 0;
+}
+
+.screen[data-wide] .screenInner {
+  width: var(--site-bar-width);
+}
+
+.titleRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+}
+
+.titleActions {
+  display: none;
 }
 
 .title {
@@ -197,6 +234,7 @@
 .danger:focus-visible,
 .quiet:focus-visible,
 .back:focus-visible,
+.close:focus-visible,
 .later:focus-visible,
 .row:focus-visible,
 .lookCard:focus-visible,
@@ -351,6 +389,13 @@
   color: var(--color-muted);
   font-size: 12.5px;
   font-weight: 500;
+}
+
+.fieldHint a {
+  color: var(--color-ink);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 .pair {
@@ -742,12 +787,104 @@
   font-weight: 700;
 }
 
+/* ------------------------------------------------------ The Look editor */
+
+.lookForm {
+  display: grid;
+  gap: 24px;
+  margin-top: 22px;
+}
+
+.photos {
+  display: grid;
+  min-width: 0;
+  align-content: start;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.lookFields {
+  display: grid;
+  min-width: 0;
+  align-content: start;
+  gap: 20px;
+}
+
+.lookFields :is(.field, .fieldset legend) {
+  font-size: 14px;
+}
+
+.linkedServices {
+  border: 1px solid #1111151f;
+  border-radius: 14px;
+  background: var(--color-white);
+}
+
+.linkedServices .check {
+  min-height: 56px;
+  padding: 10px 14px;
+  cursor: pointer;
+}
+
+.linkedServices .check + .check {
+  border-top: 1px solid #1111151f;
+}
+
+.linkedPrice {
+  margin-left: auto;
+  flex: none;
+  font-weight: 500;
+}
+
+.lookError .error {
+  margin-top: 0;
+}
+
+.lookActions {
+  display: grid;
+  gap: 10px;
+  margin-top: 4px;
+}
+
+.panel .lookActions {
+  display: flex;
+  flex-direction: row-reverse;
+  align-items: center;
+  padding: 22px var(--gutter) 14px;
+  background: linear-gradient(180deg, #fff0 0, #fff 20%);
+}
+
+/* The cover is the large one; the rest follow beside and below it. */
 .uploads {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 8px;
+  margin: 0;
   padding: 0;
   list-style: none;
+}
+
+.uploads > .upload:first-child {
+  grid-row: span 2;
+  grid-column: span 2;
+}
+
+.uploads[data-empty] {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.cover {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #ffffffe6;
+  color: var(--color-ink);
+  font-size: 12.5px;
+  font-weight: 700;
 }
 
 .upload {
@@ -835,13 +972,82 @@
   position: relative;
   display: grid;
   aspect-ratio: 4 / 5;
-  place-items: center;
-  border: 1.5px dashed #9a9aa8;
-  border-radius: 10px;
-  font-size: 13px;
-  font-weight: 700;
+  align-content: center;
+  justify-items: center;
+  gap: 6px;
+  border: 1.5px dashed #8d8d9c;
+  border-radius: 14px;
+  background: #ffffff80;
+  font-size: 13.5px;
   text-align: center;
   cursor: pointer;
+  transition:
+    border-color var(--motion-fast) var(--ease-out),
+    background-color var(--motion-fast) var(--ease-out);
+}
+
+.uploadAdd svg {
+  width: 28px;
+  height: 28px;
+}
+
+.uploadAdd:hover {
+  border-color: var(--color-ink);
+}
+
+.uploads[data-dropping] .uploadAdd {
+  border-color: #4a6ae3;
+  background: #4a6ae314;
+}
+
+.uploads[data-empty] .uploadAdd {
+  min-height: 272px;
+  aspect-ratio: auto;
+  padding: 24px 16px 44px;
+  border-radius: 20px;
+  color: #4b4b57;
+  font-size: 14px;
+}
+
+.uploads[data-empty] .uploadAdd svg {
+  width: 44px;
+  height: 44px;
+  margin-bottom: 4px;
+  color: var(--color-ink);
+}
+
+.uploads[data-empty] .uploadAdd strong {
+  color: var(--color-ink);
+  font-size: 17px;
+}
+
+.uploadAdd u {
+  color: var(--color-ink);
+  font-weight: 700;
+  text-underline-offset: 3px;
+}
+
+.uploadCount {
+  position: absolute;
+  right: 12px;
+  bottom: 20px;
+  left: 12px;
+  font-size: 13px;
+}
+
+/* Phones have nothing to drag, so they are told to choose instead. */
+.touchHint {
+  display: none;
+}
+
+@media (hover: none) and (pointer: coarse) {
+  .dropHint {
+    display: none;
+  }
+
+  .touchHint {
+    display: inline;
+  }
 }
 
 .uploadAdd:focus-within {
@@ -1189,10 +1395,6 @@
     gap: 18px 12px;
   }
 
-  .uploads {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
-
   .readiness ul {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -1207,6 +1409,36 @@
     padding-top: 40px;
   }
 
+  .titleActions {
+    display: flex;
+    flex: none;
+    flex-direction: row-reverse;
+    gap: 10px;
+  }
+
+  .titleActions > button {
+    min-height: 50px;
+  }
+
+  .screen .lookActions {
+    display: none;
+  }
+
+  .screen .lookForm {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 44px;
+    margin-top: 34px;
+  }
+
+  /* A problem shows beside the title, where the buttons are. */
+  .screen .lookError {
+    order: -1;
+  }
+
+  .screen .uploads[data-empty] .uploadAdd {
+    min-height: 500px;
+  }
+
   .lookGrid {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
@@ -1214,85 +1446,9 @@
 
 /* -------------------------------------------------------- Appointments */
 
-.segments {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 4px;
-  margin-top: 20px;
-  padding: 4px;
-  border-radius: 999px;
-  background: #f1f1f4;
-}
-
-.segment {
-  min-height: 44px;
-  border: 0;
-  border-radius: 999px;
-  background: transparent;
-  color: var(--color-muted);
-  font: 700 14px / 1 var(--body);
-  cursor: pointer;
-}
-
-.segment[aria-selected="true"] {
-  background: var(--color-white);
-  box-shadow: 0 6px 16px -10px #11111566;
-  color: var(--color-ink);
-}
-
-.segment:focus-visible,
-.apptLink:focus-visible {
-  outline: 2px solid var(--color-ink);
-  outline-offset: 2px;
-}
-
-.appts {
-  margin-top: 12px;
-  padding: 0;
-  border-top: 1px solid #e6e6ea;
-  list-style: none;
-}
-
-.appt {
-  display: grid;
-  grid-template-columns: 56px minmax(0, 1fr);
-  gap: 6px 14px;
-  padding: 16px 0;
-  border-bottom: 1px solid #e6e6ea;
-}
-
-.appt .changeDate {
-  grid-row: span 2;
-}
-
-.apptBody {
-  display: grid;
-  gap: 3px;
-  min-width: 0;
-}
-
-.apptLink {
-  justify-self: start;
-  color: var(--color-ink);
-  text-decoration: underline;
-  text-decoration-color: #11111540;
-  text-underline-offset: 3px;
-}
-
-.apptClient {
-  font-size: 14px;
-  font-weight: 600;
-}
-
 .apptGlow {
   color: var(--color-muted);
   font-weight: 500;
-}
-
-.apptDeadline {
-  color: #8a5a00;
-  font-size: 13px;
-  font-weight: 650;
 }
 
 .apptStatus {
@@ -1328,31 +1484,10 @@ p.apptStatus {
   color: #8f2134;
 }
 
-.appt .apptStatus {
-  grid-column: 2;
-}
-
 .apptActions {
   display: flex;
   flex-wrap: wrap;
-  grid-column: 2;
   gap: 8px;
-  margin-top: 4px;
-}
-
-.apptActions > button {
-  min-height: 44px;
-  padding: 0 18px;
-  font-size: 14px;
-}
-
-.apptGroup {
-  margin-top: 22px;
-}
-
-.apptGroupTitle {
-  font: var(--display-weight) 26px / 1.05 var(--display);
-  font-variation-settings: var(--display-axes);
 }
 
 .more {
@@ -1488,16 +1623,6 @@ p.apptStatus {
 }
 
 @media (min-width: 768px) {
-  .appt {
-    grid-template-columns: 64px minmax(0, 1fr) auto;
-    align-items: start;
-  }
-
-  .appt .apptStatus {
-    grid-row: 1;
-    grid-column: 3;
-  }
-
   .refs {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
@@ -1558,17 +1683,21 @@ p.apptStatus {
   font-size: clamp(32px, 9vw, 40px);
 }
 
-.panelTop .back {
-  margin: 0 -10px 0 0;
-  border: 0;
-  background: none;
-}
-
 /* The save bar stays at the bottom of the panel, not of the page. */
-.panel .footer {
+.panel :is(.footer, .lookActions) {
   position: sticky;
+  z-index: 4;
   bottom: 0;
   margin: 0 calc(-1 * var(--gutter)) -24px;
+}
+
+.panel .lookActions {
+  margin-bottom: 0;
+}
+
+.panel .lookActions > button {
+  flex: 1;
+  padding: 0 12px;
 }
 
 @media (min-width: 768px) {
@@ -1588,7 +1717,7 @@ p.apptStatus {
     padding-inline: 32px;
   }
 
-  .panel .footer {
+  .panel :is(.footer, .lookActions) {
     margin-inline: -32px;
     padding-inline: 32px;
   }

@@ -22,12 +22,8 @@ import styles from "./glowfeed.module.css";
 const destinations = {
   feed: { href: "/glowfeed", label: "GlowFeed" },
   explore: { href: "/explore", label: "Explore" },
-  bookings: { href: "/bookings", label: "Bookings", shortLabel: "Booking" },
-  appointments: {
-    href: "/studio/appointments",
-    label: "Appointments",
-    shortLabel: "Booking",
-  },
+  bookings: { href: "/bookings", label: "Bookings" },
+  appointments: { href: "/studio/appointments", label: "Appointments" },
   create: { href: "/studio/looks/new", label: "Create" },
   glowid: { href: "/glowid", label: "GlowID" },
 } as const;
@@ -67,10 +63,6 @@ function memberLinks(account: Account, path: string) {
       id,
       href,
       label: destination.label,
-      shortLabel:
-        "shortLabel" in destination
-          ? destination.shortLabel
-          : destination.label,
       current: activeDestination(path, id, href),
     };
   });
@@ -108,7 +100,7 @@ const icons: Record<Destination, ReactNode> = {
 function MobileNav({ links }: { links: MemberLinks }) {
   return (
     <nav className={styles.mobileNav} aria-label="StyleUp">
-      {links.map(({ id, href, shortLabel, current }) => (
+      {links.map(({ id, href, label, current }) => (
         <Link
           key={id}
           href={href}
@@ -131,7 +123,7 @@ function MobileNav({ links }: { links: MemberLinks }) {
               {icons[id]}
             </svg>
           </span>
-          {shortLabel}
+          {label}
         </Link>
       ))}
     </nav>

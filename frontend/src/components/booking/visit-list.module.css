@@ -1,0 +1,349 @@
+/* Appointments and Bookings: the tabs, the rows and the empty states. Rows
+   stack on phones and line up in columns beside the desktop navbar. */
+
+.heading,
+.listHeading,
+.emptyTitle {
+  font: var(--display-weight) 26px / 1.1 var(--display);
+  font-variation-settings: var(--display-axes);
+  letter-spacing: -0.015em;
+  text-transform: none;
+}
+
+/* --------------------------------------------------------------- Tabs */
+
+.tabs {
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  gap: 4px;
+  margin: 20px 0 24px;
+  padding: 4px;
+  border-radius: 999px;
+  background: #ededf1;
+}
+
+.tab {
+  position: relative;
+  min-height: 44px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: #4b4b57;
+  font: 700 14px / 1 var(--body);
+  cursor: pointer;
+}
+
+.tab[aria-selected="true"] {
+  background: var(--color-white);
+  box-shadow: 0 6px 16px -10px #11111566;
+  color: var(--color-ink);
+}
+
+.tab:focus-visible,
+.service:focus-visible {
+  outline: 2px solid var(--color-ink);
+  outline-offset: 2px;
+}
+
+/* --------------------------------------------------------------- Rows */
+
+.card {
+  padding: 20px 16px 4px;
+  border: 1px solid #1111151f;
+  border-radius: 20px;
+  background: var(--color-white);
+}
+
+.listHeading {
+  margin-top: 36px;
+}
+
+.list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.listHeading + .list {
+  margin-top: 12px;
+}
+
+.list:not([data-card]) {
+  border-top: 1px solid #e3e3e8;
+}
+
+.row {
+  position: relative;
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr);
+  gap: 4px 14px;
+  padding: 18px 0;
+  border-bottom: 1px solid #e3e3e8;
+}
+
+.list[data-card] .row:last-child {
+  border-bottom: 0;
+}
+
+.date {
+  grid-row: span 2;
+  font: var(--display-weight) 34px / 0.95 var(--display);
+  font-variation-settings: var(--display-axes);
+  text-align: center;
+}
+
+.date small {
+  display: block;
+  margin-top: 4px;
+  font: 700 12.5px / 1 var(--body);
+}
+
+.who,
+.when {
+  display: grid;
+  align-content: start;
+  gap: 3px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.service {
+  justify-self: start;
+  color: var(--color-ink);
+  font-size: 15.5px;
+  font-weight: 700;
+  line-height: 1.35;
+  text-decoration: underline;
+  text-decoration-color: #11111540;
+  text-underline-offset: 3px;
+}
+
+/* The whole row opens the visit; its buttons sit above this. */
+.service::after {
+  position: absolute;
+  inset: 0;
+  content: "";
+}
+
+.row:hover .service {
+  text-decoration-color: currentcolor;
+}
+
+.person {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.when {
+  color: #55555f;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.4;
+}
+
+.note {
+  color: #8a5a00;
+  font-size: 13px;
+  font-weight: 650;
+}
+
+.end {
+  display: flex;
+  grid-column: 2;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-top: 6px;
+}
+
+.end:empty {
+  display: none;
+}
+
+.end > a,
+.end > div > button {
+  position: relative;
+  min-height: 44px;
+  padding: 0 18px;
+  font-size: 14px;
+}
+
+/* Two long buttons share the card's full width on phones. */
+.list[data-card] .pill + * {
+  position: relative;
+  flex: 1 0 calc(100% + 62px);
+  margin-left: -62px;
+}
+
+.list[data-card] .pill + * > button {
+  flex: 1 1 auto;
+  padding: 0 10px;
+}
+
+.pill {
+  padding: 5px 11px;
+  border-radius: 14px;
+  background: #ededf1;
+  color: #4b4b57;
+  font-size: 12.5px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.pill[data-status="pending"],
+.pill[data-status="mark"] {
+  background: #fff3dc;
+  color: #7a4f00;
+}
+
+.pill[data-status="confirmed"],
+.pill[data-status="completed"] {
+  background: #e4f4ea;
+  color: #1f6b45;
+}
+
+.pill[data-status="no_show"],
+.pill[data-status="cancelled"] {
+  background: #fbe9ec;
+  color: #8f2134;
+}
+
+/* -------------------------------------------------------------- Empty */
+
+.empty {
+  display: grid;
+  max-width: 320px;
+  justify-items: center;
+  margin: clamp(40px, 11svh, 104px) auto 40px;
+  color: #55555f;
+  font-size: 15.5px;
+  line-height: 1.5;
+  text-align: center;
+}
+
+.empty svg {
+  color: var(--color-ink);
+}
+
+.emptyTitle {
+  margin: 16px 0 6px;
+  color: var(--color-ink);
+}
+
+.empty p + * {
+  margin-top: 20px;
+}
+
+/* ------------------------------------------------------------ Desktop */
+
+@media (min-width: 960px) {
+  .tabs {
+    margin: 26px 0 32px;
+    padding: 0;
+    border-radius: 16px;
+  }
+
+  .tab {
+    min-height: 54px;
+    border-radius: 16px;
+    font-size: 15px;
+  }
+
+  .tab:hover {
+    color: var(--color-ink);
+  }
+
+  .tab[aria-selected="true"] {
+    background: none;
+    box-shadow: none;
+  }
+
+  .tab[aria-selected="true"]::after {
+    position: absolute;
+    right: 15%;
+    bottom: 0;
+    left: 15%;
+    height: 3px;
+    border-radius: 3px;
+    background: linear-gradient(90deg, #4a6ae3, #7d58db 48%, #d8566e);
+    content: "";
+  }
+
+  .card {
+    padding: 28px 28px 8px;
+  }
+
+  .heading,
+  .listHeading {
+    font-size: 30px;
+  }
+
+  /* The rows share the list's columns, so times and places line up. */
+  .list:not([data-card]) {
+    display: grid;
+    grid-template-columns: 64px minmax(0, 1.15fr) minmax(0, 1fr) fit-content(
+        340px
+      );
+    column-gap: 28px;
+  }
+
+  .list:not([data-card]) .row {
+    grid-column: 1 / -1;
+    grid-template-columns: subgrid;
+    align-items: center;
+    padding: 20px 0;
+  }
+
+  .list:not([data-card]) .date {
+    grid-row: auto;
+  }
+
+  .list:not([data-card]) :is(.when, .end) {
+    min-height: 48px;
+    align-content: center;
+    margin: 0;
+    padding-left: 28px;
+    border-left: 1px solid #e3e3e8;
+  }
+
+  .list:not([data-card]) .end {
+    display: flex;
+    grid-column: auto;
+    justify-content: flex-end;
+  }
+
+  /* In the card the actions stay under the visit, its status to the right. */
+  .list[data-card] .row {
+    grid-template-columns: 64px minmax(0, 1fr) auto;
+    column-gap: 28px;
+  }
+
+  .list[data-card] .date {
+    grid-row: span 3;
+  }
+
+  .list[data-card] :is(.who, .when) {
+    grid-column: 2;
+  }
+
+  .list[data-card] .end {
+    display: contents;
+  }
+
+  .list[data-card] .pill {
+    grid-row: 1;
+    grid-column: 3;
+    align-self: start;
+  }
+
+  .list[data-card] .pill + * {
+    grid-column: 2;
+    margin: 10px 0 0;
+  }
+
+  .list[data-card] .pill + * > button {
+    flex: none;
+    padding: 0 20px;
+  }
+}

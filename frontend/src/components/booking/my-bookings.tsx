@@ -24,6 +24,13 @@ import {
 import { ErrorBox, useNow } from "./booking-shared";
 import { formatInZone, formatTime } from "./booking-time";
 import styles from "./booking.module.css";
+import {
+  NoVisits,
+  ViewTabs,
+  VisitCard,
+  VisitList,
+  VisitRow,
+} from "./visit-list";
 
 export const zoneOf = (booking: Booking) =>
   booking.location?.timezone ??
@@ -236,7 +243,11 @@ export function ClientOnly({
   return <>{children()}</>;
 }
 
-type View = "upcoming" | "past";
+const VIEWS = [
+  { key: "upcoming", label: "Upcoming" },
+  { key: "past", label: "Past" },
+] as const;
+type View = (typeof VIEWS)[number]["key"];
 type ListState = {
   items: Booking[];
   cancelled: Booking[];
@@ -267,7 +278,7 @@ async function loadBookings(view: View) {
 type FirstPage = Awaited<ReturnType<typeof loadBookings>>;
 const pageKey = (view: View) => `bookings:${view}`;
 
-/** "Your chair time": the client's upcoming and past appointments. */
+/** The client's upcoming and past appointments. */
 export function MyBookings() {
   return (
     <MemberPage
@@ -378,37 +389,23 @@ function BookingList() {
 
   return (
     <main className={styles.bookings}>
-      <h1 className={styles.bookingsTitle}>
-        Your chair
-        <br />
-        time
-      </h1>
-      <div className={styles.viewTabs} role="tablist" aria-label="Bookings">
-        {(["upcoming", "past"] as const).map((name) => (
-          <button
-            key={name}
-            type="button"
-            role="tab"
-            aria-selected={view === name}
-            className={styles.viewTab}
-            onClick={() =>
-              // Only the address changes; the screen is already here.
-              window.history.replaceState(
-                null,
-                "",
-                name === "past" ? "/bookings?view=past" : "/bookings",
-              )
-            }
-          >
-            {name === "upcoming" ? "Upcoming" : "Past"}
-          </button>
-        ))}
-      </div>
+      <h1 className={styles.bookingsTitle}>Bookings</h1>
+      <ViewTabs
+        label="Show"
+        panel="bookings"
+        views={VIEWS}
+        current={view}
+        onSelect={(next) =>
+          // Only the address changes; the screen is already here.
+          window.history.replaceState(
+            null,
+            "",
+            next === "past" ? "/bookings?view=past" : "/bookings",
+          )
+        }
+      />
 
-      <div
-        role="tabpanel"
-        aria-label={view === "upcoming" ? "Upcoming" : "Past"}
-      >
+      <div id="bookings" role="tabpanel" aria-labelledby={`bookings-${view}`}>
         {current.status === "loading" ? (
           <Loading label="Loading your bookings…" />
         ) : current.status === "error" && !current.items.length ? (
@@ -416,51 +413,21 @@ function BookingList() {
         ) : (
           <>
             {lead && (
-              <article className={styles.lead}>
-                <Link href={`/bookings/${lead.id}`} className={styles.leadLink}>
-                  <span className={styles.leadWhen}>
-                    <span className={styles.leadDay}>
-                      {formatInZone(zoneOf(lead), lead.startsAt, {
-                        day: "numeric",
-                      })}
-                    </span>
-                    <span className={styles.leadTime}>
-                      {formatInZone(zoneOf(lead), lead.startsAt, {
-                        weekday: "long",
-                      })}
-                      <br />
-                      {formatTime(zoneOf(lead), lead.startsAt)}
-                    </span>
-                  </span>
-                  <span className={styles.leadPhoto}>
-                    {leadDetail && (
-                      <ReferencePhoto
-                        detail={leadDetail}
-                        sizes="(min-width: 960px) 360px, 60vw"
-                      />
-                    )}
-                  </span>
-                  <span className={styles.leadService}>
-                    {lead.service.name}
-                  </span>
-                  <span className={styles.leadWho}>{withWhom(lead)}</span>
-                </Link>
-                <StatusLine booking={lead} />
-                <Progress booking={lead} />
-                <div className={styles.leadActions}>
-                  <Link
-                    href={`/bookings/${lead.id}`}
-                    className={styles.primary}
-                  >
-                    View details
-                  </Link>
-                  <CancelVisit booking={lead} onCancelled={reload} />
-                </div>
-              </article>
+              <VisitCard id="next-visit" title="Your next visit">
+                <NextVisit
+                  booking={lead}
+                  detail={leadDetail}
+                  onCancelled={reload}
+                />
+              </VisitCard>
             )}
 
             {rest.length > 0 && (
-              <ul className={styles.rows}>
+              <VisitList
+                id="visits"
+                title={view === "upcoming" ? "After that" : undefined}
+                label="Past bookings"
+              >
                 {rest.map((booking) => (
                   <BookingRow
                     key={booking.id}
@@ -468,20 +435,26 @@ function BookingList() {
                     past={view === "past"}
                   />
                 ))}
-              </ul>
+              </VisitList>
             )}
 
             {!current.items.length && (
-              <div className={styles.emptyBlock}>
-                <p>
-                  {view === "upcoming"
-                    ? "No upcoming appointments. Find a Look you love and book it."
-                    : "No past appointments yet."}
-                </p>
-                <Link href="/glowfeed" className={styles.outline}>
-                  Open GlowFeed
-                </Link>
-              </div>
+              <NoVisits
+                title={
+                  view === "upcoming"
+                    ? "Nothing booked yet"
+                    : "No past bookings"
+                }
+                action={
+                  <Link href="/glowfeed" className={styles.outline}>
+                    Open GlowFeed
+                  </Link>
+                }
+              >
+                {view === "upcoming"
+                  ? "Find a Look you love and book it."
+                  : "Your visits will appear here afterwards."}
+              </NoVisits>
             )}
 
             {current.cursor && (
@@ -502,17 +475,11 @@ function BookingList() {
             )}
 
             {view === "upcoming" && current.cancelled.length > 0 && (
-              <section
-                className={styles.cancelledGroup}
-                aria-labelledby="cancelled-heading"
-              >
-                <h2 id="cancelled-heading">Cancelled</h2>
-                <ul className={styles.rows}>
-                  {current.cancelled.map((booking) => (
-                    <BookingRow key={booking.id} booking={booking} past />
-                  ))}
-                </ul>
-              </section>
+              <VisitList id="cancelled" title="Cancelled">
+                {current.cancelled.map((booking) => (
+                  <BookingRow key={booking.id} booking={booking} past />
+                ))}
+              </VisitList>
             )}
           </>
         )}
@@ -521,38 +488,90 @@ function BookingList() {
   );
 }
 
-function BookingRow({ booking, past }: { booking: Booking; past: boolean }) {
+/** The first visit ahead, with its photo, progress and what can be done. */
+function NextVisit({
+  booking,
+  detail,
+  onCancelled,
+}: {
+  booking: Booking;
+  /** Loads after the list; until then the photo keeps its place. */
+  detail?: BookingDetail;
+  onCancelled: () => void;
+}) {
   const zone = zoneOf(booking);
+  const href = `/bookings/${booking.id}`;
+  return (
+    <article className={styles.lead}>
+      <p className={styles.leadWhen}>
+        <span className={styles.leadDay}>
+          {formatInZone(zone, booking.startsAt, { day: "numeric" })}
+        </span>
+        <span className={styles.leadTime}>
+          {formatInZone(zone, booking.startsAt, { month: "long" })}
+          <br />
+          {formatInZone(zone, booking.startsAt, { weekday: "long" })}
+          <br />
+          {formatTime(zone, booking.startsAt)}
+        </span>
+      </p>
+      {(!detail || detail.references.length > 0) && (
+        <Link
+          href={href}
+          className={styles.leadPhoto}
+          tabIndex={-1}
+          aria-hidden="true"
+        >
+          {detail && (
+            <ReferencePhoto
+              detail={detail}
+              sizes="(min-width: 960px) 240px, 60vw"
+            />
+          )}
+        </Link>
+      )}
+      <div className={styles.leadBody}>
+        <h3 className={styles.leadService}>{booking.service.name}</h3>
+        <p className={styles.leadWho}>{withWhom(booking)}</p>
+        <StatusLine booking={booking} />
+        <Progress booking={booking} />
+        <div className={styles.leadActions}>
+          <Link href={href} className={styles.primary}>
+            View details
+          </Link>
+          <CancelVisit booking={booking} onCancelled={onCancelled} />
+        </div>
+      </div>
+    </article>
+  );
+}
+
+function BookingRow({ booking, past }: { booking: Booking; past: boolean }) {
   const again = past ? rebookHref(booking) : undefined;
   return (
-    <li className={styles.row}>
-      <Link href={`/bookings/${booking.id}`} className={styles.rowLink}>
-        <span className={styles.rowDate}>
-          <strong>
-            {formatInZone(zone, booking.startsAt, { day: "numeric" })}
-          </strong>
-          {formatInZone(zone, booking.startsAt, { month: "short" })}
-        </span>
-        <span className={styles.rowMain}>
-          <span className={styles.rowService}>{booking.service.name}</span>
-          <span className={styles.rowMeta}>
-            {formatInZone(zone, booking.startsAt, { weekday: "short" })}{" "}
-            {formatTime(zone, booking.startsAt)} · {withWhom(booking)}
-          </span>
-          <span
-            className={styles.rowStatus}
-            data-status={isExpired(booking) ? "expired" : booking.status}
-          >
-            {statusLabel(booking)} ·{" "}
-            {formatPrice(booking.service.priceMinor, booking.service.currency)}
-          </span>
-        </span>
-      </Link>
+    <VisitRow
+      href={`/bookings/${booking.id}`}
+      zone={zoneOf(booking)}
+      startsAt={booking.startsAt}
+      endsAt={booking.endsAt}
+      service={booking.service.name}
+      person={booking.professional?.displayName}
+      details={[
+        booking.location?.label,
+        formatPrice(booking.service.priceMinor, booking.service.currency),
+      ]
+        .filter(Boolean)
+        .join(" · ")}
+      status={{
+        key: isExpired(booking) ? "expired" : booking.status,
+        label: statusLabel(booking),
+      }}
+    >
       {again && (
-        <Link href={again} className={styles.rowAgain}>
+        <Link href={again} className={styles.outline}>
           Book again
         </Link>
       )}
-    </li>
+    </VisitRow>
   );
 }

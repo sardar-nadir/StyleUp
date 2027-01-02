@@ -2,12 +2,16 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState, type ChangeEvent } from "react";
+import { useEffect, useRef, useState, type DragEvent } from "react";
 
 import { Loading } from "@/components/ui/loading";
 import { useSubmit } from "@/components/auth/auth-controls";
 import { useRemote } from "@/components/booking/booking-shared";
-import { FEED_WORLD, signedImageUrl } from "@/components/glowfeed/feed-api";
+import {
+  FEED_WORLD,
+  formatPrice,
+  signedImageUrl,
+} from "@/components/glowfeed/feed-api";
 import { LookPhoto } from "@/components/glowfeed/feed-media";
 import { usePhotoUploads } from "@/components/onboarding/use-photo-uploads";
 
@@ -35,6 +39,11 @@ import {
 import styles from "./studio.module.css";
 
 const MAX_IMAGES = 10;
+/** Some systems give HEIC files no type, so the name counts too. */
+const isPhoto = (file: File) =>
+  file.type.startsWith("image/") || /\.hei[cf]$/i.test(file.name);
+const hasFiles = (event: DragEvent) =>
+  event.dataTransfer.types.includes("Files");
 
 function cover(look: OwnedLook) {
   return [...look.images].sort((a, b) => a.position - b.position)[0];
@@ -149,7 +158,7 @@ async function loadEditor(lookId: string | null, signal: AbortSignal) {
   };
 }
 
-/** Add or edit one Look: photos, caption, description and linked services. */
+/** Add or edit one Look: photos, title, description and linked services. */
 export function LookEditor({ lookId }: { lookId: string | null }) {
   const setup = useSetupMode();
   const [state, retry] = useRemote(
@@ -179,6 +188,7 @@ export function LookEditor({ lookId }: { lookId: string | null }) {
       back={back}
       backLabel={backLabel}
       backToOrigin={backToOrigin}
+      wide
     >
       {state.status === "loading" ? (
         <Loading label="Loading…" />
@@ -240,6 +250,7 @@ function Editor({
     linked,
   ]);
   const [baseline, setBaseline] = useState(snapshot);
+  const [dropping, setDropping] = useState(false);
   const dirty = snapshot !== baseline;
   const live = look?.status === "published";
   const bookable = services.filter(
@@ -249,15 +260,18 @@ function Editor({
   const clearImageError = () =>
     setErrors((current) => ({ ...current, images: undefined }));
 
-  function add(event: ChangeEvent<HTMLInputElement>) {
-    const files = [...(event.currentTarget.files ?? [])];
-    event.currentTarget.value = "";
-    if (!files.length) return;
+  function add(chosen: File[]) {
+    if (!chosen.length) return;
+    const files = chosen.filter(isPhoto);
     const room = MAX_IMAGES - count;
     task.setError(
-      files.length > room
-        ? `A Look holds up to ${MAX_IMAGES} photos. Added the first ${room}.`
-        : "",
+      files.length < chosen.length
+        ? "Only photos can be added: JPG, PNG, WebP or HEIC."
+        : files.length > room
+          ? room
+            ? `A Look holds up to ${MAX_IMAGES} photos. Added the first ${room}.`
+            : `A Look holds up to ${MAX_IMAGES} photos. Remove one to add another.`
+          : "",
     );
     clearImageError();
     photos.add(files.slice(0, room));
@@ -322,6 +336,7 @@ function Editor({
         back={back}
         backLabel={backLabel}
         backToOrigin={backToOrigin}
+        wide
       >
         <div className={styles.notice}>
           <strong>Join the Hair World to post Looks</strong>
@@ -344,13 +359,33 @@ function Editor({
       </StudioScreen>
     );
 
+  const locked = task.pending || photos.busy;
+  // Beside the title on desktop, under the form on phones and in a panel.
+  const buttons = (
+    <>
+      <button form="look-form" className={styles.primary} disabled={locked}>
+        {task.pending ? "Saving…" : live ? "Save changes" : "Publish Look"}
+      </button>
+      <button
+        type="button"
+        className={styles.outline}
+        disabled={locked}
+        onClick={() => void save("draft")}
+      >
+        {live ? "Unpublish" : "Save as draft"}
+      </button>
+    </>
+  );
+
   return (
     <StudioScreen
       title={title}
       back={back}
       backLabel={backLabel}
       backToOrigin={backToOrigin}
+      wide
       dirty={dirty}
+      titleActions={buttons}
       action={
         live && look ? (
           <Link href={`/looks/${look.publicId}`} className={styles.quiet}>
@@ -359,23 +394,46 @@ function Editor({
         ) : undefined
       }
     >
+      {/* Photos can be dropped anywhere on the form, so a near miss doesn't
+          open the file in place of the page. */}
       <form
-        className={styles.form}
+        id="look-form"
+        className={styles.lookForm}
         noValidate
+        onDragOver={(event) => {
+          if (!hasFiles(event)) return;
+          event.preventDefault();
+          setDropping(true);
+        }}
+        onDragLeave={(event) => {
+          if (!event.currentTarget.contains(event.relatedTarget as Node | null))
+            setDropping(false);
+        }}
+        onDrop={(event) => {
+          if (!hasFiles(event)) return;
+          event.preventDefault();
+          setDropping(false);
+          if (!task.pending) add([...event.dataTransfer.files]);
+        }}
         onSubmit={(event) => {
           event.preventDefault();
           void save("published");
         }}
       >
         <fieldset
-          className={styles.fieldset}
+          className={styles.photos}
           aria-describedby={errors.images ? "look-images-error" : undefined}
         >
-          <legend>Photos</legend>
-          <ul className={styles.uploads}>
+          <legend className="sr-only">Photos</legend>
+          <ul
+            className={styles.uploads}
+            data-empty={!count || undefined}
+            data-dropping={dropping || undefined}
+          >
             {saved.map((image, index) => (
               <li key={image.id} className={styles.upload}>
                 <UploadPreview image={image} label={`Photo ${index + 1}`} />
+                {index === 0 && <span className={styles.cover}>Cover</span>}
                 <button
                   type="button"
                   className={styles.uploadRemove}
@@ -400,6 +458,9 @@ function Editor({
                 >
                   {/* eslint-disable-next-line @next/next/no-img-element -- a local preview */}
                   <img src={upload.preview} alt={`Your ${label}`} />
+                  {saved.length + index === 0 && (
+                    <span className={styles.cover}>Cover</span>
+                  )}
                   {upload.status === "failed" ? (
                     upload.canRetry ? (
                       <button
@@ -449,13 +510,32 @@ function Editor({
             {count < MAX_IMAGES && (
               <li>
                 <label className={styles.uploadAdd}>
-                  {count ? "Add more" : "Add photos"}
+                  <PhotoIcon />
+                  <strong>{count ? "Add more" : "Add photos"}</strong>
+                  {!count && (
+                    <>
+                      <span className={styles.dropHint}>
+                        Drag and drop or <u>browse</u>
+                      </span>
+                      <span className={styles.touchHint}>
+                        Choose from your <u>photos</u>
+                      </span>
+                      <span className={styles.uploadCount}>
+                        0/{MAX_IMAGES} photos • First photo is the cover
+                      </span>
+                    </>
+                  )}
                   <input
                     id="look-images"
                     type="file"
                     multiple
                     accept="image/jpeg,image/png,image/webp,image/heic,image/heif"
-                    onChange={add}
+                    aria-label={count ? "Add more photos" : "Add photos"}
+                    onChange={(event) => {
+                      const files = [...(event.currentTarget.files ?? [])];
+                      event.currentTarget.value = "";
+                      add(files);
+                    }}
                   />
                 </label>
               </li>
@@ -477,82 +557,85 @@ function Editor({
             {photos.busy &&
               `${photos.uploads.filter(({ status }) => status === "ready").length} of ${photos.uploads.length} photos uploaded. You can fill in the rest meanwhile.`}
           </p>
-          <p className={styles.fieldHint}>
-            Photos only, up to {MAX_IMAGES}. The first one is the cover.
-          </p>
-        </fieldset>
-
-        <Field label="Title" id="look-title" error={errors.title}>
-          <input
-            {...described("look-title", errors.title)}
-            value={caption}
-            onChange={(event) => setCaption(event.currentTarget.value)}
-            placeholder="Copper swing"
-            maxLength={120}
-          />
-        </Field>
-        <Field
-          label="Description (optional)"
-          id="look-description"
-          error={errors.description}
-        >
-          <textarea
-            {...described("look-description", errors.description)}
-            value={description}
-            onChange={(event) => setDescription(event.currentTarget.value)}
-            maxLength={2000}
-            placeholder="Products, technique or how long it lasts"
-          />
-        </Field>
-
-        <fieldset className={styles.fieldset}>
-          <legend>Book this Look as</legend>
-          {bookable.length ? (
-            bookable.map((service) => (
-              <label key={service.id} className={styles.check}>
-                <input
-                  type="checkbox"
-                  checked={linked.includes(service.id)}
-                  disabled={!service.isActive && !linked.includes(service.id)}
-                  onChange={(event) => {
-                    const on = event.currentTarget.checked;
-                    setLinked((current) =>
-                      on
-                        ? [...current, service.id]
-                        : current.filter((item) => item !== service.id),
-                    );
-                  }}
-                />
-                {service.name}
-                {!service.isActive && " (hidden from your menu)"}
-              </label>
-            ))
-          ) : (
+          {count > 0 && (
             <p className={styles.fieldHint}>
-              Add services to your menu to let clients book this Look.{" "}
-              <Link href={`/studio/services${setup ? "?setup=1" : ""}`}>
-                Open your menu
-              </Link>
+              {count}/{MAX_IMAGES} photos • First photo is the cover
             </p>
           )}
         </fieldset>
 
-        {task.error && <ErrorNote message={task.error} />}
-        <div className={styles.footer}>
-          <button
-            className={styles.primary}
-            disabled={task.pending || photos.busy}
+        <div className={styles.lookFields}>
+          <Field label="Title" id="look-title" error={errors.title}>
+            <input
+              {...described("look-title", errors.title)}
+              value={caption}
+              onChange={(event) => setCaption(event.currentTarget.value)}
+              placeholder="Copper swing"
+              maxLength={120}
+            />
+          </Field>
+          <Field
+            label="Description (optional)"
+            id="look-description"
+            error={errors.description}
           >
-            {task.pending ? "Saving…" : live ? "Save changes" : "Publish Look"}
-          </button>
-          <button
-            type="button"
-            className={styles.quiet}
-            disabled={task.pending || photos.busy}
-            onClick={() => void save("draft")}
-          >
-            {live ? "Unpublish" : "Save as draft"}
-          </button>
+            <textarea
+              {...described("look-description", errors.description)}
+              value={description}
+              onChange={(event) => setDescription(event.currentTarget.value)}
+              maxLength={2000}
+              placeholder="Products, technique or how long it lasts"
+            />
+          </Field>
+
+          <fieldset className={styles.fieldset}>
+            <legend>Linked service</legend>
+            {bookable.length ? (
+              <div className={styles.linkedServices}>
+                {bookable.map((service) => (
+                  <label key={service.id} className={styles.check}>
+                    <input
+                      type="checkbox"
+                      checked={linked.includes(service.id)}
+                      disabled={
+                        !service.isActive && !linked.includes(service.id)
+                      }
+                      onChange={(event) => {
+                        const on = event.currentTarget.checked;
+                        setLinked((current) =>
+                          on
+                            ? [...current, service.id]
+                            : current.filter((item) => item !== service.id),
+                        );
+                      }}
+                    />
+                    <span>
+                      {service.name}
+                      {!service.isActive && " (hidden from your menu)"}
+                    </span>
+                    <span className={styles.linkedPrice}>
+                      {formatPrice(service.priceMinor, service.currency)} ·{" "}
+                      {service.durationMinutes} min
+                    </span>
+                  </label>
+                ))}
+              </div>
+            ) : (
+              <p className={styles.fieldHint}>
+                Add services to your menu to let clients book this Look.{" "}
+                <Link href={`/studio/services${setup ? "?setup=1" : ""}`}>
+                  Open your menu
+                </Link>
+              </p>
+            )}
+          </fieldset>
+
+          {task.error && (
+            <div className={styles.lookError}>
+              <ErrorNote message={task.error} />
+            </div>
+          )}
+          <div className={styles.lookActions}>{buttons}</div>
         </div>
       </form>
 
@@ -582,6 +665,24 @@ function Editor({
         </p>
       )}
     </StudioScreen>
+  );
+}
+
+function PhotoIcon() {
+  return (
+    <svg
+      width="44"
+      height="44"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.3"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M14 5H6a2.5 2.5 0 0 0-2.5 2.5v11A2.5 2.5 0 0 0 6 21h11a2.5 2.5 0 0 0 2.5-2.5V11M19.5 2.5v6M16.5 5.5h6M4 17l4-4 3.5 3.5 3-3 4.5 4.5" />
+    </svg>
   );
 }
 
