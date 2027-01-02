@@ -33,7 +33,7 @@
 
 .bar {
   display: flex;
-  width: min(100% - 2 * var(--gutter), 1360px);
+  width: var(--site-bar-width);
   height: var(--header-height);
   align-items: center;
   justify-content: space-between;
@@ -48,7 +48,7 @@
 }
 
 .logo img {
-  width: 108px;
+  width: var(--site-logo);
   height: auto;
 }
 
@@ -206,7 +206,7 @@ dialog.menu[open] {
   display: flex;
   height: 100%;
   flex-direction: column;
-  padding: 0 var(--gutter) max(24px, env(safe-area-inset-bottom));
+  padding: 0 20px max(24px, env(safe-area-inset-bottom));
   overflow-y: auto;
   scrollbar-width: none;
 }
@@ -219,7 +219,7 @@ dialog.menu[open] {
 }
 
 .menuTop img {
-  width: 108px;
+  width: var(--site-logo);
   height: auto;
 }
 
@@ -297,10 +297,6 @@ dialog.menu[open] {
 
   .logo {
     justify-self: start;
-  }
-
-  .logo img {
-    width: 122px;
   }
 
   .links {

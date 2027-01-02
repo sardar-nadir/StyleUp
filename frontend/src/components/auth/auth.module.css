@@ -22,8 +22,8 @@
 
 .header {
   display: flex;
-  width: min(100% - 36px, 1320px);
-  min-height: 70px;
+  width: var(--site-bar-width);
+  min-height: var(--site-bar);
   align-items: center;
   justify-content: space-between;
   gap: 12px;
@@ -31,8 +31,8 @@
 }
 
 .header img {
-  width: auto;
-  height: clamp(32px, 10vw, 44px);
+  width: var(--site-logo);
+  height: auto;
 }
 
 .header a:last-child {
@@ -45,7 +45,7 @@
 .split,
 .centered {
   display: grid;
-  width: min(100% - 36px, 520px);
+  width: min(100% - 40px, 520px);
   align-content: start;
   margin-inline: auto;
   padding-bottom: 45px;
@@ -593,12 +593,8 @@
 }
 
 @media (min-width: 768px) {
-  .header {
-    min-height: 83px;
-  }
-
   .split {
-    width: min(100% - 72px, 1260px);
+    width: var(--site-bar-width);
     grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
     align-content: center;
     align-items: center;
@@ -654,7 +650,7 @@
   }
 
   .shell[data-credentials] .header {
-    min-height: clamp(58px, 10svh, 83px);
+    min-height: clamp(58px, 10svh, var(--site-bar));
   }
 
   .shell:is([data-credentials], [data-onboarding]) .split {

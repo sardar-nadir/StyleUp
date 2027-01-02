@@ -1,5 +1,5 @@
 .landing {
-  --header-height: 68px;
+  --header-height: var(--site-bar);
   /* Longer, softer settling than the app screens. */
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-in-out: cubic-bezier(0.45, 0, 0.15, 1);
@@ -486,9 +486,6 @@
 }
 
 @media (min-width: 1024px) {
-  .landing {
-    --header-height: 84px;
-  }
   .footerLayout {
     grid-template-columns: 1.1fr 1fr;
   }

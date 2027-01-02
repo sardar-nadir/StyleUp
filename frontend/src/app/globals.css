@@ -56,6 +56,10 @@
   --type-card: clamp(1.375rem, 1.2rem + 0.7vw, 1.875rem);
   --gutter: 20px;
   --measure: 1240px;
+  /* One header frame for every page: height, side margins and wordmark. */
+  --site-bar: 64px;
+  --site-bar-width: min(100% - 40px, 1240px);
+  --site-logo: 108px;
   --section-space: 34px;
   --corner: 2px;
   --control-height: 56px;
@@ -305,5 +309,8 @@ html::-webkit-scrollbar {
   :root {
     --gutter: 48px;
     --section-space: 84px;
+    --site-bar: 72px;
+    --site-bar-width: min(100% - 80px, 1240px);
+    --site-logo: 116px;
   }
 }

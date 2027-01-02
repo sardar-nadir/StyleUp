@@ -1300,7 +1300,7 @@
 }
 
 .bookingsPage .bookings {
-  width: var(--member-content-width);
+  width: var(--site-bar-width);
 }
 
 .bookingsPage .bookings > * {
