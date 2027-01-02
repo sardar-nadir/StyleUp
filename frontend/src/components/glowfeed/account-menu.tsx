@@ -8,6 +8,7 @@ import {
   useRef,
   useState,
   useSyncExternalStore,
+  type ReactNode,
 } from "react";
 
 import { useSignOut } from "@/components/auth/sign-out";
@@ -86,6 +87,24 @@ function Avatar({ account, name }: { account: Account; name: string }) {
   );
 }
 
+function MenuIcon({ children }: { children: ReactNode }) {
+  return (
+    <svg
+      width="20"
+      height="20"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.9"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      {children}
+    </svg>
+  );
+}
+
 /** The member's name at the end of the desktop header: their GlowID, Sign out. */
 export function AccountMenu({
   account,
@@ -142,10 +161,17 @@ export function AccountMenu({
             aria-current={glowId.current}
             onClick={() => menu.current?.hidePopover()}
           >
+            <MenuIcon>
+              <circle cx="12" cy="8" r="4" />
+              <path d="M5 21v-1.5a4.5 4.5 0 0 1 4.5-4.5h5a4.5 4.5 0 0 1 4.5 4.5V21" />
+            </MenuIcon>
             GlowID
           </Link>
         )}
         <button type="button" disabled={pending} onClick={leave}>
+          <MenuIcon>
+            <path d="M9 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h3M15.5 8l4 4-4 4M19.5 12H9.5" />
+          </MenuIcon>
           Sign out
         </button>
         {error && <p role="alert">{error}</p>}
