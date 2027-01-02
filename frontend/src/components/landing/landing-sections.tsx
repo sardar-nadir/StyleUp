@@ -410,7 +410,7 @@ export function GlowFeedSection() {
 /* ------------------------------------------------------------------ Create */
 
 const CREATE_WORLDS: Slug[] = ["hair"];
-const CREATE_FORMATS = ["Look", "GlowClip", "Snip"];
+const CREATE_FORMATS = ["Look", "GlowClip"];
 
 export function CreateSection() {
   const motion = useMotionAllowed();
