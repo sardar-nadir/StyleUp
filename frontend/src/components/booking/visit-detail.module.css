@@ -1,0 +1,238 @@
+/* One visit in full. Phones read it top to bottom; from 960px the photos
+   stand beside the card and the history. */
+
+.layout {
+  display: grid;
+  gap: 32px;
+  margin-top: 22px;
+}
+
+.heading {
+  font: var(--display-weight) 26px / 1.1 var(--display);
+  font-variation-settings: var(--display-axes);
+  letter-spacing: -0.015em;
+  text-transform: none;
+}
+
+.main {
+  min-width: 0;
+}
+
+.card {
+  display: grid;
+  align-content: start;
+  gap: 20px;
+  padding: 20px 18px 8px;
+  border: 1px solid #1111151f;
+  border-radius: 20px;
+  background: var(--color-white);
+}
+
+.actions {
+  margin-top: 16px;
+}
+
+.when {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.day {
+  font: var(--display-weight) 88px / 0.8 var(--display);
+  font-variation-settings: var(--display-axes);
+  letter-spacing: -0.05em;
+}
+
+.time {
+  display: grid;
+  gap: 2px;
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.35;
+}
+
+.time strong {
+  font-size: 17px;
+}
+
+.time small {
+  color: #55555f;
+  font-size: 13.5px;
+}
+
+.facts {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.45;
+}
+
+.facts > div {
+  display: grid;
+  grid-template-columns: 84px minmax(0, 1fr);
+  gap: 16px;
+  padding: 14px 0;
+  border-top: 1px solid #e3e3e8;
+}
+
+.facts dt {
+  color: #55555f;
+  font-weight: 600;
+}
+
+.facts dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+/* ------------------------------------------------------------- Photos */
+
+.photos {
+  min-width: 0;
+}
+
+.photos ul {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px 12px;
+  margin: 14px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.photos li {
+  display: grid;
+  align-content: start;
+  gap: 8px;
+  color: #55555f;
+  font-size: 14px;
+}
+
+/* The first photo leads and the rest pair up below it. */
+.photos li:first-child {
+  grid-column: 1 / -1;
+}
+
+.photo {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  aspect-ratio: 4 / 5;
+  border-radius: 20px;
+  background: linear-gradient(160deg, #e7e5f3, #f4e7ee);
+}
+
+.photos li:not(:first-child) .photo {
+  border-radius: 14px;
+}
+
+/* ------------------------------------------------------------ History */
+
+.rest {
+  min-width: 0;
+}
+
+.history {
+  margin: 18px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 15px;
+}
+
+.history li {
+  position: relative;
+  display: grid;
+  gap: 2px;
+  padding: 0 0 20px 26px;
+  font-weight: 600;
+}
+
+.history li:last-child {
+  padding-bottom: 0;
+}
+
+.history small {
+  color: #55555f;
+  font-size: 13.5px;
+  font-weight: 500;
+}
+
+.history li::before,
+.history li:not(:last-child)::after {
+  position: absolute;
+  background: #c9c9d2;
+  content: "";
+}
+
+.history li::before {
+  top: 5px;
+  left: 0;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+}
+
+.history li:last-child::before {
+  background: var(--color-ink);
+}
+
+.history li:not(:last-child)::after {
+  top: 20px;
+  bottom: -1px;
+  left: 5px;
+  width: 1px;
+}
+
+/* ------------------------------------------------------------ Desktop */
+
+@media (min-width: 960px) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 400px);
+    grid-template-rows: auto 1fr;
+    gap: 40px 44px;
+    margin-top: 32px;
+  }
+
+  .card {
+    padding: 28px 28px 10px;
+  }
+
+  .day {
+    font-size: 112px;
+  }
+
+  .time {
+    font-size: 16px;
+  }
+
+  .time strong {
+    font-size: 20px;
+  }
+
+  .facts > div {
+    grid-template-columns: 120px minmax(0, 1fr);
+  }
+
+  .actions {
+    display: none;
+  }
+
+  .photos {
+    grid-row: span 2;
+    grid-column: 2;
+  }
+
+  .rest {
+    grid-column: 1;
+  }
+
+  /* No photos: what follows the card takes their place. */
+  .layout:not(:has(.photos)) .rest {
+    grid-row: 1;
+    grid-column: 2;
+  }
+
+  .heading {
+    font-size: 30px;
+  }
+}

@@ -208,8 +208,10 @@ steps now share the Look page's design. Code is in
   the two of them see it.
 - `/bookings/{id}?sent=1` is "Request sent", worded from the real status.
   `/bookings` ("Bookings") opens with "Your next visit" in a card, then the rest
-  of Upcoming, with cancelled future visits below, and Past with Book again. `/bookings/{id}` shows one appointment, its
-  references and Cancel visit.
+  of Upcoming, with cancelled future visits below, and Past with Book again. `/bookings/{id}` and the professional's
+  `/studio/appointments/{id}` share one layout (`booking/visit-detail.tsx`): the
+  date and facts in a card, the reference photos beside it on desktop, and the
+  actions beside the title, or under the card on phones.
 - `MemberPage` supplies the shared navbar for signed-in app screens, including
   GlowFeed, Explore, GlowID, studio editors and booking. Desktop
   places the wordmark on the left, destinations in the middle, and the bell and

@@ -7,13 +7,13 @@ import { useState } from "react";
 import { Loading } from "@/components/ui/loading";
 import { formatPrice } from "@/components/glowfeed/feed-api";
 import { MemberPage } from "@/components/glowfeed/glowfeed-header";
-import { LookPhoto } from "@/components/glowfeed/feed-media";
 
 import {
   COMES_TO_YOU,
   BOOKING_ID,
   getBooking,
   isExpired,
+  statusLabel,
   writtenReason,
   type BookingDetail as Detail,
 } from "./booking-api";
@@ -24,16 +24,16 @@ import {
   useRemote,
   WorldDots,
 } from "./booking-shared";
-import { formatInZone, formatTime } from "./booking-time";
+import { durationLabel, formatInZone, formatTime } from "./booking-time";
 import {
   CancelVisit,
   ClientOnly,
   Progress,
   rebookHref,
-  StatusLine,
-  withWhom,
   zoneOf,
 } from "./my-bookings";
+import { VisitDetail, VisitPhotos } from "./visit-detail";
+import { StatusPill } from "./visit-list";
 import styles from "./booking.module.css";
 
 /**
@@ -153,114 +153,97 @@ function Appointment({
   const again = rebookHref(booking);
   const now = useNow();
   const ended = Date.parse(booking.endsAt) <= now;
+  const expired = isExpired(booking, now);
+  const waiting = booking.status === "pending" && !expired;
   const location = booking.location;
+  const who = booking.professional?.displayName;
+  const actions = (
+    <>
+      <CancelVisit booking={booking} onCancelled={onChange} />
+      {(ended || booking.status === "cancelled" || expired) && again && (
+        <Link href={again} className={styles.primary}>
+          Book again
+        </Link>
+      )}
+    </>
+  );
   return (
     <main className={styles.detail}>
-      <BackLink href="/bookings" label="Back to your bookings" />
-      <p className={styles.detailWhen}>
-        <span className={styles.leadDay}>
-          {formatInZone(zone, booking.startsAt, { day: "numeric" })}
-        </span>
-        <span className={styles.leadTime}>
-          {formatInZone(zone, booking.startsAt, { weekday: "long" })}
-          <br />
-          {formatInZone(zone, booking.startsAt, { month: "long" })}
-          <br />
-          {formatTime(zone, booking.startsAt)}–
-          {formatTime(zone, booking.endsAt)}
-        </span>
+      <BackLink
+        href={ended ? "/bookings?view=past" : "/bookings"}
+        label="Back to your bookings"
+      />
+      <div className={styles.detailHead}>
+        <h1 className={styles.bookingsTitle}>{booking.service.name}</h1>
+        <div className={styles.detailActions}>{actions}</div>
+      </div>
+      <p className={styles.detailWho}>
+        <span>{who}</span>
+        <StatusPill
+          status={{
+            key: expired ? "expired" : booking.status,
+            label: statusLabel(booking, now),
+          }}
+        />
       </p>
-      <h1 className={styles.detailTitle}>{booking.service.name}</h1>
-      <p className={styles.leadWho}>{withWhom(booking)}</p>
-      <StatusLine booking={booking} />
-      <Progress booking={booking} />
 
-      <dl className={styles.detailFacts}>
-        <dt>Price</dt>
-        <dd>
-          {formatPrice(booking.service.priceMinor, booking.service.currency)}
-        </dd>
-        <dt>Duration</dt>
-        <dd>{booking.service.durationMinutes} min</dd>
-        {location?.label && (
-          <>
-            <dt>Where</dt>
-            <dd>
-              {[
-                location.label,
-                location.addressLine1,
-                location.city,
-                location.region,
-              ]
-                .filter(Boolean)
-                .join(", ")}
-              {booking.status === "pending" &&
-                !isExpired(booking) &&
-                location.label !== COMES_TO_YOU && (
+      <VisitDetail
+        zone={zone}
+        startsAt={booking.startsAt}
+        endsAt={booking.endsAt}
+        progress={<Progress booking={booking} />}
+        facts={[
+          [
+            "Reply by",
+            waiting &&
+              booking.pendingExpiresAt &&
+              `${who ?? "The professional"} has until ${formatInZone(
+                zone,
+                booking.pendingExpiresAt,
+                { weekday: "long", hour: "2-digit", minute: "2-digit" },
+              )} to confirm.`,
+          ],
+          [
+            "Where",
+            location?.label && (
+              <>
+                {[
+                  location.label,
+                  location.addressLine1,
+                  location.city,
+                  location.region,
+                ]
+                  .filter(Boolean)
+                  .join(", ")}
+                {waiting && location.label !== COMES_TO_YOU && (
                   <small className={styles.addressNote}>
                     The full address is shared once your visit is confirmed.
                   </small>
                 )}
-            </dd>
-          </>
-        )}
-        {booking.clientNote && (
-          <>
-            <dt>Your note</dt>
-            <dd>{booking.clientNote}</dd>
-          </>
-        )}
-        {booking.status === "cancelled" && writtenReason(booking) && (
-          <>
-            <dt>Reason</dt>
-            <dd>{writtenReason(booking)}</dd>
-          </>
-        )}
-      </dl>
-
-      {booking.references.length > 0 && (
-        <section aria-labelledby="refs-heading">
-          <h2 id="refs-heading" className={styles.detailHeading}>
-            What you showed {booking.professional?.displayName ?? "them"}
-          </h2>
-          <ul className={styles.detailRefs}>
-            {booking.references.map((reference) => (
-              <li key={reference.mediaId}>
-                <span className={styles.detailRef}>
-                  <LookPhoto
-                    image={{
-                      id: reference.mediaId,
-                      position: reference.position,
-                      width: null,
-                      height: null,
-                      contentType: "",
-                      accessUrl: reference.accessUrl,
-                    }}
-                    alt={
-                      reference.lookTitle
-                        ? `The Look ${reference.lookTitle}`
-                        : "Your reference photo"
-                    }
-                    sizes="160px"
-                    eager
-                  />
-                </span>
-                <span>{reference.lookTitle ?? "Your photo"}</span>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
-
-      <div className={styles.detailActions}>
-        <CancelVisit booking={booking} onCancelled={onChange} />
-        {(ended || booking.status === "cancelled" || isExpired(booking)) &&
-          again && (
-            <Link href={again} className={styles.primary}>
-              Book again
-            </Link>
-          )}
-      </div>
+              </>
+            ),
+          ],
+          [
+            "Price",
+            formatPrice(booking.service.priceMinor, booking.service.currency),
+          ],
+          ["Length", durationLabel(booking.service.durationMinutes)],
+          ["Your note", booking.clientNote],
+          ["Reason", booking.status === "cancelled" && writtenReason(booking)],
+        ]}
+        actions={<div className={styles.detailActions}>{actions}</div>}
+        photos={
+          <VisitPhotos
+            title="What you asked for"
+            references={booking.references}
+            describe={({ lookTitle }) =>
+              lookTitle
+                ? { alt: `The Look ${lookTitle}`, caption: lookTitle }
+                : { alt: "Your reference photo", caption: "Your photo" }
+            }
+          />
+        }
+      />
     </main>
   );
 }

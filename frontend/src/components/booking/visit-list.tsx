@@ -143,14 +143,22 @@ export function VisitRow({
         {note && <span className={styles.note}>{note}</span>}
       </div>
       <div className={styles.end}>
-        {status && (
-          <span className={styles.pill} data-status={status.key}>
-            {status.label}
-          </span>
-        )}
+        {status && <StatusPill status={status} />}
         {children}
       </div>
     </li>
+  );
+}
+
+export function StatusPill({
+  status,
+}: {
+  status: { key: string; label: string };
+}) {
+  return (
+    <span className={styles.pill} data-status={status.key}>
+      {status.label}
+    </span>
   );
 }
 

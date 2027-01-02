@@ -26,19 +26,25 @@ import {
 } from "@/components/booking/booking-api";
 import { useRemote } from "@/components/booking/booking-shared";
 import {
+  durationLabel,
   formatInZone,
   formatTime,
   zoneName,
 } from "@/components/booking/booking-time";
 import {
+  VisitDetail,
+  VisitHistory,
+  VisitPhotos,
+} from "@/components/booking/visit-detail";
+import {
   NoVisits,
+  StatusPill,
   ViewTabs,
   VisitCard,
   VisitList,
   VisitRow,
 } from "@/components/booking/visit-list";
 import { formatPrice } from "@/components/glowfeed/feed-api";
-import { LookPhoto } from "@/components/glowfeed/feed-media";
 import { loadPage, recallPage } from "@/lib/page-cache";
 import { errorMessage, RequestError } from "@/lib/styleup-api";
 
@@ -816,7 +822,9 @@ export function StudioAppointment({ bookingId }: { bookingId: string }) {
     <StudioScreen
       title="Appointment"
       back="/studio/appointments"
-      backLabel="Back to appointments"
+      backLabel="Back"
+      backToOrigin
+      wide
     >
       {state.status === "loading" ? (
         <Loading label="Loading the appointment…" />
@@ -866,146 +874,95 @@ function AppointmentDetail({
     setMessage(text);
   }, []);
 
+  const act = (
+    <BookingActions
+      booking={booking}
+      zone={zone}
+      now={now}
+      onChanged={changed}
+    />
+  );
+  const canAct = actionsFor(booking, now).length > 0;
+
   return (
     <StudioScreen
       title={booking.service.name}
       back="/studio/appointments"
-      backLabel="Back to appointments"
+      backLabel="Back"
+      backToOrigin
+      wide
+      titleActions={canAct && act}
       lede={
-        <>
-          {clientName(booking)}
-          {booking.client?.glowId && (
-            <span className={styles.apptGlow}> @{booking.client.glowId}</span>
-          )}
-        </>
+        <span className={styles.apptWho}>
+          <span>
+            {clientName(booking)}
+            {booking.client?.glowId && (
+              <span className={styles.apptGlow}> @{booking.client.glowId}</span>
+            )}
+          </span>
+          <StatusPill status={status} />
+        </span>
       }
     >
-      <p className={styles.apptStatus} data-status={status.key}>
-        {status.label}
-      </p>
       <p className={styles.status} role="status">
         {message}
       </p>
-
-      <dl className={styles.facts}>
-        <dt>When</dt>
-        <dd>
-          {formatInZone(zone, booking.startsAt, {
-            weekday: "long",
-            day: "numeric",
-            month: "long",
-          })}
-          , {formatTime(zone, booking.startsAt)}–
-          {formatTime(zone, booking.endsAt)} ({zoneName(zone)})
-        </dd>
-        <dt>Service</dt>
-        <dd>
-          {booking.service.name} · {booking.service.durationMinutes} min ·{" "}
-          {formatPrice(booking.service.priceMinor, booking.service.currency)}
-        </dd>
-        {place && (
-          <>
-            <dt>Where</dt>
-            <dd>{place}</dd>
-          </>
-        )}
-        <dt>Client</dt>
-        <dd>
-          {clientName(booking)}
-          {booking.client?.glowId && ` (@${booking.client.glowId})`}
-        </dd>
-        {deadline && status.key === "pending" && (
-          <>
-            <dt>Reply by</dt>
-            <dd>
-              {deadline} ({zoneName(zone)}). After that the request expires and
-              the time opens again.
-            </dd>
-          </>
-        )}
-        {booking.clientNote && (
-          <>
-            <dt>Client’s note</dt>
-            <dd>{booking.clientNote}</dd>
-          </>
-        )}
-        {booking.status === "cancelled" && reason && (
-          <>
-            <dt>Reason</dt>
-            <dd>{reason}</dd>
-          </>
-        )}
-      </dl>
-
-      <BookingActions
-        booking={booking}
+      <VisitDetail
         zone={zone}
-        now={now}
-        onChanged={changed}
-      />
-
-      {booking.references.length > 0 && (
-        <section className={styles.section} aria-labelledby="refs-title">
-          <h2 id="refs-title" className={styles.sectionTitle}>
-            What they want
-          </h2>
-          <ul className={styles.refs}>
-            {booking.references.map((reference) => (
-              <li key={reference.mediaId}>
-                <span className={styles.refImage}>
-                  <LookPhoto
-                    image={{
-                      id: reference.mediaId,
-                      position: reference.position,
-                      width: null,
-                      height: null,
-                      contentType: "",
-                      accessUrl: reference.accessUrl,
-                    }}
-                    alt={
-                      reference.lookTitle
-                        ? `Your Look ${reference.lookTitle}`
-                        : `Reference photo from ${clientName(booking)}`
-                    }
-                    sizes="(min-width: 960px) 220px, 45vw"
-                    eager
-                  />
-                </span>
-                <span className={styles.changeMeta}>
-                  {reference.lookTitle
-                    ? `Your Look: ${reference.lookTitle}`
-                    : "Client’s photo"}
-                </span>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
-
-      {booking.history.length > 0 && (
-        <section className={styles.section} aria-labelledby="history-title">
-          <h2 id="history-title" className={styles.sectionTitle}>
-            History
-          </h2>
-          <ol className={styles.timeline}>
-            {booking.history.map((step, index) => (
-              <li key={index}>
-                <span>{historyLabel(step, booking)}</span>
-                {step.createdAt && (
-                  <span className={styles.changeMeta}>
-                    {formatInZone(zone, step.createdAt, {
-                      day: "numeric",
-                      month: "short",
-                      hour: "2-digit",
-                      minute: "2-digit",
-                    })}
-                  </span>
-                )}
-              </li>
-            ))}
-          </ol>
-        </section>
-      )}
+        startsAt={booking.startsAt}
+        endsAt={booking.endsAt}
+        facts={[
+          [
+            "Reply by",
+            deadline &&
+              status.key === "pending" &&
+              `${deadline} (${zoneName(zone)}). After that the request expires and the time opens again.`,
+          ],
+          ["Where", place],
+          [
+            "Price",
+            formatPrice(booking.service.priceMinor, booking.service.currency),
+          ],
+          ["Length", durationLabel(booking.service.durationMinutes)],
+          ["Their note", booking.clientNote],
+          ["Reason", booking.status === "cancelled" && reason],
+        ]}
+        note={!canAct && act}
+        actions={canAct && act}
+        photos={
+          <VisitPhotos
+            title="What they asked for"
+            references={booking.references}
+            describe={({ lookTitle }) =>
+              lookTitle
+                ? {
+                    alt: `Your Look ${lookTitle}`,
+                    caption: `Your Look: ${lookTitle}`,
+                  }
+                : {
+                    alt: `Reference photo from ${clientName(booking)}`,
+                    caption: "Client’s photo",
+                  }
+            }
+          />
+        }
+      >
+        {booking.history.length > 0 && (
+          <VisitHistory
+            steps={booking.history.map((step) => ({
+              label: historyLabel(step, booking),
+              at:
+                step.createdAt &&
+                formatInZone(zone, step.createdAt, {
+                  day: "numeric",
+                  month: "short",
+                  hour: "2-digit",
+                  minute: "2-digit",
+                }),
+            }))}
+          />
+        )}
+      </VisitDetail>
     </StudioScreen>
   );
 }

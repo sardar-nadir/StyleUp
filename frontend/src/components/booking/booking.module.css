@@ -1283,13 +1283,9 @@
 
 .bookings,
 .detail {
-  width: min(100% - 40px, 720px);
+  width: var(--site-bar-width);
   margin-inline: auto;
   padding: 24px 0 40px;
-}
-
-.bookingsPage .bookings {
-  width: var(--site-bar-width);
 }
 
 .bookingsTitle {
@@ -1306,8 +1302,7 @@
   padding: 18px 0 16px;
 }
 
-.leadWhen,
-.detailWhen {
+.leadWhen {
   display: grid;
   align-content: start;
   gap: 8px;
@@ -1442,45 +1437,33 @@
   margin-top: 18px;
 }
 
-.detailHeading {
-  font-size: 15px;
-  font-weight: 700;
-}
-
 /* One booking */
 
 .detail {
   display: grid;
-  gap: 12px;
+  gap: 6px;
+  padding-top: 6px;
 }
 
-.detailWhen {
-  grid-template-columns: auto minmax(0, 1fr);
-  align-items: end;
-  gap: 14px;
-  margin-top: 4px;
+.detailHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
 }
 
-.detailTitle {
-  font: var(--display-weight) clamp(36px, 10vw, 52px) / 1 var(--display);
-  font-variation-settings: var(--display-axes);
-  letter-spacing: -0.02em;
-}
-
-.detailFacts {
-  display: grid;
-  grid-template-columns: 96px minmax(0, 1fr);
-  gap: 10px 16px;
-  margin-top: 8px;
-  padding: 16px 0;
-  border-top: 1px solid #11111514;
-  border-bottom: 1px solid #11111514;
-  font-size: 14.5px;
-}
-
-.detailFacts dt {
-  color: var(--color-muted);
+.detailWho {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  font-size: 16px;
   font-weight: 600;
+}
+
+/* On desktop the actions sit beside the title, on phones under the card. */
+.detailHead .detailActions {
+  display: none;
 }
 
 .addressNote {
@@ -1490,32 +1473,14 @@
   font-size: 13px;
 }
 
-.detailRefs {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
-  margin-top: 10px;
-  padding: 0;
-  list-style: none;
-}
-
-.detailRefs li {
-  display: grid;
-  width: 120px;
-  gap: 6px;
-  font-size: 12.5px;
-  font-weight: 600;
-}
-
-.detailRef {
-  position: relative;
-  aspect-ratio: 3 / 4;
-  overflow: hidden;
-  border-radius: 4px;
-  background: linear-gradient(160deg, #e7e5f3, #f4e7ee);
-}
-
 @media (min-width: 960px) {
+  .detailHead .detailActions {
+    display: grid;
+    flex: none;
+    justify-items: end;
+    margin: 0;
+  }
+
   .bookingsPage .bookings {
     padding-top: 40px;
   }

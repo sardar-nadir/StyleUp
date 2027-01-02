@@ -11,6 +11,7 @@ import {
   useRemote,
 } from "@/components/booking/booking-shared";
 import {
+  durationLabel,
   dayKey,
   formatLocalTime,
   localDay,
@@ -41,11 +42,7 @@ import { StudioDetails } from "./studio-details";
 import { DAYS, StudioHours } from "./studio-hours";
 import { StudioLocations } from "./studio-locations";
 import { LookEditor } from "./studio-looks";
-import {
-  durationLabel,
-  ServiceEditor,
-  StudioServices,
-} from "./studio-services";
+import { ServiceEditor, StudioServices } from "./studio-services";
 import { StudioPublic, StudioShare } from "./studio-share";
 import { ErrorNote, REQUIREMENTS, SETUP, StudioPhoto } from "./studio-shell";
 import studio from "./studio.module.css";

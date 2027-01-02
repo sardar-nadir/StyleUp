@@ -7,6 +7,7 @@ import { useEffect, useRef, useState, type DragEvent } from "react";
 import { Loading } from "@/components/ui/loading";
 import { useSubmit } from "@/components/auth/auth-controls";
 import { useRemote } from "@/components/booking/booking-shared";
+import { durationLabel } from "@/components/booking/booking-time";
 import {
   FEED_WORLD,
   formatPrice,
@@ -615,7 +616,7 @@ function Editor({
                     </span>
                     <span className={styles.linkedPrice}>
                       {formatPrice(service.priceMinor, service.currency)} ·{" "}
-                      {service.durationMinutes} min
+                      {durationLabel(service.durationMinutes)}
                     </span>
                   </label>
                 ))}
