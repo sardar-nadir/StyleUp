@@ -123,9 +123,7 @@ export const AUDIENCE_ANCHORS = {
 } as const;
 
 export const SECTION_LINKS = [
-  { label: "Beauty Worlds", href: "/#beauty-worlds" },
   { label: "GlowFeed", href: "/glowfeed" },
-  { label: "Booking", href: "/#booking" },
   { label: "Clients", href: `/#${AUDIENCE_ANCHORS.client}` },
   { label: "Professionals", href: `/#${AUDIENCE_ANCHORS.professional}` },
   { label: "About", href: "/about" },
