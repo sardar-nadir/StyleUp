@@ -90,13 +90,16 @@ function Avatar({ account, name }: { account: Account; name: string }) {
 export function AccountMenu({
   account,
   glowId,
+  stay = false,
 }: {
   account: Account;
   glowId?: { href: string; current?: "page" | "location" };
+  /** On public pages, signing out keeps the page open. */
+  stay?: boolean;
 }) {
   const id = useId();
   const menu = useRef<HTMLDivElement>(null);
-  const { leave, pending, error } = useSignOut(account.role);
+  const { leave, pending, error } = useSignOut(stay ? undefined : account.role);
   const name = account.name.trim() || "Your account";
 
   return (

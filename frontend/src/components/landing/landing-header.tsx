@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 
 import { SignOutButton } from "@/components/auth/sign-out";
+import { AccountMenu } from "@/components/glowfeed/account-menu";
 
 import { LANDING_MEDIA, SECTION_LINKS } from "./content";
 import styles from "./landing-header.module.css";
@@ -67,7 +68,7 @@ function useHeaderState() {
 }
 
 export function LandingHeader() {
-  const { signedIn, path } = useSignedIn();
+  const { signedIn, path, account, failed } = useSignedIn();
   const { hidden, solid } = useHeaderState();
   const onLanding = usePathname() === "/";
   const menu = useRef<HTMLDialogElement>(null);
@@ -116,10 +117,23 @@ export function LandingHeader() {
           >
             {signedIn ? (
               <>
-                <Link href={path} className={styles.join}>
+                {/* On desktop their own menu takes this link's place. */}
+                <Link
+                  href={path}
+                  className={styles.join}
+                  data-small={!failed || undefined}
+                >
                   Your GlowID
                 </Link>
-                <SignOutButton className={styles.signOut} />
+                {account && (
+                  <div className={styles.account}>
+                    <AccountMenu
+                      account={account}
+                      glowId={{ href: path }}
+                      stay
+                    />
+                  </div>
+                )}
               </>
             ) : (
               <>

@@ -10,7 +10,7 @@
   transition: translate 620ms var(--ease-out);
 }
 
-.header[data-hidden]:not(:has(:focus-visible)) {
+.header[data-hidden]:not(:has(:focus-visible, :popover-open)) {
   translate: 0 -100%;
 }
 
@@ -98,7 +98,7 @@
 }
 
 .signIn,
-.actions .signOut {
+.account {
   display: none;
 }
 
@@ -120,7 +120,7 @@
 }
 
 /* Held back until the browser says whether someone is signed in here. */
-.actions[data-pending] :is(.signIn, .join, .signOut) {
+.actions[data-pending] :is(.signIn, .join) {
   visibility: hidden;
 }
 
@@ -313,12 +313,13 @@ dialog.menu[open] {
     display: inline-flex;
   }
 
-  .actions .signOut {
+  .account {
     display: block;
+    min-width: 0;
   }
 
-  .actions:has(.signOut) {
-    gap: 10px;
+  .join[data-small] {
+    display: none;
   }
 
   .actions .menuButton {
