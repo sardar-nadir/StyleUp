@@ -213,7 +213,8 @@ steps now share the Look page's design. Code is in
 - `MemberPage` supplies the shared navbar for signed-in app screens, including
   GlowFeed, Explore, GlowID, studio editors and booking. Desktop
   places the wordmark on the left, destinations in the middle, and the bell and
-  the member's name on the right. The name (`account-menu.tsx`) drops down GlowID
+  the member's name on the right. Their photo (or initials)
+  and name, cut short with "…" when long (`account-menu.tsx`), drop down GlowID
   and Sign out. Below 960px the header keeps only the wordmark and Sign out, and
   the full set of tabs, GlowID included, sits at the bottom. Clients get Bookings. Professionals get Appointments and Add
   a Look, shown as Booking and Create in the mobile bar. Studio and booking

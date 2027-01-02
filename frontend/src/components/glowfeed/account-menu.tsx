@@ -1,13 +1,90 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
-import { useId, useRef } from "react";
+import {
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react";
 
 import { useSignOut } from "@/components/auth/sign-out";
 import panel from "@/components/ui/header-panel.module.css";
-import type { Account } from "@/lib/styleup-api";
+import { onOwnPhoto, ownPhoto } from "@/lib/own-photo";
+import { request, type Account } from "@/lib/styleup-api";
 
 import styles from "./account-menu.module.css";
+import { signedImageUrl } from "./feed-api";
+
+const PROFILE = {
+  CLIENT: "/api/v1/clients/me",
+  PROFESSIONAL: "/api/v1/professionals/me",
+  ADMIN: undefined,
+} as const;
+
+/** The last photo shown, so it is there at once on the next screen. */
+let last: { accessUrl: string; url: string } | undefined;
+
+/** The member's own photo in a ring, or their initials. */
+function Avatar({ account, name }: { account: Account; name: string }) {
+  const own = useSyncExternalStore(onOwnPhoto, ownPhoto, () => undefined);
+  // Null when they have no photo, undefined until that is known.
+  const accessUrl =
+    own && own.glowId === account.glowId ? own.accessUrl : undefined;
+  const [signed, setSigned] = useState(last);
+
+  // Asked for once, and only where the menu shows; `request` notes the answer.
+  const path = PROFILE[account.role];
+  const unknown = accessUrl === undefined;
+  useEffect(() => {
+    if (!path || !unknown || !matchMedia("(min-width: 960px)").matches) return;
+    const controller = new AbortController();
+    request(path, { signal: controller.signal }).catch(() => {
+      // Their initials stay; the next screen asks again.
+    });
+    return () => controller.abort();
+  }, [path, unknown]);
+
+  useEffect(() => {
+    if (!accessUrl) return;
+    let live = true;
+    signedImageUrl(accessUrl).then(
+      (value) => {
+        if (!live || !value) return;
+        last = { accessUrl, url: value.url };
+        setSigned(last);
+      },
+      () => undefined,
+    );
+    return () => {
+      live = false;
+    };
+  }, [accessUrl]);
+
+  const url = accessUrl && signed?.accessUrl === accessUrl ? signed.url : null;
+  return (
+    <span className={styles.avatar} aria-hidden="true">
+      {url ? (
+        <Image
+          src={url}
+          alt=""
+          fill
+          sizes="40px"
+          unoptimized
+          onError={() => setSigned(undefined)}
+        />
+      ) : (
+        name
+          .split(/\s+/)
+          .slice(0, 2)
+          .map((part) => part.charAt(0).toUpperCase())
+          .join("")
+      )}
+    </span>
+  );
+}
 
 /** The member's name at the end of the desktop header: their GlowID, Sign out. */
 export function AccountMenu({
@@ -33,21 +110,7 @@ export function AccountMenu({
         data-stays
         data-current={glowId?.current}
       >
-        <svg
-          width="22"
-          height="22"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="1.6"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          aria-hidden="true"
-        >
-          <circle cx="12" cy="12" r="9.5" />
-          <circle cx="12" cy="9.8" r="3" />
-          <path d="M6.2 19.2c1-2.7 3.2-4 5.8-4s4.8 1.3 5.8 4" />
-        </svg>
+        <Avatar account={account} name={name} />
         <span className={styles.name}>{name}</span>
         <svg
           className={styles.chevron}

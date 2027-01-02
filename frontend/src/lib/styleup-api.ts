@@ -1,3 +1,4 @@
+import { forgetOwnPhoto, noteOwnPhoto } from "./own-photo";
 import { forgetPages } from "./page-cache";
 
 export type AccountType = "CLIENT" | "PROFESSIONAL";
@@ -69,6 +70,7 @@ export async function request<T>(
   if (response.status === 204) return undefined as T;
   const body = await response.json().catch(() => undefined);
   if (!response.ok || body === undefined) throw requestError(response, body);
+  noteOwnPhoto(path, body);
   return body as T;
 }
 
@@ -164,6 +166,7 @@ export const currentAccount = () => checking ?? getAccount();
 export async function signOut() {
   await write("/api/auth/sign-out", {});
   forgetPages();
+  forgetOwnPhoto();
   known = undefined;
   checking = undefined;
   memberHint(false);
