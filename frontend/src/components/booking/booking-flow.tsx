@@ -24,11 +24,11 @@ import {
 import { LookPhoto } from "@/components/glowfeed/feed-media";
 import { MemberPage } from "@/components/glowfeed/glowfeed-header";
 import page from "@/components/glowfeed/glowfeed.module.css";
-import { uploadPrivateImage } from "@/components/onboarding/profile-photo";
+import { usePhotoUploads } from "@/components/onboarding/use-photo-uploads";
 import { StudioPhoto } from "@/components/studio/studio-shell";
 import { StepBar } from "@/components/ui/step-bar";
 import { forgetReturn, rememberReturn } from "@/lib/return-path";
-import { errorMessage, request, RequestError } from "@/lib/styleup-api";
+import { errorMessage, RequestError } from "@/lib/styleup-api";
 
 import {
   COMES_TO_YOU,
@@ -274,6 +274,10 @@ function Flow({
     else router.push(url);
   };
 
+  // Kept here rather than in the last step, so going back to the times and
+  // returning doesn't lose the photos.
+  const photos = usePhotoUploads("appointment_reference");
+
   // Moving between steps puts focus on the new step's heading, so keyboard
   // and screen reader users start at the top of what changed.
   const shownStep = useRef<Step | null>(null);
@@ -424,6 +428,7 @@ function Flow({
       selection={selection}
       look={lookReady}
       lookLinked={lookLinked}
+      photos={photos}
       onChooseRef={(ref) => go({ ref }, true)}
       onSlotTaken={() => go({ step: "time", start: undefined })}
     />
@@ -885,13 +890,6 @@ function TimeStep({
   );
 }
 
-type Upload = {
-  key: string;
-  preview: string;
-  status: "uploading" | "ready" | "failed";
-  id?: string;
-};
-
 /** A stable Idempotency-Key per request, so a retry never books twice. */
 function keyFor(body: BookingRequest) {
   const name = `styleup.booking-key:${JSON.stringify(body)}`;
@@ -913,6 +911,7 @@ function ReviewStep({
   selection,
   look,
   lookLinked,
+  photos,
   onChooseRef,
   onSlotTaken,
 }: {
@@ -922,6 +921,7 @@ function ReviewStep({
   selection: Selection;
   look?: PublicLook;
   lookLinked: boolean;
+  photos: ReturnType<typeof usePhotoUploads>;
   onChooseRef: (ref: string | undefined) => void;
   onSlotTaken: () => void;
 }) {
@@ -941,7 +941,8 @@ function ReviewStep({
   const [addressMissing, setAddressMissing] = useState(false);
   const addressInput = useRef<HTMLInputElement>(null);
 
-  const [uploads, setUploads] = useState<Upload[]>([]);
+  const { uploads } = photos;
+  const [tooMany, setTooMany] = useState(0);
   const [pending, setPending] = useState(false);
   const busy = useRef(false);
   const [problem, setProblem] = useState<
@@ -953,13 +954,6 @@ function ReviewStep({
   useEffect(() => {
     if (canRequest) forgetReturn();
   }, [canRequest]);
-  useEffect(
-    () => () =>
-      uploads.forEach((upload) => URL.revokeObjectURL(upload.preview)),
-    // Previews are released when the step closes.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [],
-  );
 
   const others = pro.portfolio.items
     .filter((item) => item.publicId !== selection.look)
@@ -969,44 +963,25 @@ function ReviewStep({
     selection.ref && selection.ref !== selection.look
       ? selection.ref
       : undefined;
-  const used =
-    (origin ? 1 : 0) +
-    (ref ? 1 : 0) +
-    uploads.filter((item) => item.status !== "failed").length;
+  const used = (origin ? 1 : 0) + (ref ? 1 : 0) + uploads.length;
 
-  async function addPhoto(file: File) {
-    const key = crypto.randomUUID();
-    const preview = URL.createObjectURL(file);
-    setUploads((list) => [...list, { key, preview, status: "uploading" }]);
-    try {
-      const { id } = await uploadPrivateImage(file, "appointment_reference");
-      setUploads((list) =>
-        list.map((item) =>
-          item.key === key ? { ...item, status: "ready", id } : item,
-        ),
-      );
-    } catch {
-      setUploads((list) =>
-        list.map((item) =>
-          item.key === key ? { ...item, status: "failed" } : item,
-        ),
-      );
-    }
-  }
-
-  function removePhoto(upload: Upload) {
-    setUploads((list) => list.filter((item) => item.key !== upload.key));
-    URL.revokeObjectURL(upload.preview);
-    // An attached-but-unsent photo is deleted, so it doesn't use the quota.
-    if (upload.id)
-      void request(`/api/v1/media/${encodeURIComponent(upload.id)}`, {
-        method: "DELETE",
-      }).catch(() => undefined);
+  function addPhotos(files: File[]) {
+    const room = MAX_REFERENCES - used;
+    setTooMany(files.length > room ? room : 0);
+    setProblem(undefined);
+    photos.add(files.slice(0, room));
   }
 
   async function submit() {
     if (busy.current) return;
-    if (uploads.some((item) => item.status === "uploading")) return;
+    if (photos.busy) return;
+    if (photos.failed) {
+      setProblem({
+        kind: "error",
+        message: "Some photos didn’t upload. Try them again or remove them.",
+      });
+      return;
+    }
     if (homeVisit && !visitAddress.trim()) {
       setAddressMissing(true);
       addressInput.current?.focus();
@@ -1028,15 +1003,14 @@ function ReviewStep({
         : ref
           ? { referenceLookPublicId: ref }
           : {}),
-      referenceMediaIds: uploads
-        .filter((item) => item.status === "ready" && item.id)
-        .map((item) => item.id!),
+      referenceMediaIds: uploads.flatMap(({ id }) => id ?? []),
     };
     // With an unlinked origin Look as the reference, a second Look can't be
     // added: the API takes one reference Look besides the origin.
     if (origin && lookLinked && ref) body.referenceLookPublicId = ref;
     try {
       const booking = await createBooking(body, keyFor(body));
+      photos.keep();
       forgetReturn();
       if (embed) {
         setAddress(`/looks/${embed.look.publicId}`, true);
@@ -1080,7 +1054,6 @@ function ReviewStep({
     router.push(path);
   };
   const first = pro.displayName;
-  const uploadingNow = uploads.some((item) => item.status === "uploading");
 
   return (
     <Shell
@@ -1101,7 +1074,7 @@ function ReviewStep({
             type="button"
             className={styles.primary}
             onClick={submit}
-            disabled={pending || uploadingNow || problem?.kind === "slot"}
+            disabled={pending || photos.busy || problem?.kind === "slot"}
           >
             {pending ? "Sending request…" : "Request appointment"}
           </button>
@@ -1170,18 +1143,40 @@ function ReviewStep({
             {/* A local preview of the chosen file, before it is uploaded. */}
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={upload.preview} alt="" />
-            <figcaption>
-              {upload.status === "uploading"
-                ? "Uploading…"
-                : upload.status === "failed"
-                  ? "Didn’t upload"
-                  : "Your photo"}
-            </figcaption>
+            {upload.status === "failed" && upload.canRetry ? (
+              <button
+                type="button"
+                className={styles.refRetry}
+                aria-label="Try this photo again"
+                onClick={() => {
+                  setProblem(undefined);
+                  photos.retry(upload.key);
+                }}
+              >
+                Try again
+              </button>
+            ) : (
+              <figcaption>
+                {upload.status === "failed"
+                  ? "Can’t be used"
+                  : upload.status === "ready"
+                    ? "Your photo"
+                    : upload.status === "waiting"
+                      ? "Waiting…"
+                      : upload.status === "checking"
+                        ? "Checking…"
+                        : `Uploading ${upload.progress}%`}
+              </figcaption>
+            )}
             <button
               type="button"
               className={styles.refRemove}
               aria-label="Remove this photo"
-              onClick={() => removePhoto(upload)}
+              onClick={() => {
+                setProblem(undefined);
+                setTooMany(0);
+                photos.remove(upload.key);
+              }}
             >
               ×
             </button>
@@ -1200,12 +1195,13 @@ function ReviewStep({
               ref={fileInput}
               type="file"
               accept="image/jpeg,image/png,image/webp,image/heic,image/heif"
+              multiple
               hidden
-              aria-label="Upload a reference photo"
+              aria-label="Upload reference photos"
               onChange={(event) => {
-                const file = event.target.files?.[0];
+                const files = [...(event.target.files ?? [])];
                 event.target.value = "";
-                if (file) void addPhoto(file);
+                if (files.length) addPhotos(files);
               }}
             />
           </>
@@ -1214,10 +1210,19 @@ function ReviewStep({
       {account === null && (
         <p className={styles.refHint}>Sign in to add your own photos.</p>
       )}
-      {uploads.some((item) => item.status === "failed") && (
+      {canRequest && (
         <p className={styles.refHint} role="status">
-          A photo didn’t upload. Remove it, then try a JPG or PNG under 5 MB.
+          {tooMany > 0
+            ? `You can send up to ${MAX_REFERENCES} photos${origin ? ", with this Look" : ""}. Added the first ${tooMany}.`
+            : `Up to ${MAX_REFERENCES} photos${origin ? ", with this Look" : ""}.`}
         </p>
+      )}
+      {[...new Set(uploads.flatMap(({ problem }) => problem ?? []))].map(
+        (problem) => (
+          <p key={problem} className={styles.refHint} role="alert">
+            {problem}
+          </p>
+        ),
       )}
 
       {homeVisit && canRequest && (

@@ -762,6 +762,7 @@
 .slot:focus-visible,
 .ref:focus-visible,
 .refUpload:focus-visible,
+.refRetry:focus-visible,
 .refRemove:focus-visible {
   outline: 2px solid currentColor;
   outline-offset: 2px;
@@ -951,6 +952,21 @@
 
 .ref[data-state="failed"] img {
   opacity: 0.4;
+}
+
+.refRetry {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  min-height: 44px;
+  padding: 0 4px;
+  border: 0;
+  background: #000000a6;
+  color: var(--color-white);
+  font-family: var(--body);
+  font-size: 12px;
+  font-weight: 700;
 }
 
 .refRemove {

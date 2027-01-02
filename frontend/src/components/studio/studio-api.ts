@@ -366,16 +366,5 @@ export async function archiveLook(lookId: string) {
   await request(`/api/v1/looks/${id(lookId)}`, { method: "DELETE" });
 }
 
-export function uploadLookImage(file: Blob) {
-  return uploadImage(file, "portfolio", undefined, "public");
-}
-
-/** Removes an uploaded image that never made it onto a Look. */
-export async function discardImage(mediaId: string) {
-  await request(`/api/v1/media/${id(mediaId)}`, { method: "DELETE" }).catch(
-    () => undefined,
-  );
-}
-
 export const LOOK_UUID =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;

@@ -9,18 +9,17 @@ import { useSubmit } from "@/components/auth/auth-controls";
 import { useRemote } from "@/components/booking/booking-shared";
 import { FEED_WORLD, signedImageUrl } from "@/components/glowfeed/feed-api";
 import { LookPhoto } from "@/components/glowfeed/feed-media";
+import { usePhotoUploads } from "@/components/onboarding/use-photo-uploads";
 
 import {
   archiveLook,
   createLook,
-  discardImage,
   getMemberships,
   getMyLook,
   getMyLooks,
   getServices,
   joinWorld,
   updateLook,
-  uploadLookImage,
   type OwnedLook,
   type Service,
 } from "./studio-api";
@@ -131,7 +130,7 @@ export function StudioLooks() {
   );
 }
 
-type Image = { id: string; preview: string | null; accessUrl?: string };
+type SavedImage = { id: string; accessUrl: string };
 
 async function loadEditor(lookId: string | null, signal: AbortSignal) {
   const [look, services, worlds] = await Promise.all([
@@ -218,30 +217,24 @@ function Editor({
   const exit = useExit();
   const task = useSubmit(true);
   const [member, setMember] = useState(initialMember);
-  const [images, setImages] = useState<Image[]>(() =>
-    look
-      ? [...look.images]
-          .sort((a, b) => a.position - b.position)
-          .map((image) => ({
-            id: image.id,
-            preview: null,
-            accessUrl: image.accessUrl,
-          }))
-      : [],
+  // Photos already on the Look, then the ones being added, in that order.
+  const [saved, setSaved] = useState<SavedImage[]>(() =>
+    look ? [...look.images].sort((a, b) => a.position - b.position) : [],
   );
+  const photos = usePhotoUploads("portfolio");
+  const count = saved.length + photos.uploads.length;
   const [caption, setCaption] = useState(look?.title ?? "");
   const [description, setDescription] = useState(look?.description ?? "");
   const [linked, setLinked] = useState<string[]>(look?.serviceIds ?? []);
-  const [uploading, setUploading] = useState("");
   const [errors, setErrors] = useState<{
     title?: string;
     images?: string;
     description?: string;
   }>({});
-  const fresh = useRef(new Set<string>());
   const created = useRef<string | null>(null);
   const snapshot = JSON.stringify([
-    images.map((image) => image.id),
+    saved.map((image) => image.id),
+    photos.uploads.map((upload) => upload.key),
     caption,
     description,
     linked,
@@ -253,42 +246,21 @@ function Editor({
     (service) => service.isActive || linked.includes(service.id),
   );
 
-  // Uploaded images that never joined a Look are removed when leaving.
-  useEffect(() => {
-    const pending = fresh.current;
-    return () => {
-      for (const id of pending) void discardImage(id);
-    };
-  }, []);
+  const clearImageError = () =>
+    setErrors((current) => ({ ...current, images: undefined }));
 
-  async function add(event: ChangeEvent<HTMLInputElement>) {
+  function add(event: ChangeEvent<HTMLInputElement>) {
     const files = [...(event.currentTarget.files ?? [])];
     event.currentTarget.value = "";
-    const room = MAX_IMAGES - images.length;
     if (!files.length) return;
-    if (files.length > room)
-      task.setError(
-        `A Look holds up to ${MAX_IMAGES} photos. Added the first ${room}.`,
-      );
-    setErrors((current) => ({ ...current, images: undefined }));
-    for (const [index, file] of files.slice(0, room).entries()) {
-      setUploading(
-        `Uploading ${index + 1} of ${Math.min(files.length, room)}…`,
-      );
-      try {
-        const { id, image } = await uploadLookImage(file);
-        fresh.current.add(id);
-        setImages((current) => [
-          ...current,
-          { id, preview: URL.createObjectURL(image) },
-        ]);
-      } catch {
-        task.setError(
-          `We couldn’t upload ${file.name || "a photo"}. Use a JPG, PNG or WebP under 5 MB.`,
-        );
-      }
-    }
-    setUploading("");
+    const room = MAX_IMAGES - count;
+    task.setError(
+      files.length > room
+        ? `A Look holds up to ${MAX_IMAGES} photos. Added the first ${room}.`
+        : "",
+    );
+    clearImageError();
+    photos.add(files.slice(0, room));
   }
 
   function check(publish: boolean) {
@@ -298,7 +270,10 @@ function Editor({
       found.title = "Use 120 characters or fewer.";
     if (description.trim().length > 2000)
       found.description = "Use 2,000 characters or fewer.";
-    if (publish && !images.length)
+    if (photos.failed)
+      found.images =
+        "Some photos didn’t upload. Try them again or remove them.";
+    else if (publish && !count)
       found.images = "Add at least one photo to publish.";
     setErrors(found);
     const first = Object.keys(found)[0];
@@ -313,7 +288,10 @@ function Editor({
         const fields = {
           title: caption.trim(),
           description: description.trim() || null,
-          mediaIds: images.map((image) => image.id),
+          mediaIds: [
+            ...saved.map((image) => image.id),
+            ...photos.uploads.flatMap(({ id }) => id ?? []),
+          ],
           serviceIds: linked,
         };
         // A retry after a failed publish updates the draft made the first time.
@@ -323,11 +301,11 @@ function Editor({
         } else {
           const draft = await createLook({ ...fields, world: FEED_WORLD });
           created.current = draft.id;
-          fresh.current.clear();
+          photos.keep();
           if (status === "published")
             await updateLook(draft.id, { status: "published" });
         }
-        fresh.current.clear();
+        photos.keep();
         setBaseline(snapshot);
         exit(back);
       },
@@ -395,7 +373,7 @@ function Editor({
         >
           <legend>Photos</legend>
           <ul className={styles.uploads}>
-            {images.map((image, index) => (
+            {saved.map((image, index) => (
               <li key={image.id} className={styles.upload}>
                 <UploadPreview image={image} label={`Photo ${index + 1}`} />
                 <button
@@ -403,31 +381,81 @@ function Editor({
                   className={styles.uploadRemove}
                   aria-label={`Remove photo ${index + 1}`}
                   onClick={() => {
-                    setImages((current) =>
+                    setSaved((current) =>
                       current.filter((item) => item.id !== image.id),
                     );
-                    if (fresh.current.delete(image.id))
-                      void discardImage(image.id);
                   }}
                 >
                   <span aria-hidden="true">×</span>
                 </button>
               </li>
             ))}
-            {images.length < MAX_IMAGES && (
-              <li>
-                <label
-                  className={styles.uploadAdd}
-                  data-disabled={uploading ? "" : undefined}
+            {photos.uploads.map((upload, index) => {
+              const label = `photo ${saved.length + index + 1}`;
+              return (
+                <li
+                  key={upload.key}
+                  className={styles.upload}
+                  data-state={upload.status}
                 >
-                  {uploading || (images.length ? "Add more" : "Add photos")}
+                  {/* eslint-disable-next-line @next/next/no-img-element -- a local preview */}
+                  <img src={upload.preview} alt={`Your ${label}`} />
+                  {upload.status === "failed" ? (
+                    upload.canRetry ? (
+                      <button
+                        type="button"
+                        className={styles.uploadRetry}
+                        aria-label={`Try ${label} again`}
+                        onClick={() => {
+                          clearImageError();
+                          photos.retry(upload.key);
+                        }}
+                      >
+                        Try again
+                      </button>
+                    ) : (
+                      <span className={styles.uploadState}>Can’t be used</span>
+                    )
+                  ) : (
+                    upload.status !== "ready" && (
+                      <span className={styles.uploadState}>
+                        {upload.status === "waiting"
+                          ? "Waiting…"
+                          : upload.status === "checking"
+                            ? "Checking…"
+                            : `${upload.progress}%`}
+                        <progress
+                          max={100}
+                          value={upload.progress}
+                          aria-label={`Uploading ${label}`}
+                        />
+                      </span>
+                    )
+                  )}
+                  <button
+                    type="button"
+                    className={styles.uploadRemove}
+                    aria-label={`Remove ${label}`}
+                    onClick={() => {
+                      clearImageError();
+                      photos.remove(upload.key);
+                    }}
+                  >
+                    <span aria-hidden="true">×</span>
+                  </button>
+                </li>
+              );
+            })}
+            {count < MAX_IMAGES && (
+              <li>
+                <label className={styles.uploadAdd}>
+                  {count ? "Add more" : "Add photos"}
                   <input
                     id="look-images"
                     type="file"
                     multiple
                     accept="image/jpeg,image/png,image/webp,image/heic,image/heif"
-                    disabled={Boolean(uploading)}
-                    onChange={(event) => void add(event)}
+                    onChange={add}
                   />
                 </label>
               </li>
@@ -438,6 +466,17 @@ function Editor({
               {errors.images}
             </small>
           )}
+          {[
+            ...new Set(photos.uploads.flatMap(({ problem }) => problem ?? [])),
+          ].map((problem) => (
+            <small key={problem} className={styles.fieldError} role="alert">
+              {problem}
+            </small>
+          ))}
+          <p className={styles.fieldHint} role="status">
+            {photos.busy &&
+              `${photos.uploads.filter(({ status }) => status === "ready").length} of ${photos.uploads.length} photos uploaded. You can fill in the rest meanwhile.`}
+          </p>
           <p className={styles.fieldHint}>
             Photos only, up to {MAX_IMAGES}. The first one is the cover.
           </p>
@@ -502,14 +541,14 @@ function Editor({
         <div className={styles.footer}>
           <button
             className={styles.primary}
-            disabled={task.pending || Boolean(uploading)}
+            disabled={task.pending || photos.busy}
           >
             {task.pending ? "Saving…" : live ? "Save changes" : "Publish Look"}
           </button>
           <button
             type="button"
             className={styles.quiet}
-            disabled={task.pending || Boolean(uploading)}
+            disabled={task.pending || photos.busy}
             onClick={() => void save("draft")}
           >
             {live ? "Unpublish" : "Save as draft"}
@@ -546,10 +585,9 @@ function Editor({
   );
 }
 
-function UploadPreview({ image, label }: { image: Image; label: string }) {
-  const [url, setUrl] = useState<string | null>(image.preview);
+function UploadPreview({ image, label }: { image: SavedImage; label: string }) {
+  const [url, setUrl] = useState<string | null>(null);
   useEffect(() => {
-    if (image.preview || !image.accessUrl) return;
     let live = true;
     signedImageUrl(image.accessUrl).then(
       (value) => live && setUrl(value?.url ?? null),
@@ -558,9 +596,9 @@ function UploadPreview({ image, label }: { image: Image; label: string }) {
     return () => {
       live = false;
     };
-  }, [image.accessUrl, image.preview]);
+  }, [image.accessUrl]);
   return url ? (
-    // eslint-disable-next-line @next/next/no-img-element -- local previews and short-lived signed links
+    // eslint-disable-next-line @next/next/no-img-element -- short-lived signed links
     <img src={url} alt={label} />
   ) : (
     <span className="sr-only">{label}</span>

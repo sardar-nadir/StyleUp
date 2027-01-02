@@ -178,6 +178,13 @@ steps now share the Look page's design. Code is in
   professional, then one white card with the step and its action, which stays
   in reach while the card scrolls. From 960px the professional's latest Look
   (else their photo or initials) stays beside it; phones skip the photo.
+- Photos for a Look or a request upload through `usePhotoUploads`
+  (`components/onboarding/use-photo-uploads.ts`): several can be picked at once,
+  three are sent at a time and the server checks them one by one. Every photo
+  shows its own progress and can be removed or tried again, and nothing is sent
+  while one has failed. A Look holds ten photos; a request holds five, counting
+  the Look it came from, and keeps them when going back to the times. Photos
+  that are never used are deleted on leaving.
 - A Look's page runs the same time and review steps inside its own card
   (`look-booking.tsx`, `LookBookingSteps`), with the choices in the Look's own
   address, so Back, refresh and signing in again return to the same step. The
