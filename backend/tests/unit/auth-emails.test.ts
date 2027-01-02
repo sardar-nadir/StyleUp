@@ -32,4 +32,25 @@ describe("auth emails", () => {
     const { html, text } = passwordResetEmail("secret.person@example.com", url);
     expect(html + text).not.toContain("secret.person");
   });
+
+  it("is branded: a PNG logo from the link's own site, with a text fallback", () => {
+    for (const { html } of [
+      verificationEmail("a@b.co", url),
+      passwordResetEmail("a@b.co", url),
+    ]) {
+      const images = html.match(/<img[^>]*>/g) ?? [];
+      expect(images).toHaveLength(1);
+      expect(images[0]).toContain(
+        'src="https://styleup.example/styleup/email-logo.png"',
+      );
+      expect(images[0]).toContain('alt="StyleUp"');
+    }
+  });
+
+  it("links only to the given address, from the button and the fallback", () => {
+    const { html } = verificationEmail("a@b.co", url);
+    const targets = [...html.matchAll(/href="([^"]*)"/g)].map((m) => m[1]);
+    expect(targets).toHaveLength(2);
+    expect(new Set(targets)).toEqual(new Set([url.replace("&", "&amp;")]));
+  });
 });
