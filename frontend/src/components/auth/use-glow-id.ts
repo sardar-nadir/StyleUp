@@ -49,6 +49,7 @@ export function useGlowId(initial = "") {
   const [value, setValue] = useState(initial);
   const [result, setResult] = useState<Result>();
   const [attempt, setAttempt] = useState(0);
+  const [revealed, setRevealed] = useState(false);
   const handle = normalizeGlowId(value);
   const valid = GLOW_ID_PATTERN.test(handle);
   const current = result?.value === handle ? result : undefined;
@@ -57,6 +58,9 @@ export function useGlowId(initial = "") {
     : !valid
       ? "invalid"
       : (current?.status ?? "checking");
+  // A handle still being typed isn't a mistake yet: its format is only called
+  // wrong once the form was sent, until it is corrected.
+  const shown = valid ? status : revealed ? "invalid" : "empty";
 
   useEffect(() => {
     if (!valid) return;
@@ -76,11 +80,15 @@ export function useGlowId(initial = "") {
     value,
     handle,
     status,
+    /** The status to put on screen. */
+    shown,
     suggestions: current?.suggestions ?? [],
     reserved: valid && status === "invalid",
-    edit(next: string) {
-      const cleaned = next.replace(/^\s*@+/, "").toLowerCase();
-      if (normalizeGlowId(cleaned) !== handle) setResult(undefined);
+    edit(typed: string) {
+      const cleaned = typed.replace(/^\s*@+/, "").toLowerCase();
+      const next = normalizeGlowId(cleaned);
+      if (next !== handle) setResult(undefined);
+      if (!next || GLOW_ID_PATTERN.test(next)) setRevealed(false);
       setValue(cleaned);
     },
     /** The answer for what is typed now, without waiting for the pause. */
@@ -90,6 +98,10 @@ export function useGlowId(initial = "") {
       // Typing clears the result, so one that is there now is newer.
       setResult((newer) => newer ?? next);
       return next.status;
+    },
+    /** The form was sent: from now a wrong format shows as an error. */
+    reveal() {
+      if (!valid) setRevealed(true);
     },
     retry() {
       setResult(undefined);

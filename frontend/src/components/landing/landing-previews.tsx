@@ -19,7 +19,7 @@ export function HandleField({
 }) {
   // The page has two of these fields for one handle; only the used one speaks.
   const [used, setUsed] = useState(false);
-  const { status } = glowId;
+  const { shown: status } = glowId;
   // Two fit on one line, which keeps the hero to one screen.
   const suggestions = glowId.suggestions.slice(0, 2);
   const feedback = `${id}-feedback`;

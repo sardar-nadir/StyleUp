@@ -631,12 +631,9 @@
 }
 
 @media (width < 768px) {
+  /* On phones the form comes first. */
   .shell[data-credentials] .art {
-    aspect-ratio: 5 / 4;
-  }
-
-  .shell[data-credentials] .art img {
-    object-position: 50% 7%;
+    display: none;
   }
 }
 

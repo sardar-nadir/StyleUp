@@ -153,6 +153,26 @@ export function Credentials({
   const chooseRole =
     signup && (!role || session.account?.onboarding.accountTypeRequired);
 
+  /** Shows what sign-up still needs under each field; true when it can go on. */
+  function checkSignup(form: HTMLFormElement) {
+    const fields = new FormData(form);
+    const email = String(fields.get("email")).trim();
+    const problems = {
+      name: nameProblem(String(fields.get("name"))),
+      glowId: glowId.status === "empty" || glowId.status === "invalid",
+      email: emailProblem(email),
+      password: signupPasswordProblem(String(fields.get("password")), email),
+    };
+    setNameError(problems.name);
+    glowId.reveal();
+    setEmailError(problems.email);
+    setPasswordError(problems.password);
+    const first = Object.entries(problems).find(([, problem]) => problem)?.[0];
+    if (!first) return true;
+    form.querySelector<HTMLInputElement>(`[name="${first}"]`)?.focus();
+    return false;
+  }
+
   useEffect(() => {
     if (bookingReturn) rememberReturn(bookingReturn);
   }, [bookingReturn]);
@@ -279,24 +299,23 @@ export function Credentials({
         method="post"
         className={styles.form}
         data-signup={signup || undefined}
-        onSubmit={(event) =>
+        noValidate={signup}
+        onSubmit={(event) => {
+          if (signup && !checkSignup(event.currentTarget)) {
+            event.preventDefault();
+            task.setError("");
+            return;
+          }
           task.submit(
             event,
             async (fields) => {
               const email = String(fields.get("email")).trim();
               const password = String(fields.get("password"));
-              const invalidEmail = emailProblem(email, signup);
-              setEmailError(invalidEmail);
               setOtherRole(undefined);
-              if (invalidEmail) return;
               if (signup) {
-                if (glowId.status !== "available") return;
+                // The field itself says why a handle can't be used.
+                if ((await glowId.settle()) !== "available") return;
                 const name = String(fields.get("name")).trim();
-                const invalidName = nameProblem(name);
-                const invalidPassword = signupPasswordProblem(password, email);
-                setNameError(invalidName);
-                setPasswordError(invalidPassword);
-                if (invalidName || invalidPassword) return;
                 try {
                   await write("/api/auth/sign-up/email", {
                     name,
@@ -343,6 +362,9 @@ export function Credentials({
                 );
                 return;
               }
+              const invalidEmail = emailProblem(email, false);
+              setEmailError(invalidEmail);
+              if (invalidEmail) return;
               await write("/api/auth/sign-in/email", { email, password });
               const account = await getAccount();
               if (!account) throw new RequestError(401);
@@ -362,8 +384,8 @@ export function Credentials({
             signup
               ? "We couldn’t create your account. Check your details and try again."
               : "The email or password is incorrect.",
-          )
-        }
+          );
+        }}
       >
         {signup && (
           <label className={styles.field}>
@@ -417,10 +439,7 @@ export function Credentials({
             </Link>
           </p>
         )}
-        <PrimaryButton
-          pending={task.pending}
-          disabled={signup && glowId.status !== "available"}
-        >
+        <PrimaryButton pending={task.pending}>
           {signup ? "Create account" : "Sign in"}
         </PrimaryButton>
       </form>
@@ -469,16 +488,12 @@ export function ForgotPassword() {
           ? "Password recovery is temporarily unavailable. Please try again later."
           : sent
             ? "If an account uses that email, you’ll receive a password reset link. Check your spam folder if it doesn’t arrive."
-            : policy
-              ? "Enter your email address and we’ll send you a link to reset your password."
-              : undefined
+            : "Enter your email address and we’ll send you a link to reset your password."
       }
     >
       {error ? (
         <Feedback error={error} />
-      ) : unavailable ? null : !policy ? (
-        <p role="status">Checking password recovery availability…</p>
-      ) : sent ? (
+      ) : unavailable ? null : sent ? (
         <button className={styles.textButton} onClick={() => setSent(false)}>
           Use a different email
         </button>

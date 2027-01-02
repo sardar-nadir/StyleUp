@@ -209,6 +209,8 @@ steps now share the Look page's design. Code is in
   the full set of tabs, GlowID included, sits at the bottom. Clients get Bookings. Professionals get Appointments and Add
   a Look, shown as Booking and Create in the mobile bar. Studio and booking
   actions sit above the mobile tabs. Both bars respect unsaved editor changes.
+  The Back arrow on a new Look returns to the screen it was opened from, or to
+  Your Looks when there is none.
   Landing, About and Contact use the public site menu.
 
 Not built, because the backend has no support yet: feedback after a visit,
@@ -260,12 +262,12 @@ landing page. `AuthShell` applies one full-viewport background to registration,
 sign-in, verification, recovery, and onboarding. It draws on the existing
 landing gradients for lavender, cool grey, rose and warm cream. Sign-in and
 registration use the supplied Brooklyn portrait for clients and the studio team
-portrait for professionals. The photo sits above the form on phones and beside
-it from 768 px. From 1024 px the page fits the viewport, with scrolling inside
+portrait for professionals. The photo sits beside the form from 768 px; phones
+skip it, so the form comes first. From 1024 px the page fits the viewport, with scrolling inside
 the form panel if the window is short or feedback needs more space. Recovery and
 verification use a centered form.
 
-Both signup variants use a shared, editable GlowID field with a fixed @ prefix, debounced availability, and inline feedback. The backend claims the validated handle during signup and verifies email using a link. Setup
+Both signup variants use a shared, editable GlowID field with a fixed @ prefix, debounced availability, and inline feedback. A wrong format is only marked as an error once the form is sent, and clears when corrected. The backend claims the validated handle during signup and verifies email using a link. Setup
 collects an optional Client city or Professional business location, followed by
 supported World memberships or explicit waitlist choices. The account area
 shows the assigned GlowID and the API’s Professional readiness checklist.

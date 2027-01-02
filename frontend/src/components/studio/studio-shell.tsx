@@ -171,6 +171,30 @@ export function useUnsaved(dirty: boolean) {
   };
 }
 
+type HistoryEntry = { index: number; url: string | null };
+
+/**
+ * True when the browser's Back leads to another StyleUp screen. Signing in and
+ * setup don't count, since they only send members on again. Browsers without
+ * the Navigation API use the screen's own back link.
+ */
+function cameFromScreen() {
+  const { navigation } = window as Window & {
+    navigation?: {
+      currentEntry: HistoryEntry | null;
+      entries(): HistoryEntry[];
+    };
+  };
+  const url =
+    navigation?.entries()[(navigation.currentEntry?.index ?? 0) - 1]?.url;
+  return (
+    !!url &&
+    !/^\/(login|signup|onboarding|verify-email|email-verified|forgot-password|reset-password)$/.test(
+      new URL(url).pathname,
+    )
+  );
+}
+
 function CloseIcon() {
   return (
     <svg
@@ -208,12 +232,14 @@ function BackIcon() {
 
 /**
  * A studio screen: back arrow, the big title, an optional action at the top
- * right and, in setup, the step count with "Set up later".
+ * right and, in setup, the step count with "Set up later". With `backToOrigin`
+ * the arrow returns to the screen they came from, and `back` is the fallback.
  */
 export function StudioScreen({
   title,
   back = "/glowid",
   backLabel = "Back to your GlowID",
+  backToOrigin = false,
   action,
   setup,
   dirty = false,
@@ -223,6 +249,7 @@ export function StudioScreen({
   title: string;
   back?: string;
   backLabel?: string;
+  backToOrigin?: boolean;
   action?: ReactNode;
   setup?: SetupKey;
   dirty?: boolean;
@@ -233,6 +260,7 @@ export function StudioScreen({
   const leave = useUnsaved(dirty);
   const heading = useRef<HTMLHeadingElement>(null);
   const path = usePathname();
+  const router = useRouter();
   const step = setup ? SETUP.findIndex((item) => item.key === setup) : -1;
 
   // A new screen starts reading at its title.
@@ -241,6 +269,22 @@ export function StudioScreen({
   }, [path]);
 
   useEffect(() => panel?.setDirty(dirty), [dirty, panel]);
+
+  function goBack(event: MouseEvent) {
+    leave(event);
+    if (
+      !backToOrigin ||
+      event.defaultPrevented ||
+      event.metaKey ||
+      event.ctrlKey ||
+      event.shiftKey ||
+      event.altKey ||
+      !cameFromScreen()
+    )
+      return;
+    event.preventDefault();
+    router.back();
+  }
 
   if (panel)
     return (
@@ -288,7 +332,7 @@ export function StudioScreen({
               aria-label={
                 step > 0 ? `Back to ${SETUP[step - 1]!.label}` : backLabel
               }
-              onClick={leave}
+              onClick={goBack}
             >
               <BackIcon />
             </Link>

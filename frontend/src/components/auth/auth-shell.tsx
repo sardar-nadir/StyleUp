@@ -68,7 +68,6 @@ export function AuthShell({
             src={(credentials ? CREDENTIAL_ART : AUTH_ART)[role]}
             alt=""
             fill
-            loading={credentials ? "eager" : undefined}
             unoptimized={credentials}
             sizes={
               credentials

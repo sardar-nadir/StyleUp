@@ -170,8 +170,10 @@ export function LandingPage() {
       normalizeGlowId(input?.value ?? "") !== glowId.handle
     )
       return;
-    if (refused(status)) input?.focus();
-    else router.push(signupHref(glowId.handle, role));
+    if (refused(status)) {
+      glowId.reveal();
+      input?.focus();
+    } else router.push(signupHref(glowId.handle, role));
   }
 
   return (

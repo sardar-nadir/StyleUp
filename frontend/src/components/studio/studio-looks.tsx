@@ -160,11 +160,27 @@ export function LookEditor({ lookId }: { lookId: string | null }) {
   );
   const back = setup ? "/studio/looks?setup=1" : "/studio/looks";
   const title = lookId ? "Edit Look" : "New Look";
+  // Create is in the navbar, so a new Look can be started from any screen.
+  const backToOrigin = !lookId && !setup;
+  const backLabel = backToOrigin ? "Back" : "Back to your Looks";
 
   if (state.status === "ready")
-    return <Editor {...state.data} back={back} title={title} />;
+    return (
+      <Editor
+        {...state.data}
+        back={back}
+        backLabel={backLabel}
+        backToOrigin={backToOrigin}
+        title={title}
+      />
+    );
   return (
-    <StudioScreen title={title} back={back} backLabel="Back to your Looks">
+    <StudioScreen
+      title={title}
+      back={back}
+      backLabel={backLabel}
+      backToOrigin={backToOrigin}
+    >
       {state.status === "loading" ? (
         <Loading label="Loading…" />
       ) : (
@@ -186,12 +202,16 @@ function Editor({
   services,
   member: initialMember,
   back,
+  backLabel,
+  backToOrigin,
   title,
 }: {
   look: OwnedLook | null;
   services: Service[];
   member: boolean;
   back: string;
+  backLabel: string;
+  backToOrigin: boolean;
   title: string;
 }) {
   const setup = useSetupMode();
@@ -319,7 +339,12 @@ function Editor({
 
   if (!member)
     return (
-      <StudioScreen title={title} back={back} backLabel="Back to your Looks">
+      <StudioScreen
+        title={title}
+        back={back}
+        backLabel={backLabel}
+        backToOrigin={backToOrigin}
+      >
         <div className={styles.notice}>
           <strong>Join the Hair World to post Looks</strong>
           <p>Looks appear in the Hair World’s GlowFeed and on your page.</p>
@@ -345,7 +370,8 @@ function Editor({
     <StudioScreen
       title={title}
       back={back}
-      backLabel="Back to your Looks"
+      backLabel={backLabel}
+      backToOrigin={backToOrigin}
       dirty={dirty}
       action={
         live && look ? (

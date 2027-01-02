@@ -16,7 +16,7 @@ export function GlowIdField({
 }) {
   const field = useId();
   const feedback = `${field}-feedback`;
-  const { status, suggestions } = glowId;
+  const { shown: status, suggestions } = glowId;
 
   return (
     <div className={styles.field}>

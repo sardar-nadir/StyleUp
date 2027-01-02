@@ -116,6 +116,8 @@ export function EmailField({
         aria-describedby={message || suggestion ? "email-feedback" : undefined}
         onChange={(event) => {
           onEdit?.();
+          // Nothing was wrong, so wait until they finish typing again.
+          if (!message) setTouched(false);
           setValue(event.currentTarget.value);
           validate(event.currentTarget);
         }}
@@ -155,19 +157,13 @@ export function EmailField({
 
 export function PrimaryButton({
   pending,
-  disabled = false,
   children,
 }: {
   pending: boolean;
-  disabled?: boolean;
   children: string;
 }) {
   return (
-    <ActionButton
-      type="submit"
-      className={styles.primary}
-      disabled={pending || disabled}
-    >
+    <ActionButton type="submit" className={styles.primary} disabled={pending}>
       {pending ? "Please wait…" : children}
     </ActionButton>
   );
