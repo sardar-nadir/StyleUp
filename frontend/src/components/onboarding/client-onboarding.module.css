@@ -178,10 +178,10 @@
 .portrait {
   position: relative;
   width: min(230px, 62vw);
-  aspect-ratio: 230 / 302;
+  aspect-ratio: 1;
   margin: 28px auto 0;
   overflow: hidden;
-  border-radius: 50% / 38%;
+  border-radius: 50%;
   background: linear-gradient(160deg, #e9e6fb, #f7e8f1);
 }
 
@@ -569,7 +569,7 @@
   display: block;
   width: 132px;
   padding: 3px;
-  border-radius: 50% / 38%;
+  border-radius: 50%;
   background: linear-gradient(
     140deg,
     var(--world-hair-vivid),
@@ -585,11 +585,11 @@
   position: relative;
   display: grid;
   width: 100%;
-  aspect-ratio: 230 / 302;
+  aspect-ratio: 1;
   place-items: center;
   overflow: hidden;
   border: 3px solid var(--color-white);
-  border-radius: 50% / 38%;
+  border-radius: 50%;
   background: linear-gradient(160deg, #e9e6fb, #f7e8f1);
 }
 
@@ -781,7 +781,7 @@
   }
 
   .portrait {
-    width: clamp(118px, (100svh - 445px) * 0.76, 250px);
+    width: clamp(118px, 100svh - 445px, 250px);
     flex: none;
   }
 

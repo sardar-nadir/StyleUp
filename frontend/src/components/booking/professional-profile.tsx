@@ -13,6 +13,7 @@ import { LookPhoto } from "@/components/glowfeed/feed-media";
 import look from "@/components/glowfeed/glowfeed.module.css";
 import { MemberPage } from "@/components/glowfeed/glowfeed-header";
 import { ShareButton } from "@/components/glowfeed/share-button";
+import { StudioPhoto } from "@/components/studio/studio-shell";
 
 import { fitName } from "@/lib/fit-name";
 
@@ -145,8 +146,8 @@ export function Profile({
   return (
     <main className={styles.profile}>
       <ProfileTop preview={preview} onExit={onExit} />
-      <div className={styles.profilePhoto}>
-        {photo && (
+      <div className={styles.profilePhoto} data-avatar={!!avatar || undefined}>
+        {photo ? (
           <LookPhoto
             image={photo}
             alt={
@@ -154,8 +155,14 @@ export function Profile({
                 ? `${pro.displayName}’s photo`
                 : `${latest.title}, by ${pro.displayName}`
             }
-            sizes="(min-width: 960px) 480px, 100vw"
+            sizes="(min-width: 960px) 480px, 120px"
             eager
+          />
+        ) : (
+          <StudioPhoto
+            name={pro.displayName}
+            sizes="120px"
+            className={styles.profileInitials!}
           />
         )}
       </div>
@@ -168,6 +175,8 @@ export function Profile({
             @{pro.glowId}
             {world && <span className={styles.profileWorld}>{world.name}</span>}
           </p>
+        </div>
+        <div>
           {pro.bio && (
             <div className={styles.profileFacts}>
               <p>{pro.bio}</p>

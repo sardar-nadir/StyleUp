@@ -233,7 +233,10 @@ so `/glowid` shows them their plain account page.
 
 - A professional's page uses the Look page's frame and World glow: one rounded
   photo beside the name, handle, World, bio and actions, then the tabs. Without
-  a profile photo the latest Look stands in. On phones Book stays above the
+  a profile photo the latest Look stands in, then initials. Phones get a compact
+  header instead: a small round photo beside the name and handle, with the bio
+  below. Profile photos are saved square; the editor marks the circle people
+  see. On phones Book stays above the
   bottom tabs; wider, it follows the intro.
 - Professionals (`studio/owner-profile.tsx`) see that layout with an edit
   button on the photo, intro, Looks, services, hours, website and locations.
@@ -291,7 +294,7 @@ magenta `#C34FA8` at 20% on the right. Titles use the site display face. The
 primary action is the blue-violet-coral gradient pill; secondary actions are
 white pills with a gradient border. World tiles use one fixed category image
 per World and take the World colour when chosen. A chosen photo opens in a
-framing editor in the portrait shape: drag (or arrow keys) to reposition,
+framing editor, a circle as everywhere the photo is shown: drag (or arrow keys) to reposition,
 pinch, the slider or +/− to zoom up to 3×. Only the framed area is uploaded.
 From 960px the steps move to the right half and the whole left half, edge to
 edge, is the World blend: a white profile card in the

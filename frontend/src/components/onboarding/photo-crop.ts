@@ -1,5 +1,3 @@
-/** The portrait frame every profile photo is shown in (width / height). */
-export const PORTRAIT_ASPECT = 230 / 302;
 export const MAX_ZOOM = 3;
 
 export type Photo = { file: Blob; url: string; width: number; height: number };
@@ -7,12 +5,12 @@ export type Photo = { file: Blob; url: string; width: number; height: number };
 export type Crop = { zoom: number; x: number; y: number };
 export const CENTERED: Crop = { zoom: 1, x: 0.5, y: 0.5 };
 
-/** How many frame widths and heights the drawn photo spans. */
+/** How many widths and heights of the square frame the drawn photo spans. */
 function coverage(photo: Photo, zoom: number) {
   const ratio = photo.width / photo.height;
-  return ratio >= PORTRAIT_ASPECT
-    ? { x: (ratio / PORTRAIT_ASPECT) * zoom, y: zoom }
-    : { x: zoom, y: (PORTRAIT_ASPECT / ratio) * zoom };
+  return ratio >= 1
+    ? { x: ratio * zoom, y: zoom }
+    : { x: zoom, y: zoom / ratio };
 }
 
 /** Keeps the zoom in range and the frame fully covered by the photo. */
@@ -32,12 +30,12 @@ export function clampCrop(photo: Photo, crop: Crop): Crop {
 export function placement(photo: Photo, crop: Crop, frameWidth: number) {
   const span = coverage(photo, crop.zoom);
   const width = frameWidth * span.x;
-  const height = (frameWidth / PORTRAIT_ASPECT) * span.y;
+  const height = frameWidth * span.y;
   return {
     width,
     height,
     left: frameWidth / 2 - crop.x * width,
-    top: frameWidth / PORTRAIT_ASPECT / 2 - crop.y * height,
+    top: frameWidth / 2 - crop.y * height,
   };
 }
 

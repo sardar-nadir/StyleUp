@@ -479,8 +479,8 @@
   width: 84px;
   flex: none;
   overflow: hidden;
-  aspect-ratio: 230 / 302;
-  border-radius: 6px;
+  aspect-ratio: 1;
+  border-radius: 50%;
   background: linear-gradient(160deg, #dfe4f7, #f3dde6);
 }
 
@@ -520,9 +520,19 @@
   position: relative;
   width: min(230px, 62vw);
   overflow: hidden;
-  aspect-ratio: 230 / 302;
+  aspect-ratio: 1;
   border-radius: 8px;
   background: #eceef6;
+}
+
+/* The square is saved; the clear circle is what people see of it. */
+.cropFrame::after {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  box-shadow: 0 0 0 999px #ffffffb8;
+  content: "";
+  pointer-events: none;
 }
 
 .cropFrame:not([aria-disabled="true"]) {

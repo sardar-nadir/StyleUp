@@ -208,11 +208,15 @@
 
 /* ------------------------------------------------- Professional profile */
 
-/* The Look page's frame: one rounded photo beside the details. */
+/* Phones get a compact header: a small round photo beside the name, and
+   everything else below it. Wider, it is the Look page's frame: one large
+   photo beside the details. */
 .profile {
   display: grid;
   width: min(100% - 32px, 560px);
-  gap: 8px 0;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  column-gap: 14px;
   margin-inline: auto;
   padding: 12px 0 max(28px, env(safe-area-inset-bottom));
 }
@@ -220,6 +224,8 @@
 .profileTop {
   display: flex;
   min-height: 44px;
+  grid-column: 1 / -1;
+  margin-bottom: 8px;
   align-items: center;
 }
 
@@ -229,12 +235,29 @@
 
 .profilePhoto {
   position: relative;
-  width: 100%;
-  aspect-ratio: 4 / 5;
-  max-height: 38svh;
+  width: clamp(84px, 24vw, 120px);
+  aspect-ratio: 1;
   overflow: hidden;
-  border-radius: 24px;
+  border-radius: 50%;
   background: linear-gradient(160deg, #dfe6fb, #f3e2ee);
+}
+
+/* Photos saved before the square crop are taller: keep the face in view. */
+.profilePhoto[data-avatar] img {
+  object-position: 50% 25%;
+}
+
+.profileInitials {
+  position: absolute;
+  inset: 0;
+}
+
+.profileInitials img {
+  object-fit: cover;
+}
+
+.profileInitials > span {
+  font-size: 34px;
 }
 
 .exitView {
@@ -254,19 +277,26 @@
 }
 
 .profileBody {
-  min-width: 0;
-  padding-top: 16px;
+  display: contents;
 }
 
-.profileIntro {
+.profileBody > * {
+  min-width: 0;
+  grid-column: 1 / -1;
+}
+
+.profileBody > .profileIntro {
+  grid-column: 2;
   container-type: inline-size;
 }
 
 .profileName {
-  /* A wide letter is about 0.78em, so the longest word always fits. */
+  /* A wide letter is about 0.78em, so the longest word fits. Very long words
+     break instead of becoming too small to read. */
+  --name-size: clamp(26px, 7.4vw, 38px);
   font: var(--display-weight)
-    min(clamp(40px, 9vw, 60px), 100cqi / (var(--longest-word) * 0.78)) / 1
-    var(--display);
+    max(20px, min(var(--name-size), 100cqi / (var(--longest-word) * 0.78))) /
+    1.05 var(--display);
   font-variation-settings: var(--display-axes);
   letter-spacing: -0.025em;
   overflow-wrap: break-word;
@@ -277,8 +307,8 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px 12px;
-  margin-top: 12px;
+  gap: 6px 12px;
+  margin-top: 8px;
   color: #5f5f6b;
   font-size: 15px;
   font-weight: 650;
@@ -474,6 +504,7 @@
 .profileActions :is(.primary, .outline) {
   min-height: 52px;
   border-radius: 16px;
+  overflow-wrap: anywhere;
 }
 
 .profileActions > div {
@@ -496,18 +527,40 @@
   }
 
   .profileTop {
-    grid-column: 1 / -1;
+    margin-bottom: 0;
   }
 
   /* The photo stays in view while the work beside it scrolls. */
   .profilePhoto {
     position: sticky;
     top: calc(var(--bar, 0px) + 20px);
+    width: 100%;
+    aspect-ratio: 4 / 5;
+    border-radius: 24px;
     max-height: calc(100svh - var(--bar, 0px) - 96px);
   }
 
+  /* A profile photo is square, so all of it shows. */
+  .profilePhoto[data-avatar] {
+    aspect-ratio: 1;
+  }
+
+  .profileInitials > span {
+    font-size: 96px;
+  }
+
   .profileBody {
-    padding-top: 0;
+    display: block;
+    min-width: 0;
+  }
+
+  .profileName {
+    --name-size: 60px;
+    line-height: 1;
+  }
+
+  .profileMeta {
+    margin-top: 12px;
   }
 
   .profile:has(.profileActions) {

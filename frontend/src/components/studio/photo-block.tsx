@@ -18,7 +18,7 @@ import { ErrorNote, StudioPhoto } from "./studio-shell";
 import styles from "./studio.module.css";
 
 /**
- * The owner's profile photo: shown in the portrait frame, chosen, framed,
+ * The owner's profile photo: shown in a circle, chosen, framed,
  * saved or removed. An undefined `avatar` means the backend has none to offer.
  */
 export function PhotoBlock<T>({

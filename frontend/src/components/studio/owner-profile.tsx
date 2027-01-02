@@ -234,20 +234,23 @@ function Owner({
       <div className={page.profileTop}>
         <PageBack href="/glowfeed" label="GlowFeed" />
       </div>
-      <div className={page.profilePhoto}>
+      <div
+        className={page.profilePhoto}
+        data-avatar={!!profile.avatar || undefined}
+      >
         {cover && !profile.avatar ? (
           <LookPhoto
             image={cover}
             alt={`Your latest Look, ${latest.title}`}
-            sizes="(min-width: 960px) 480px, 100vw"
+            sizes="(min-width: 960px) 480px, 120px"
             eager
           />
         ) : (
           <StudioPhoto
             accessUrl={profile.avatar?.accessUrl}
             name={profile.displayName}
-            sizes="(min-width: 960px) 480px, 100vw"
-            className={styles.photo!}
+            sizes="(min-width: 960px) 480px, 120px"
+            className={page.profileInitials!}
           />
         )}
         <button
@@ -256,7 +259,7 @@ function Owner({
           onClick={() => setOpen({ kind: "details" })}
         >
           <Pencil />
-          {profile.avatar ? "Change photo" : "Add a photo"}
+          <span>{profile.avatar ? "Change photo" : "Add a photo"}</span>
         </button>
       </div>
 
@@ -269,6 +272,8 @@ function Owner({
             @{profile.glowId}
             {world && <span className={page.profileWorld}>{world.name}</span>}
           </p>
+        </div>
+        <div>
           <div className={page.profileFacts}>
             <p>{profile.bio ?? "Add a short bio so clients know your work."}</p>
             <Edit

@@ -1,36 +1,50 @@
 /* Edit controls on the professional's own GlowID. The layout itself is the
    public page's, from booking.module.css. */
 
-.photo {
-  position: absolute;
-  inset: 0;
-}
-
-.photo img {
-  object-fit: cover;
-  object-position: 50% 25%;
-}
-
-.photo > span {
-  font-size: 96px;
-}
-
+/* On phones the whole small photo is the button, with a pencil at its foot. */
 .photoEdit {
   position: absolute;
-  top: 14px;
-  right: 14px;
-  display: inline-flex;
-  min-height: 44px;
-  align-items: center;
-  gap: 8px;
-  padding: 0 16px;
+  inset: 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 0 0 7px;
   border: 0;
-  border-radius: 999px;
-  background: var(--color-white);
-  box-shadow: 0 6px 16px -8px #11111566;
-  color: var(--color-ink);
-  font-size: 14px;
-  font-weight: 700;
+  border-radius: 50%;
+  background: linear-gradient(to top, #111115b3 30%, #11111500 30%);
+  color: var(--color-white);
+}
+
+.photoEdit > span {
+  position: absolute;
+  overflow: hidden;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (min-width: 960px) {
+  .photoEdit {
+    inset: 14px 14px auto auto;
+    min-height: 44px;
+    align-items: center;
+    gap: 8px;
+    padding: 0 16px;
+    border-radius: 999px;
+    background: var(--color-white);
+    box-shadow: 0 6px 16px -8px #11111566;
+    color: var(--color-ink);
+    font-size: 14px;
+    font-weight: 700;
+  }
+
+  .photoEdit > span {
+    position: static;
+    width: auto;
+    height: auto;
+    clip-path: none;
+  }
 }
 
 .edit {

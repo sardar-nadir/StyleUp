@@ -54,7 +54,7 @@ function Placed({
   );
 }
 
-/** The photo in a portrait frame, showing exactly the chosen crop. */
+/** The photo in a round frame, showing exactly the chosen crop. */
 export function FramedPhoto({
   photo,
   crop,
