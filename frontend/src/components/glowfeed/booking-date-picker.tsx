@@ -92,18 +92,6 @@ export function BookingDatePicker({
         aria-label={`Booking date for ${title}, ${dateLabel(day)}`}
         className={styles.cardDateField}
       >
-        <svg
-          aria-hidden="true"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="1.8"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        >
-          <rect x="3.5" y="5.5" width="17" height="15" rx="2" />
-          <path d="M7.5 3.5v4m9-4v4m-13 2h17" />
-        </svg>
         <span>{dateLabel(day)}</span>
         <svg
           aria-hidden="true"

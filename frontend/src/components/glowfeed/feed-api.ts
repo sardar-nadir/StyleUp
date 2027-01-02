@@ -1,5 +1,6 @@
 import { request } from "@/lib/styleup-api";
 import { formatInZone } from "@/components/booking/booking-time";
+import type { Crop } from "@/components/onboarding/photo-crop";
 
 /** The public Look DTO from `GET /api/v1/feed` and `GET /api/v1/looks/{id}`. */
 export type LookImage = {
@@ -37,9 +38,16 @@ export type PublicLook = {
   title: string;
   description: string | null;
   world: { slug: string; name: string };
-  professional: { glowId: string; slug: string; displayName: string };
+  professional: {
+    glowId: string;
+    slug: string;
+    displayName: string;
+    profileImage?: { accessUrl: string } | null;
+  };
   publishedAt: string | null;
   images: LookImage[];
+  /** How the first photo is framed in its thumbnail; null if never set. */
+  coverCrop?: Crop | null;
   services: LookService[];
   booking: {
     eligible: boolean;
@@ -61,6 +69,14 @@ export function lookBookingHref(
   }
   return `/looks/${encodeURIComponent(lookId)}?${params}`;
 }
+
+/** The Look's next opening, for a service that can be booked from it. */
+export const nextOpening = (look: PublicLook) =>
+  look.booking.upcomingSlots?.find((slot) =>
+    look.services.some(
+      ({ id, booking }) => id === slot.serviceId && booking.eligible,
+    ),
+  );
 
 /** The MVP feed is Hair only. */
 export const FEED_WORLD = "hair";

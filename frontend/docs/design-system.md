@@ -62,9 +62,14 @@ nobody edits an old copy. Links to your own GlowID use `ownGlowIdPath`, because
 
 `/glowfeed` is the app's home: the onboarding welcome and the client GlowID
 link to it. It reads `GET /api/v1/feed?world=hair` (the MVP feed is Hair only),
-newest first, 12 per page with infinite scroll. Cards are white and show a World
-badge, the Look title and the professional’s @GlowID. Phones show one card per
-row with 5:4 photos. Wider screens use 4:3 photos.
+newest first, 12 per page with infinite scroll. Cards sit straight on the page,
+one per row on phones, two from 720px and three from 1200px: a 8:5 photo with its World badge, the
+professional's photo or initial beside the Look title, @GlowID and time zone,
+then the date (solid World colour) with its times scrolling beside it, and Book
+with See more.
+
+The shape is `THUMBNAIL` in `feed-media.tsx`; a tall photo shows a little above
+its middle.
 Bookable cards offer seven dates starting today and a horizontal row of up to
 eight local appointment times. Choosing a time highlights it on the card. Book opens the
 Look’s booking flow with that selection, through sign-in for guests. See more

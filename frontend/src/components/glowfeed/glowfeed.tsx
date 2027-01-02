@@ -4,18 +4,25 @@ import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import { useAccount } from "@/components/auth/auth-controls";
+import { zoneName } from "@/components/booking/booking-time";
 import { keepPage, recallPage } from "@/lib/page-cache";
 import { errorMessage } from "@/lib/styleup-api";
 
 import { CardBooking } from "./card-booking";
-import { getFeedPage, type PublicLook } from "./feed-api";
-import { LookPhoto, StaticPhoto, useNearView } from "./feed-media";
+import { getFeedPage, nextOpening, type PublicLook } from "./feed-api";
+import {
+  KeptPhoto,
+  LookPhoto,
+  StaticPhoto,
+  THUMBNAIL_CROP,
+  useNearView,
+} from "./feed-media";
 import { MemberPage } from "./glowfeed-header";
 import styles from "./glowfeed.module.css";
 import { HAIR_PICKS } from "./hair-picks";
 import { WorldWaitlist } from "./world-waitlist";
 
-const CARD_SIZES = "(min-width: 1024px) 400px, (min-width: 600px) 50vw, 100vw";
+const CARD_SIZES = "(min-width: 1200px) 400px, (min-width: 720px) 50vw, 100vw";
 
 type Feed = {
   looks: PublicLook[];
@@ -139,30 +146,37 @@ function LookCard({
   signedIn: boolean;
 }) {
   const cover = [...look.images].sort((a, b) => a.position - b.position)[0];
-  const href = `/looks/${look.publicId}`;
+  const { glowId, displayName, profileImage } = look.professional;
+  const opening = nextOpening(look);
   return (
-    <li className={styles.card}>
-      <div className={styles.cardSurface}>
-        <Link href={href} className={styles.lookCardLink}>
-          <span className={styles.cardMedia}>
-            {cover && (
-              <LookPhoto image={cover} alt={look.title} eager={index < 3} />
-            )}
-            <span className={styles.worldTag} data-world={look.world.slug}>
-              {look.world.name}
-            </span>
+    <li className={styles.card} data-world={look.world.slug}>
+      <Link href={`/looks/${look.publicId}`} className={styles.cardLink}>
+        <span className={styles.cardMedia}>
+          {cover && (
+            <LookPhoto
+              image={cover}
+              alt=""
+              eager={index < 3}
+              crop={look.coverCrop ?? THUMBNAIL_CROP}
+            />
+          )}
+          <span className={styles.worldTag}>{look.world.name}</span>
+        </span>
+        <span className={styles.cardHead}>
+          <span className={styles.cardAvatar} aria-hidden="true">
+            {displayName.trim().charAt(0).toUpperCase()}
+            <KeptPhoto accessUrl={profileImage?.accessUrl} />
           </span>
           <span className={styles.cardBody}>
             <span className={styles.cardTitle}>{look.title}</span>
             <span className={styles.cardHandle}>
-              @{look.professional.glowId}
+              @{glowId}
+              {opening && ` · ${zoneName(opening.timezone)}`}
             </span>
           </span>
-        </Link>
-        {look.booking.eligible && (
-          <CardBooking look={look} signedIn={signedIn} />
-        )}
-      </div>
+        </span>
+      </Link>
+      {look.booking.eligible && <CardBooking look={look} signedIn={signedIn} />}
     </li>
   );
 }
@@ -171,7 +185,7 @@ function PickCards({ eager }: { eager: boolean }) {
   return (
     <ul className={styles.grid}>
       {HAIR_PICKS.map((pick, index) => (
-        <li key={pick.slug} className={styles.card}>
+        <li key={pick.slug} className={styles.card} data-world="hair">
           <Link
             href={`/glowfeed/picks/${pick.slug}`}
             className={styles.cardLink}
@@ -184,9 +198,7 @@ function PickCards({ eager }: { eager: boolean }) {
                 sizes={CARD_SIZES}
                 eager={eager && index < 3}
               />
-              <span className={styles.worldTag} data-world="hair">
-                Hair
-              </span>
+              <span className={styles.worldTag}>Hair</span>
             </span>
             <span className={styles.cardBody}>
               <span className={styles.cardTitle}>{pick.title}</span>
@@ -205,9 +217,12 @@ function Skeletons() {
       {[0, 1, 2].map((key) => (
         <li key={key} className={`${styles.card} ${styles.skeleton}`}>
           <span className={styles.cardMedia} />
-          <span className={styles.cardBody}>
-            <span />
-            <span />
+          <span className={styles.cardHead}>
+            <span className={styles.cardAvatar} />
+            <span className={styles.cardBody}>
+              <span />
+              <span />
+            </span>
           </span>
         </li>
       ))}

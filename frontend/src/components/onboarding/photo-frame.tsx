@@ -3,7 +3,15 @@
 import Image from "next/image";
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 
-import { MAX_ZOOM, placement, type Crop, type Photo } from "./photo-crop";
+import {
+  MAX_ZOOM,
+  placement,
+  type Crop,
+  type Photo,
+  type Size,
+} from "./photo-crop";
+
+type Shown = Size & { url: string };
 
 type CropUpdate = (update: (crop: Crop) => Crop) => void;
 
@@ -26,14 +34,16 @@ function Placed({
   photo,
   crop,
   width,
+  ratio = 1,
   alt,
 }: {
-  photo: Photo;
+  photo: Shown;
   crop: Crop;
   width: number;
+  ratio?: number;
   alt: string;
 }) {
-  const { left, top, width: w, height: h } = placement(photo, crop, width);
+  const drawn = placement(photo, crop, width, ratio);
   return (
     <Image
       src={photo.url}
@@ -44,10 +54,7 @@ function Placed({
       draggable={false}
       style={{
         position: "absolute",
-        left,
-        top,
-        width: w,
-        height: h,
+        ...drawn,
         maxWidth: "none",
       }}
     />
@@ -83,13 +90,18 @@ export function PhotoEditor({
   crop,
   onCrop,
   disabled = false,
+  ratio = 1,
+  alt = "Your chosen profile photo",
   frameClassName,
   zoomClassName,
 }: {
-  photo: Photo;
+  photo: Shown;
   crop: Crop;
   onCrop: CropUpdate;
   disabled?: boolean;
+  /** The frame's width over its height; its CSS must match. */
+  ratio?: number;
+  alt?: string;
   frameClassName?: string;
   zoomClassName?: string;
 }) {
@@ -157,7 +169,7 @@ export function PhotoEditor({
             return;
           }
           onCrop((value) => {
-            const drawn = placement(photo, value, width);
+            const drawn = placement(photo, value, width, ratio);
             return {
               ...value,
               x: value.x - (next.x - last.x) / drawn.width,
@@ -179,7 +191,8 @@ export function PhotoEditor({
             photo={photo}
             crop={crop}
             width={width}
-            alt="Your chosen profile photo"
+            ratio={ratio}
+            alt={alt}
           />
         )}
       </div>

@@ -441,45 +441,34 @@
   font-weight: 700;
 }
 
+/* Two even rows on phones, where the six don't fit in one. */
+@media (width < 600px) {
+  .worldNote ul {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .worldNote .worldTag,
+  .worldChip {
+    width: 100%;
+    justify-content: center;
+    padding-inline: 8px;
+  }
+}
+
 .grid {
   display: grid;
-  gap: 16px;
-  margin-top: 24px;
+  gap: 36px;
+  margin-top: 28px;
   padding: 0;
   list-style: none;
 }
 
+/* The photo, who made it and its next times, straight on the page. */
 .card {
-  min-width: 0;
-}
-
-.cardLink,
-.cardSurface {
   display: flex;
-  height: 100%;
+  min-width: 0;
   flex-direction: column;
-  border-radius: 24px;
-  background: var(--color-white);
-  box-shadow:
-    0 1px 0 #1111150f,
-    0 18px 40px -28px #2a206066;
-  color: inherit;
-  text-decoration: none;
-  transition:
-    box-shadow var(--motion-base) var(--ease-out),
-    translate var(--motion-base) var(--ease-out);
-}
-
-.cardLink:hover,
-.cardSurface:hover {
-  box-shadow:
-    0 1px 0 #1111150f,
-    0 26px 50px -26px #2a206080;
-  translate: 0 -3px;
-}
-
-.cardLink {
-  overflow: hidden;
 }
 
 .card:has(.cardDate[open]) {
@@ -487,39 +476,34 @@
   z-index: 2;
 }
 
-.cardLink:focus-visible,
-.lookCardLink:focus-visible {
-  outline: 2px solid var(--color-ink);
-  outline-offset: 3px;
-}
-
-.lookCardLink {
+.cardLink {
   display: block;
+  border-radius: 20px;
   color: inherit;
   text-decoration: none;
 }
 
-.lookCardLink:focus-visible {
-  outline-offset: -3px;
+.cardLink:focus-visible {
+  outline: 2px solid var(--color-ink);
+  outline-offset: 4px;
 }
 
+/* Professionals frame their cover for this shape: see `THUMBNAIL`. */
 .cardMedia {
   position: relative;
   display: block;
-  aspect-ratio: 4 / 3;
+  aspect-ratio: 8 / 5;
   overflow: hidden;
+  border-radius: 20px;
   background: #efedf5;
-}
-
-.lookCardLink .cardMedia {
-  border-radius: 24px 24px 0 0;
 }
 
 .cardMedia .worldTag {
   position: absolute;
-  top: 14px;
-  left: 14px;
-  box-shadow: 0 0 0 2px #ffffffb3;
+  right: 12px;
+  bottom: 12px;
+  border: 2px solid var(--color-white);
+  border-radius: 8px;
 }
 
 .kept,
@@ -560,87 +544,111 @@
   scale: 1.03;
 }
 
+.cardHead {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-top: 12px;
+}
+
+.cardAvatar {
+  position: relative;
+  display: grid;
+  width: 40px;
+  height: 40px;
+  flex: none;
+  place-items: center;
+  overflow: hidden;
+  border-radius: 50%;
+  background: var(--world-accent);
+  color: var(--color-white);
+  font-size: 15px;
+  font-weight: 700;
+}
+
 .cardBody {
   display: grid;
-  gap: 4px;
-  padding: 14px 16px 10px;
+  min-width: 0;
+  gap: 2px;
+}
+
+.cardLink > .cardBody {
+  padding-top: 12px;
 }
 
 .cardTitle {
-  font: var(--display-weight) 24px / 1.05 var(--display);
+  font: var(--display-weight) 19px / 1.15 var(--display);
   font-variation-settings: var(--display-axes);
   letter-spacing: -0.01em;
-}
-
-.cardHandle {
-  color: #5f5f6b;
-  font-size: 14px;
-  font-weight: 550;
   overflow-wrap: anywhere;
 }
 
-.cardAsk {
+.cardHandle,
+.cardAsk,
+.cardNote {
   color: #5f5f6b;
-  font-size: 14px;
-  font-weight: 550;
+  font-size: 13.5px;
+  font-weight: 500;
+  overflow-wrap: anywhere;
 }
 
 .cardBooking {
   display: grid;
   min-width: 0;
-  gap: 6px;
+  gap: 10px;
   margin-top: auto;
-  padding: 0 16px 14px;
+  padding-top: 12px;
 }
 
+/* The day stays put while its times scroll past it. */
 .cardSchedule {
   display: flex;
   min-width: 0;
-  flex-wrap: wrap;
   align-items: center;
-  gap: 4px 10px;
+  gap: 8px;
 }
 
 .cardDate {
   position: relative;
-  width: min(100%, 11rem);
-  color: var(--world-accent);
+  flex: none;
 }
 
 .cardDateField {
-  display: grid;
+  display: flex;
   min-height: 44px;
-  grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
-  gap: 6px;
-  padding: 6px 10px;
-  border: 1px solid var(--color-line);
-  border-radius: 12px;
-  background: var(--color-white);
+  gap: 8px;
+  padding: 6px 12px 6px 14px;
+  border-radius: 10px;
+  background: var(--world-accent);
+  color: var(--color-white);
   font-size: 14px;
-  font-weight: 700;
+  font-weight: 600;
+  white-space: nowrap;
   list-style: none;
   cursor: pointer;
+  transition: background-color var(--motion-fast) var(--ease-out);
+}
+
+.cardDateField:hover {
+  background: color-mix(in srgb, var(--world-accent), black 14%);
+}
+
+.cardDateField:focus-visible {
+  outline: 2px solid var(--color-ink);
+  outline-offset: 2px;
 }
 
 .cardDateField::-webkit-details-marker {
   display: none;
 }
 
-.cardDate[open] .cardDateField {
-  border-color: var(--world-accent);
-}
-
 .cardDateField svg {
-  width: 18px;
-  height: 18px;
+  width: 14px;
+  height: 14px;
 }
 
-.cardDateField svg:last-child {
-  width: 16px;
-}
-
-.cardDate[open] .cardDateField svg:last-child {
+.cardDate[open] .cardDateField svg {
   rotate: 180deg;
 }
 
@@ -648,7 +656,8 @@
   position: absolute;
   z-index: 1;
   inset-block-start: calc(100% + 6px);
-  inset-inline: 0;
+  inset-inline-start: 0;
+  min-width: max(100%, 11rem);
   max-height: min(21rem, 55svh);
   overflow-y: auto;
   margin: 0;
@@ -687,28 +696,27 @@
   outline-offset: -2px;
 }
 
-.cardTimeZone,
-.cardSlotStatus {
-  color: var(--color-muted);
-  font-size: 12px;
-  font-weight: 550;
-}
-
 .cardSlots {
   min-width: 0;
+  flex: 1;
   overflow-x: auto;
-  padding: 3px 2px 6px;
+  border-radius: 10px;
+  mask-image: linear-gradient(to left, transparent, #000 28px);
   overscroll-behavior-inline: contain;
-  scrollbar-width: thin;
-  scrollbar-color: var(--color-line) transparent;
+  scrollbar-width: none;
   scroll-snap-type: inline proximity;
+}
+
+.cardSlots::-webkit-scrollbar {
+  display: none;
 }
 
 .cardSlots ul {
   display: flex;
   width: max-content;
-  gap: 6px;
-  padding: 0;
+  gap: 8px;
+  /* The last time can scroll clear of the faded edge. */
+  padding: 0 28px 0 0;
   list-style: none;
 }
 
@@ -718,15 +726,14 @@
 }
 
 .cardSlots button {
-  min-width: 72px;
   min-height: 44px;
-  padding: 6px 10px;
-  border: 1px solid var(--color-line);
-  border-radius: 999px;
+  padding: 6px 13px;
+  border: 1px solid #dcdce8;
+  border-radius: 10px;
   background: var(--color-white);
   color: var(--color-ink);
-  font-size: 13px;
-  font-weight: 650;
+  font-size: 14px;
+  font-weight: 550;
   white-space: nowrap;
 }
 
@@ -734,10 +741,15 @@
   border-color: var(--world-accent);
 }
 
+.cardSlots button:focus-visible {
+  outline-offset: -3px;
+}
+
 .cardSlots button[aria-pressed="true"] {
   border-color: var(--world-accent);
-  background: var(--world-accent);
-  color: var(--color-white);
+  background: color-mix(in srgb, var(--world-accent) 12%, white);
+  color: var(--world-accent);
+  font-weight: 700;
 }
 
 .cardSlotStatus {
@@ -746,6 +758,9 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 4px 12px;
+  color: var(--color-muted);
+  font-size: 13.5px;
+  font-weight: 550;
 }
 
 .cardSlotStatus button {
@@ -757,30 +772,33 @@
 
 .cardActions {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 14px;
+  gap: 8px;
 }
 
 .cardActions .cardBook {
   min-height: 44px;
+  flex: 1;
   border-radius: 999px;
+  font-size: 15px;
 }
 
 .cardSeeMore {
   display: inline-flex;
   min-height: 44px;
   align-items: center;
+  padding: 6px 18px;
+  border: 1px solid #dcdce8;
+  border-radius: 999px;
+  background: var(--color-white);
   color: var(--world-accent);
   font-size: 14px;
   font-weight: 650;
-  text-underline-offset: 3px;
+  text-decoration: none;
+  transition: border-color var(--motion-fast) var(--ease-out);
 }
 
-@media (width < 600px) {
-  .cardMedia {
-    aspect-ratio: 5 / 4;
-  }
+.cardSeeMore:hover {
+  border-color: var(--world-accent);
 }
 
 .skeleton .cardBody span {
@@ -803,18 +821,15 @@
 
 .skeleton .cardBody span:first-child {
   width: 60%;
-  height: 24px;
+  height: 20px;
 }
 
-.skeleton .cardMedia,
 .skeleton .cardBody {
-  border-radius: 0;
+  flex: 1;
 }
 
-.skeleton {
-  overflow: hidden;
-  border-radius: 24px;
-  background: var(--color-white);
+.skeleton .cardAvatar {
+  background: #eeedf3;
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -891,12 +906,20 @@
   line-height: 1.5;
 }
 
-@media (min-width: 600px) {
+@media (min-width: 720px) {
   .grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 20px;
+    gap: 44px 24px;
   }
+}
 
+@media (min-width: 1200px) {
+  .grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 600px) {
   .main {
     width: min(100% - 56px, 1240px);
     padding-top: 40px;
@@ -904,11 +927,6 @@
 }
 
 @media (min-width: 1024px) {
-  .grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 24px;
-  }
-
   .main {
     width: min(100% - 80px, 1240px);
     padding-top: 56px;

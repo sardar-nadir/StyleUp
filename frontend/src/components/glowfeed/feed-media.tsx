@@ -17,8 +17,19 @@ import {
   takePhoto,
 } from "@/lib/kept-photos";
 
+import {
+  clampCrop,
+  placementCss,
+  type Crop,
+} from "@/components/onboarding/photo-crop";
+
 import { signedImageUrl, type LookImage } from "./feed-api";
 import styles from "./glowfeed.module.css";
+
+/** A GlowFeed thumbnail's width over its height, on every screen. */
+export const THUMBNAIL = 8 / 5;
+/** Until it is framed by hand, a tall photo shows a little above its middle. */
+export const THUMBNAIL_CROP: Crop = { zoom: 1, x: 0.5, y: 0.35 };
 
 /** True once the element comes within `margin` of the viewport; stays true. */
 export function useNearView<T extends Element>(margin = "600px") {
@@ -39,14 +50,29 @@ export function useNearView<T extends Element>(margin = "600px") {
   return [ref, near] as const;
 }
 
+function place(image: HTMLImageElement, framing: string) {
+  const size = { width: image.naturalWidth, height: image.naturalHeight };
+  image.style.cssText = framing
+    ? placementCss(
+        size,
+        clampCrop(size, JSON.parse(framing) as Crop, THUMBNAIL),
+        THUMBNAIL,
+      )
+    : "";
+}
+
 /** Puts a loaded image in its frame; one shown before doesn't fade in again. */
 function show(
   frame: HTMLElement,
   image: HTMLImageElement,
   alt: string,
   fade: boolean,
+  /** A crop as JSON; empty to fill the frame, undefined to leave as it is. */
+  framing?: string,
 ) {
   image.alt = alt;
+  // The same image fills one page's frame and is framed by hand on another.
+  if (framing !== undefined) place(image, framing);
   if (!fade) frame.dataset.loaded = "";
   frame.replaceChildren(image);
   if (fade) {
@@ -61,19 +87,23 @@ function showKept(
   frame: HTMLElement | null,
   key: string | null | undefined,
   alt: string,
+  framing?: string,
   take = takePhoto,
 ) {
   if (!frame) return;
   if (frame.dataset.photo === key) {
     const shown = frame.querySelector("img");
-    if (shown) shown.alt = alt;
+    if (shown) {
+      shown.alt = alt;
+      if (framing !== undefined) place(shown, framing);
+    }
     return;
   }
   frame.dataset.photo = key ?? "";
   frame.replaceChildren();
   delete frame.dataset.loaded;
   const image = key && take(key);
-  if (image) show(frame, image, alt, false);
+  if (image) show(frame, image, alt, false, framing);
 }
 
 /**
@@ -87,16 +117,20 @@ export function KeptPhoto({
   alt = "",
   eager = false,
   className = "",
+  crop,
 }: {
   accessUrl: string | null | undefined;
   alt?: string;
   eager?: boolean;
   className?: string;
+  /** Framing for a GlowFeed thumbnail. Without it the photo fills its frame. */
+  crop?: Crop;
 }) {
+  const framing = crop ? JSON.stringify(crop) : "";
   const [frame, near] = useNearView<HTMLSpanElement>();
   useLayoutEffect(
-    () => showKept(frame.current, accessUrl, alt),
-    [accessUrl, alt, frame],
+    () => showKept(frame.current, accessUrl, alt, framing),
+    [accessUrl, alt, frame, framing],
   );
 
   useEffect(() => {
@@ -106,7 +140,7 @@ export function KeptPhoto({
     let live = true;
     loadPhoto(accessUrl, signedImageUrl).then(
       (image) => {
-        if (live && image) show(element, image, alt, true);
+        if (live && image) show(element, image, alt, true, framing);
       },
       () => {
         // What is behind the photo stays.
@@ -115,7 +149,7 @@ export function KeptPhoto({
     return () => {
       live = false;
     };
-  }, [accessUrl, alt, eager, frame, near]);
+  }, [accessUrl, alt, eager, frame, framing, near]);
 
   return <span ref={frame} className={`${styles.kept} ${className}`} />;
 }
@@ -125,16 +159,19 @@ export function LookPhoto({
   image,
   alt,
   eager,
+  crop,
 }: {
   image: Pick<LookImage, "accessUrl">;
   alt: string;
   eager?: boolean;
+  crop?: Crop;
 }) {
   return (
     <KeptPhoto
       accessUrl={image.accessUrl}
       alt={alt}
       eager={eager}
+      crop={crop}
       className={styles.photo}
     />
   );
@@ -187,7 +224,7 @@ const takeOrCopy = (key: string) => takePhoto(key) ?? copyPhoto(key);
 function KeptStatic({ photoKey, alt }: { photoKey: string; alt: string }) {
   const frame = useRef<HTMLSpanElement>(null);
   useLayoutEffect(
-    () => showKept(frame.current, photoKey, alt, takeOrCopy),
+    () => showKept(frame.current, photoKey, alt, undefined, takeOrCopy),
     [alt, photoKey],
   );
   return <span ref={frame} className={`${styles.kept} ${styles.photo}`} />;

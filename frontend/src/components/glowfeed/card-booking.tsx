@@ -18,7 +18,12 @@ import { ActionLink } from "@/components/ui/action";
 import { bookingSignInHref } from "@/lib/return-path";
 
 import { BookingDatePicker } from "./booking-date-picker";
-import { lookBookingHref, type LookService, type PublicLook } from "./feed-api";
+import {
+  lookBookingHref,
+  nextOpening,
+  type LookService,
+  type PublicLook,
+} from "./feed-api";
 import { useNearView } from "./feed-media";
 import styles from "./glowfeed.module.css";
 
@@ -40,9 +45,7 @@ export function CardBooking({
 }) {
   const [ref, near] = useNearView<HTMLDivElement>("160px");
   const services = look.services.filter(({ booking }) => booking.eligible);
-  const opening = look.booking.upcomingSlots?.find((slot) =>
-    services.some(({ id }) => id === slot.serviceId),
-  );
+  const opening = nextOpening(look);
   const service =
     services.find(({ id }) => id === opening?.serviceId) ?? services[0];
   const [entry, retryEntry] = useRemote(
@@ -83,7 +86,7 @@ export function CardBooking({
   const defaultBooking =
     services.length > 1 ? more : lookBookingHref(look.publicId, service.id);
   return (
-    <div ref={ref} className={styles.cardBooking} data-world={look.world.slug}>
+    <div ref={ref} className={styles.cardBooking}>
       {target ? (
         <CardTimes
           key={`${service.id}:${target.locationId}:${target.timezone}`}
@@ -182,6 +185,13 @@ function CardTimes({
   const chosen = slots.find((slot) => slot.startsAt === start);
   const dateLabel = (option: typeof day) =>
     formatDay(option, { weekday: "short", month: "short", day: "numeric" });
+  // The card's head already names the time zone of a known next opening.
+  const note = [
+    otherServices && service.name,
+    !nextOpening(look) && zoneName(timezone),
+  ]
+    .filter(Boolean)
+    .join(" · ");
   const bookingDate = { locationId, date: selectedDate };
   const book = lookBookingHref(look.publicId, service.id, {
     ...bookingDate,
@@ -190,6 +200,7 @@ function CardTimes({
 
   return (
     <>
+      {note && <p className={styles.cardNote}>{note}</p>}
       <div className={styles.cardSchedule}>
         <BookingDatePicker
           title={look.title}
@@ -201,49 +212,47 @@ function CardTimes({
             rail.current?.scrollTo({ left: 0 });
           }}
         />
-        <span className={styles.cardTimeZone}>{zoneName(timezone)}</span>
+        {slots.length > 0 ? (
+          <div
+            ref={rail}
+            className={styles.cardSlots}
+            role="region"
+            aria-label={`Available times for ${look.title}, ${dateLabel(day)}, ${zoneName(timezone)}`}
+            tabIndex={0}
+          >
+            <ul>
+              {slots.map((slot) => (
+                <li key={slot.startsAt}>
+                  <button
+                    type="button"
+                    aria-pressed={chosen?.startsAt === slot.startsAt}
+                    onClick={() => setStart(slot.startsAt)}
+                  >
+                    <time dateTime={slot.startsAt}>
+                      {formatTime(timezone, slot.startsAt)}
+                    </time>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ) : (
+          <div className={styles.cardSlotStatus}>
+            <p role="status">
+              {availability.status === "loading"
+                ? "Loading times…"
+                : availability.status === "error"
+                  ? "Couldn’t load times."
+                  : "No times available on this date."}
+            </p>
+            {availability.status === "error" && (
+              <button type="button" onClick={retry}>
+                Try again
+              </button>
+            )}
+          </div>
+        )}
       </div>
-      {otherServices && <p className={styles.cardTimeZone}>{service.name}</p>}
-      {slots.length > 0 ? (
-        <div
-          ref={rail}
-          className={styles.cardSlots}
-          role="region"
-          aria-label={`Available times for ${look.title}, ${dateLabel(day)}, ${zoneName(timezone)}`}
-          tabIndex={0}
-        >
-          <ul>
-            {slots.map((slot) => (
-              <li key={slot.startsAt}>
-                <button
-                  type="button"
-                  aria-pressed={chosen?.startsAt === slot.startsAt}
-                  onClick={() => setStart(slot.startsAt)}
-                >
-                  <time dateTime={slot.startsAt}>
-                    {formatTime(timezone, slot.startsAt)}
-                  </time>
-                </button>
-              </li>
-            ))}
-          </ul>
-        </div>
-      ) : (
-        <div className={styles.cardSlotStatus}>
-          <p role="status">
-            {availability.status === "loading"
-              ? "Loading times…"
-              : availability.status === "error"
-                ? "Couldn’t load times."
-                : "No times available on this date."}
-          </p>
-          {availability.status === "error" && (
-            <button type="button" onClick={retry}>
-              Try again
-            </button>
-          )}
-        </div>
-      )}
       <BookingActions
         title={look.title}
         book={otherServices && !chosen ? more : book}
@@ -270,6 +279,7 @@ function BookingActions({
       <ActionLink
         href={signedIn ? book : bookingSignInHref(book)}
         prefetch={false}
+        variant="ink"
         className={styles.cardBook}
         aria-label={`Book ${title}`}
       >
