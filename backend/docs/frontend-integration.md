@@ -443,6 +443,9 @@ frontend fetches image bytes directly. Keep bucket public access disabled.
   determines cover position. Images must be the caller's verified public
   portfolio uploads. Services must be active and owned by the caller in the
   Look's booking-enabled World. Service links are optional.
+- `coverCrop` (`{ x, y, zoom }` or null) frames the first image in GlowFeed's
+  8:5 thumbnail. The stored image is never cut. Send it together with
+  `mediaIds`: new images without it clear the framing.
 - `GET /api/v1/professionals/me/looks` lists all lifecycle states in ID order.
   Use the owner UUID for detail, edits and archive. `PATCH /api/v1/looks/{lookId}`
   sets `status: "published"` to publish or `status: "draft"` to unpublish.

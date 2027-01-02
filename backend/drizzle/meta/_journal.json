@@ -64,6 +64,13 @@
       "when": 1798791044236,
       "tag": "0008_admin_communications",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1798893401489,
+      "tag": "0009_look_cover_crop",
+      "breakpoints": true
     }
   ]
 }

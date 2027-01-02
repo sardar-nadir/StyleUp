@@ -122,6 +122,9 @@ function publicDto(
       glowId: row.glowId,
       slug: row.slug,
       displayName: row.displayName,
+      profileImage: row.avatarId
+        ? { accessUrl: mediaAccessPath(row.avatarId) }
+        : null,
       glowIdUrl: publicProfileUrl(row.glowId),
     },
     shareUrl: publicLookUrl(row.publicId),
@@ -137,6 +140,7 @@ function publicDto(
         contentType,
         accessUrl: mediaAccessPath(id),
       })),
+    coverCrop: row.coverCrop,
     services: offerings,
     booking: {
       eligible: offerings.some((service) => service.booking.eligible),
@@ -331,6 +335,8 @@ export async function updateMyLook(
       if (!mediaIds) await validateImages(tx, user.id, images);
     }
     await updateLook(tx, id, {
+      // Framing belongs to the photo it was set on.
+      ...(mediaIds && { coverCrop: null }),
       ...fields,
       status,
       publishedAt:

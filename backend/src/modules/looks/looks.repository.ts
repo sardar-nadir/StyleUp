@@ -32,6 +32,7 @@ const columns = () => ({
   contentEnabled: beautyWorlds.contentEnabled,
   title: looks.title,
   description: looks.description,
+  coverCrop: looks.coverCrop,
   visibility: looks.visibility,
   status: looks.status,
   publishedAt: looks.publishedAt,
@@ -43,6 +44,7 @@ const columns = () => ({
   displayName: professionalProfiles.displayName,
   slug: professionalProfiles.slug,
   glowId: glowIds.glowId,
+  avatarId: mediaAssets.id,
   profileBookable: sql<boolean>`(${publicRoleVerificationFilter(users.emailVerified)}
     AND ${users.status} = 'active' AND ${users.role} = 'PROFESSIONAL' AND ${professionalProfiles.isPublic}
     AND EXISTS (
@@ -63,7 +65,14 @@ function selectLooks(db: DbExecutor) {
       eq(looks.professionalId, professionalProfiles.id),
     )
     .innerJoin(users, eq(professionalProfiles.userId, users.id))
-    .innerJoin(glowIds, eq(glowIds.userId, users.id));
+    .innerJoin(glowIds, eq(glowIds.userId, users.id))
+    .leftJoin(
+      mediaAssets,
+      and(
+        eq(mediaAssets.id, professionalProfiles.avatarMediaId),
+        publicPortfolioMediaFilter(professionalProfiles.userId),
+      ),
+    );
 }
 
 /**
@@ -321,7 +330,12 @@ export async function updateLook(
   patch: Partial<
     Pick<
       typeof looks.$inferInsert,
-      "title" | "description" | "visibility" | "status" | "publishedAt"
+      | "title"
+      | "description"
+      | "coverCrop"
+      | "visibility"
+      | "status"
+      | "publishedAt"
     >
   >,
 ) {

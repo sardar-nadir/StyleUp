@@ -3305,6 +3305,18 @@ components:
       required: [booking]
       properties:
         booking: { $ref: "#/components/schemas/ServiceBooking" }
+    CoverCrop:
+      type: [object, "null"]
+      description: >-
+        How the first image sits in its GlowFeed thumbnail: the zoom and the
+        frame's centre as fractions of the image. Null when never framed.
+        Sending `mediaIds` without it clears it.
+      additionalProperties: false
+      required: [x, y, zoom]
+      properties:
+        x: { type: number, minimum: 0, maximum: 1 }
+        y: { type: number, minimum: 0, maximum: 1 }
+        zoom: { type: number, minimum: 1, maximum: 3 }
     LookFields:
       type: object
       properties:
@@ -3323,6 +3335,7 @@ components:
           uniqueItems: true
           description: Ordered IDs of verified public portfolio images.
           items: { type: string, format: uuid }
+        coverCrop: { $ref: "#/components/schemas/CoverCrop" }
         serviceIds:
           type: array
           maxItems: 10
@@ -3407,6 +3420,7 @@ components:
           apiUrl,
           publishedAt,
           images,
+          coverCrop,
           services,
           booking,
         ]
@@ -3422,11 +3436,16 @@ components:
             name: { type: string }
         professional:
           type: object
-          required: [glowId, slug, displayName, glowIdUrl]
+          required: [glowId, slug, displayName, profileImage, glowIdUrl]
           properties:
             glowId: { type: string }
             slug: { type: string }
             displayName: { type: string }
+            profileImage:
+              type: [object, "null"]
+              required: [accessUrl]
+              properties:
+                accessUrl: { type: string }
             glowIdUrl: { type: string, format: uri }
         shareUrl: { type: string, format: uri }
         apiUrl: { type: string }
@@ -3434,6 +3453,7 @@ components:
         images:
           type: array
           items: { $ref: "#/components/schemas/LookImage" }
+        coverCrop: { $ref: "#/components/schemas/CoverCrop" }
         services:
           type: array
           items: { $ref: "#/components/schemas/LookService" }

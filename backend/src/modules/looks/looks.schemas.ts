@@ -13,11 +13,21 @@ const ids = z
     "Provide unique IDs",
   );
 
+/** How the first photo is framed in its GlowFeed thumbnail. */
+const coverCrop = z
+  .strictObject({
+    x: z.number().min(0).max(1),
+    y: z.number().min(0).max(1),
+    zoom: z.number().min(1).max(3),
+  })
+  .nullable();
+
 const fields = {
   title: singleLine(120),
   description: multiLineOrNull(2000).optional(),
   visibility: z.enum(["public", "unlisted"]),
   mediaIds: ids,
+  coverCrop: coverCrop.optional(),
   serviceIds: ids,
 };
 

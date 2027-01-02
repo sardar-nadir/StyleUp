@@ -8,6 +8,7 @@ import {
   check,
   foreignKey,
   index,
+  jsonb,
   pgTable,
   primaryKey,
   smallint,
@@ -22,6 +23,12 @@ import { mediaAssets } from "./media";
 import { services } from "./services";
 import { professionalWorlds } from "./worlds";
 
+/**
+ * How the cover sits in its GlowFeed thumbnail: the zoom (1 fills the frame)
+ * and the frame's centre, as fractions of the photo.
+ */
+export type CoverCrop = { x: number; y: number; zoom: number };
+
 export const looks = pgTable(
   "looks",
   {
@@ -32,6 +39,8 @@ export const looks = pgTable(
     worldId: uuid().notNull(),
     title: text().notNull(),
     description: text(),
+    /** Null until the professional frames the cover. */
+    coverCrop: jsonb().$type<CoverCrop>(),
     status: lookStatus().notNull().default("draft"),
     visibility: lookVisibility().notNull().default("public"),
     publishedAt: timestamptz(),
