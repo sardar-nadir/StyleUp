@@ -222,18 +222,12 @@ function Screen({ identifier }: { identifier: string }) {
       />
       <div className={`${page.lookMedia} ${styles.flowArt}`} aria-hidden="true">
         {cover ? (
-          <LookPhoto
-            image={cover}
-            alt=""
-            sizes="(min-width: 960px) 700px, 1px"
-            eager
-          />
+          <LookPhoto image={cover} alt="" eager />
         ) : (
           pro && (
             <StudioPhoto
               name={pro.displayName}
               accessUrl={pro.avatar?.accessUrl}
-              sizes="700px"
               className={styles.flowPortrait}
             />
           )
@@ -517,7 +511,6 @@ function Shell({
           <StudioPhoto
             name={pro.displayName}
             accessUrl={pro.avatar?.accessUrl}
-            sizes="46px"
             className={page.lookAvatar}
           />
           <span className={page.lookProName}>
@@ -1110,7 +1103,7 @@ function ReviewStep({
         {origin && (
           <figure className={styles.ref} data-selected>
             {coverOf(origin) && (
-              <LookPhoto image={coverOf(origin)!} alt="" sizes="96px" eager />
+              <LookPhoto image={coverOf(origin)!} alt="" eager />
             )}
             <figcaption>From this Look</figcaption>
           </figure>
@@ -1129,7 +1122,7 @@ function ReviewStep({
               aria-label={`${selected ? "Remove" : "Add"} the Look ${item.title}`}
               onClick={() => onChooseRef(selected ? undefined : item.publicId)}
             >
-              {cover && <LookPhoto image={cover} alt="" sizes="96px" eager />}
+              {cover && <LookPhoto image={cover} alt="" eager />}
             </button>
           );
         })}

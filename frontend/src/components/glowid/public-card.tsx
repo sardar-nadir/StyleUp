@@ -14,11 +14,7 @@ export function PublicCard({
   return (
     <section className={styles.glow} aria-label="Public GlowID">
       <Sparkles />
-      <StudioPhoto
-        name={client.displayName}
-        sizes="160px"
-        className={styles.portrait!}
-      />
+      <StudioPhoto name={client.displayName} className={styles.portrait!} />
       <Heading className={styles.name}>{client.displayName}</Heading>
       <p className={styles.handle}>
         @{client.glowId}

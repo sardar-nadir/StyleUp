@@ -73,7 +73,11 @@ preview the one with the next opening.
 Look photos are private R2 objects: each card asks
 `/api/v1/media/{id}` for a short-lived signed link only when it nears the
 screen, and links are reused until they near expiry, since each one is charged
-to the media budget.
+to the media budget. A photo that has loaded is kept in memory
+(`lib/kept-photos.ts`) and put back at once, without a fade, on every page that
+shows it. Storage's `no-store` stays as it is: nothing is written to disk, a
+photo is kept for at most 30 minutes, and signing out forgets them all. Show
+private photos with `KeptPhoto` or `LookPhoto`, never a plain image.
 
 `/looks/{publicId}` shows a Look: the rounded photo (swipe between photos;
 sticky beside the details from 960px), "Hair World", the title, the

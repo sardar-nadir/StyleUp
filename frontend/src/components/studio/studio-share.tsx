@@ -127,17 +127,11 @@ function Share({
       <figure className={styles.card}>
         <div className={styles.cardMedia}>
           {cover ? (
-            <LookPhoto
-              image={cover}
-              alt=""
-              sizes="(min-width: 768px) 460px, 90vw"
-              eager
-            />
+            <LookPhoto image={cover} alt="" eager />
           ) : (
             <StudioPhoto
               accessUrl={profile.avatar?.accessUrl}
               name={profile.displayName}
-              sizes="(min-width: 768px) 460px, 90vw"
               className={styles.cardMedia}
             />
           )}

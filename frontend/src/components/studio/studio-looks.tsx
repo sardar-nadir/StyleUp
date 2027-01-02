@@ -2,18 +2,14 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState, type DragEvent } from "react";
+import { useRef, useState, type DragEvent } from "react";
 
 import { Loading } from "@/components/ui/loading";
 import { useSubmit } from "@/components/auth/auth-controls";
 import { useRemote } from "@/components/booking/booking-shared";
 import { durationLabel } from "@/components/booking/booking-time";
-import {
-  FEED_WORLD,
-  formatPrice,
-  signedImageUrl,
-} from "@/components/glowfeed/feed-api";
-import { LookPhoto } from "@/components/glowfeed/feed-media";
+import { FEED_WORLD, formatPrice } from "@/components/glowfeed/feed-api";
+import { KeptPhoto, LookPhoto } from "@/components/glowfeed/feed-media";
 import { usePhotoUploads } from "@/components/onboarding/use-photo-uploads";
 
 import {
@@ -93,13 +89,7 @@ export function StudioLooks() {
                   aria-label={`Edit ${look.title}${look.status === "draft" ? ", draft" : ""}`}
                 >
                   <span className={styles.lookMedia}>
-                    {image && (
-                      <LookPhoto
-                        image={image}
-                        alt=""
-                        sizes="(min-width: 960px) 20vw, (min-width: 768px) 30vw, 50vw"
-                      />
-                    )}
+                    {image && <LookPhoto image={image} alt="" />}
                     {look.status === "draft" && (
                       <span className={styles.draft}>Draft</span>
                     )}
@@ -433,7 +423,8 @@ function Editor({
           >
             {saved.map((image, index) => (
               <li key={image.id} className={styles.upload}>
-                <UploadPreview image={image} label={`Photo ${index + 1}`} />
+                <span className="sr-only">Photo {index + 1}</span>
+                <KeptPhoto accessUrl={image.accessUrl} />
                 {index === 0 && <span className={styles.cover}>Cover</span>}
                 <button
                   type="button"
@@ -684,25 +675,5 @@ function PhotoIcon() {
     >
       <path d="M14 5H6a2.5 2.5 0 0 0-2.5 2.5v11A2.5 2.5 0 0 0 6 21h11a2.5 2.5 0 0 0 2.5-2.5V11M19.5 2.5v6M16.5 5.5h6M4 17l4-4 3.5 3.5 3-3 4.5 4.5" />
     </svg>
-  );
-}
-
-function UploadPreview({ image, label }: { image: SavedImage; label: string }) {
-  const [url, setUrl] = useState<string | null>(null);
-  useEffect(() => {
-    let live = true;
-    signedImageUrl(image.accessUrl).then(
-      (value) => live && setUrl(value?.url ?? null),
-      () => live && setUrl(null),
-    );
-    return () => {
-      live = false;
-    };
-  }, [image.accessUrl]);
-  return url ? (
-    // eslint-disable-next-line @next/next/no-img-element -- short-lived signed links
-    <img src={url} alt={label} />
-  ) : (
-    <span className="sr-only">{label}</span>
   );
 }

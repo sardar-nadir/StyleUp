@@ -146,12 +146,7 @@ function LookCard({
         <Link href={href} className={styles.lookCardLink}>
           <span className={styles.cardMedia}>
             {cover && (
-              <LookPhoto
-                image={cover}
-                alt={look.title}
-                sizes={CARD_SIZES}
-                eager={index < 3}
-              />
+              <LookPhoto image={cover} alt={look.title} eager={index < 3} />
             )}
             <span className={styles.worldTag} data-world={look.world.slug}>
               {look.world.name}

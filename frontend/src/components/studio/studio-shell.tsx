@@ -1,6 +1,5 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import {
@@ -8,7 +7,6 @@ import {
   useContext,
   useEffect,
   useRef,
-  useState,
   type MouseEvent,
   type ReactNode,
 } from "react";
@@ -16,7 +14,7 @@ import {
 import { Loading } from "@/components/ui/loading";
 import { useAccount } from "@/components/auth/auth-controls";
 import { StepBar } from "@/components/ui/step-bar";
-import { signedImageUrl } from "@/components/glowfeed/feed-api";
+import { KeptPhoto } from "@/components/glowfeed/feed-media";
 import { MemberPage } from "@/components/glowfeed/glowfeed-header";
 import {
   accountDestination,
@@ -365,29 +363,12 @@ export function StudioScreen({
 export function StudioPhoto({
   accessUrl,
   name,
-  sizes,
   className,
 }: {
   accessUrl?: string | null;
   name: string;
-  sizes: string;
   className: string;
 }) {
-  const [url, setUrl] = useState<{ for: string; url: string | null }>();
-
-  useEffect(() => {
-    if (!accessUrl) return;
-    let live = true;
-    signedImageUrl(accessUrl).then(
-      (value) => live && setUrl({ for: accessUrl, url: value?.url ?? null }),
-      () => live && setUrl({ for: accessUrl, url: null }),
-    );
-    return () => {
-      live = false;
-    };
-  }, [accessUrl]);
-
-  const shown = accessUrl && url?.for === accessUrl ? url.url : null;
   const initials = name
     .split(/\s+/)
     .filter(Boolean)
@@ -396,19 +377,10 @@ export function StudioPhoto({
     .join("");
   return (
     <div className={className}>
-      {shown ? (
-        <Image
-          src={shown}
-          alt={`${name}’s photo`}
-          fill
-          sizes={sizes}
-          unoptimized
-        />
-      ) : (
-        <span className={styles.initials} aria-hidden="true">
-          {initials}
-        </span>
-      )}
+      <span className={styles.initials} aria-hidden="true">
+        {initials}
+      </span>
+      <KeptPhoto accessUrl={accessUrl} alt={`${name}’s photo`} />
     </div>
   );
 }

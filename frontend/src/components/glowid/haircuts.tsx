@@ -128,10 +128,7 @@ function Haircut({ booking }: { booking: Booking }) {
       <Link href={`/bookings/${booking.id}`} className={styles.cut}>
         <span className={styles.cutPhoto}>
           {detail?.references.length ? (
-            <ReferencePhoto
-              detail={detail}
-              sizes="(min-width: 768px) 220px, 45vw"
-            />
+            <ReferencePhoto detail={detail} />
           ) : (
             detail !== undefined && (
               <span className={styles.cutEmpty}>

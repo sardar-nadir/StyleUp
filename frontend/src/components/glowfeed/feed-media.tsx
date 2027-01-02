@@ -1,7 +1,21 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useRef, useState, type CSSProperties } from "react";
+import {
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+} from "react";
+
+import {
+  copyPhoto,
+  hasPhoto,
+  keepPhoto,
+  loadPhoto,
+  takePhoto,
+} from "@/lib/kept-photos";
 
 import { signedImageUrl, type LookImage } from "./feed-api";
 import styles from "./glowfeed.module.css";
@@ -25,51 +39,104 @@ export function useNearView<T extends Element>(margin = "600px") {
   return [ref, near] as const;
 }
 
+/** Puts a loaded image in its frame; one shown before doesn't fade in again. */
+function show(
+  frame: HTMLElement,
+  image: HTMLImageElement,
+  alt: string,
+  fade: boolean,
+) {
+  image.alt = alt;
+  if (!fade) frame.dataset.loaded = "";
+  frame.replaceChildren(image);
+  if (fade) {
+    // Drawn once as it starts, so there is something to fade from.
+    void image.offsetWidth;
+    frame.dataset.loaded = "";
+  }
+}
+
+/** Shows the kept image, if there is one. For layout effects: before paint. */
+function showKept(
+  frame: HTMLElement | null,
+  key: string | null | undefined,
+  alt: string,
+  take = takePhoto,
+) {
+  if (!frame) return;
+  if (frame.dataset.photo === key) {
+    const shown = frame.querySelector("img");
+    if (shown) shown.alt = alt;
+    return;
+  }
+  frame.dataset.photo = key ?? "";
+  frame.replaceChildren();
+  delete frame.dataset.loaded;
+  const image = key && take(key);
+  if (image) show(frame, image, alt, false);
+}
+
 /**
- * A Look photo from private storage: its signed link is requested only when
- * the frame nears the screen. Shows a soft placeholder until then, and if the
- * photo is no longer available.
+ * A photo from private storage: its signed link is requested only when the
+ * frame nears the screen, and once loaded the photo is kept for the other pages
+ * it appears on. The frame has `data-loaded` while it shows a photo, so what is
+ * behind it (a tint, initials) stays until then, or for good when there is none.
  */
-export function LookPhoto({
-  image,
-  alt,
-  sizes,
+export function KeptPhoto({
+  accessUrl,
+  alt = "",
   eager = false,
+  className = "",
 }: {
-  image: Pick<LookImage, "accessUrl"> & Partial<LookImage>;
-  alt: string;
-  sizes: string;
+  accessUrl: string | null | undefined;
+  alt?: string;
   eager?: boolean;
+  className?: string;
 }) {
-  const [ref, near] = useNearView<HTMLSpanElement>();
-  const [url, setUrl] = useState<string | null>();
-  const [loaded, setLoaded] = useState(false);
+  const [frame, near] = useNearView<HTMLSpanElement>();
+  useLayoutEffect(
+    () => showKept(frame.current, accessUrl, alt),
+    [accessUrl, alt, frame],
+  );
 
   useEffect(() => {
-    if (!near && !eager) return;
+    const element = frame.current;
+    if (!element || !accessUrl || !(near || eager)) return;
+    if ("loaded" in element.dataset) return;
     let live = true;
-    signedImageUrl(image.accessUrl).then(
-      (value) => live && setUrl(value?.url ?? null),
-      () => live && setUrl(null),
+    loadPhoto(accessUrl, signedImageUrl).then(
+      (image) => {
+        if (live && image) show(element, image, alt, true);
+      },
+      () => {
+        // What is behind the photo stays.
+      },
     );
     return () => {
       live = false;
     };
-  }, [eager, image.accessUrl, near]);
+  }, [accessUrl, alt, eager, frame, near]);
 
+  return <span ref={frame} className={`${styles.kept} ${className}`} />;
+}
+
+/** A Look photo, filling its frame over a soft placeholder. */
+export function LookPhoto({
+  image,
+  alt,
+  eager,
+}: {
+  image: Pick<LookImage, "accessUrl">;
+  alt: string;
+  eager?: boolean;
+}) {
   return (
-    <span ref={ref} className={styles.photo} data-loaded={loaded || undefined}>
-      {url && (
-        <Image
-          src={url}
-          alt={alt}
-          fill
-          sizes={sizes}
-          unoptimized
-          onLoad={() => setLoaded(true)}
-        />
-      )}
-    </span>
+    <KeptPhoto
+      accessUrl={image.accessUrl}
+      alt={alt}
+      eager={eager}
+      className={styles.photo}
+    />
   );
 }
 
@@ -87,7 +154,11 @@ export function StaticPhoto({
   focus?: string;
   eager?: boolean;
 }) {
+  const key = `${src} ${sizes}`;
+  // Nothing is kept yet on a first visit, so this matches the server's page.
+  const [before] = useState(() => hasPhoto(key));
   const [loaded, setLoaded] = useState(false);
+  if (before) return <KeptStatic photoKey={key} alt={alt} />;
   return (
     <span className={styles.photo} data-loaded={loaded || undefined}>
       <Image
@@ -98,8 +169,26 @@ export function StaticPhoto({
         quality={75}
         priority={eager}
         style={focus ? ({ objectPosition: focus } as CSSProperties) : undefined}
-        onLoad={() => setLoaded(true)}
+        onLoad={(event) => {
+          setLoaded(true);
+          const copy = event.currentTarget.cloneNode() as HTMLImageElement;
+          copy.loading = "eager";
+          keepPhoto(key, copy).catch(() => {
+            // It loads as usual next time.
+          });
+        }}
       />
     </span>
   );
+}
+
+const takeOrCopy = (key: string) => takePhoto(key) ?? copyPhoto(key);
+
+function KeptStatic({ photoKey, alt }: { photoKey: string; alt: string }) {
+  const frame = useRef<HTMLSpanElement>(null);
+  useLayoutEffect(
+    () => showKept(frame.current, photoKey, alt, takeOrCopy),
+    [alt, photoKey],
+  );
+  return <span ref={frame} className={`${styles.kept} ${styles.photo}`} />;
 }

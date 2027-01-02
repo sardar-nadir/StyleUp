@@ -64,7 +64,6 @@ function Gallery({ look }: { look: PublicLook }) {
                   ? `${look.title}, photo ${index + 1} of ${images.length}`
                   : look.title
               }
-              sizes={PHOTO_SIZES}
               eager={index === 0}
             />
           </div>
@@ -192,7 +191,6 @@ function ReadyLook({
           accessUrl={
             state.status === "ready" ? state.data.avatar?.accessUrl : undefined
           }
-          sizes="46px"
           className={styles.lookAvatar}
         />
         <span className={styles.lookProName}>

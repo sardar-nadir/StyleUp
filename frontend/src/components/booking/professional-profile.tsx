@@ -155,13 +155,11 @@ export function Profile({
                 ? `${pro.displayName}’s photo`
                 : `${latest.title}, by ${pro.displayName}`
             }
-            sizes="(min-width: 960px) 480px, 120px"
             eager
           />
         ) : (
           <StudioPhoto
             name={pro.displayName}
-            sizes="120px"
             className={styles.profileInitials!}
           />
         )}
@@ -263,13 +261,7 @@ export function Profile({
                         preview={preview}
                       >
                         <span className={styles.portfolioMedia}>
-                          {image && (
-                            <LookPhoto
-                              image={image}
-                              alt=""
-                              sizes="(min-width: 960px) 20vw, 45vw"
-                            />
-                          )}
+                          {image && <LookPhoto image={image} alt="" />}
                         </span>
                         <span className={styles.portfolioTitle}>
                           {look.title}

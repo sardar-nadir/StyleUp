@@ -128,7 +128,6 @@ function Home({
         <StudioPhoto
           accessUrl={profile.avatar?.accessUrl}
           name={profile.displayName}
-          sizes="160px"
           className={styles.portrait!}
         />
         <h2 className={styles.name}>{profile.displayName}</h2>

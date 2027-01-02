@@ -169,23 +169,12 @@ export function CancelVisit({
   );
 }
 
-export function ReferencePhoto({
-  detail,
-  sizes,
-}: {
-  detail: BookingDetail;
-  sizes: string;
-}) {
+export function ReferencePhoto({ detail }: { detail: BookingDetail }) {
   const first = detail.references[0];
   if (!first) return null;
   return (
     <LookPhoto
       image={{
-        id: first.mediaId,
-        position: first.position,
-        width: null,
-        height: null,
-        contentType: "",
         accessUrl: first.accessUrl,
       }}
       alt={
@@ -193,7 +182,6 @@ export function ReferencePhoto({
           ? `Reference: ${first.lookTitle}`
           : "Your reference photo"
       }
-      sizes={sizes}
       eager
     />
   );
@@ -522,12 +510,7 @@ function NextVisit({
           tabIndex={-1}
           aria-hidden="true"
         >
-          {detail && (
-            <ReferencePhoto
-              detail={detail}
-              sizes="(min-width: 960px) 240px, 60vw"
-            />
-          )}
+          {detail && <ReferencePhoto detail={detail} />}
         </Link>
       )}
       <div className={styles.leadBody}>

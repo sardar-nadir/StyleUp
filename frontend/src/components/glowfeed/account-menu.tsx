@@ -1,12 +1,10 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import {
   useEffect,
   useId,
   useRef,
-  useState,
   useSyncExternalStore,
   type ReactNode,
 } from "react";
@@ -17,7 +15,7 @@ import { onOwnPhoto, ownPhoto } from "@/lib/own-photo";
 import { request, type Account } from "@/lib/styleup-api";
 
 import styles from "./account-menu.module.css";
-import { signedImageUrl } from "./feed-api";
+import { KeptPhoto } from "./feed-media";
 
 const PROFILE = {
   CLIENT: "/api/v1/clients/me",
@@ -25,16 +23,12 @@ const PROFILE = {
   ADMIN: undefined,
 } as const;
 
-/** The last photo shown, so it is there at once on the next screen. */
-let last: { accessUrl: string; url: string } | undefined;
-
 /** The member's own photo in a ring, or their initials. */
 function Avatar({ account, name }: { account: Account; name: string }) {
   const own = useSyncExternalStore(onOwnPhoto, ownPhoto, () => undefined);
   // Null when they have no photo, undefined until that is known.
   const accessUrl =
     own && own.glowId === account.glowId ? own.accessUrl : undefined;
-  const [signed, setSigned] = useState(last);
 
   // Asked for once, and only where the menu shows; `request` notes the answer.
   const path = PROFILE[account.role];
@@ -48,41 +42,14 @@ function Avatar({ account, name }: { account: Account; name: string }) {
     return () => controller.abort();
   }, [path, unknown]);
 
-  useEffect(() => {
-    if (!accessUrl) return;
-    let live = true;
-    signedImageUrl(accessUrl).then(
-      (value) => {
-        if (!live || !value) return;
-        last = { accessUrl, url: value.url };
-        setSigned(last);
-      },
-      () => undefined,
-    );
-    return () => {
-      live = false;
-    };
-  }, [accessUrl]);
-
-  const url = accessUrl && signed?.accessUrl === accessUrl ? signed.url : null;
   return (
     <span className={styles.avatar} aria-hidden="true">
-      {url ? (
-        <Image
-          src={url}
-          alt=""
-          fill
-          sizes="40px"
-          unoptimized
-          onError={() => setSigned(undefined)}
-        />
-      ) : (
-        name
-          .split(/\s+/)
-          .slice(0, 2)
-          .map((part) => part.charAt(0).toUpperCase())
-          .join("")
-      )}
+      {name
+        .split(/\s+/)
+        .slice(0, 2)
+        .map((part) => part.charAt(0).toUpperCase())
+        .join("")}
+      <KeptPhoto accessUrl={accessUrl} />
     </span>
   );
 }

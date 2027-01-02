@@ -107,7 +107,6 @@ export function PhotoBlock<T>({
         <StudioPhoto
           accessUrl={avatar?.accessUrl}
           name={name}
-          sizes="84px"
           className={styles.photo}
         />
         {supported ? (

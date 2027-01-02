@@ -1,56 +1,12 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useState } from "react";
 
-import {
-  formatOpening,
-  formatPrice,
-  signedImageUrl,
-} from "@/components/glowfeed/feed-api";
-import { LookPhoto, useNearView } from "@/components/glowfeed/feed-media";
+import { formatOpening, formatPrice } from "@/components/glowfeed/feed-api";
+import { KeptPhoto, LookPhoto } from "@/components/glowfeed/feed-media";
 
 import { startingPrice, type DiscoveryProfessional } from "./explore-api";
 import styles from "./explore.module.css";
-
-const COVER_SIZES = "(min-width: 1280px) 380px, (min-width: 640px) 45vw, 100vw";
-
-/** The professional's own photo, signed when the card nears the screen. */
-function Avatar({ pro }: { pro: DiscoveryProfessional }) {
-  const [ref, near] = useNearView<HTMLSpanElement>();
-  const [url, setUrl] = useState<string | null>();
-  const access = pro.profileImage?.accessUrl;
-
-  useEffect(() => {
-    if (!access || !near) return;
-    let live = true;
-    signedImageUrl(access).then(
-      (value) => live && setUrl(value?.url ?? null),
-      () => live && setUrl(null),
-    );
-    return () => {
-      live = false;
-    };
-  }, [access, near]);
-
-  return (
-    <span ref={ref} className={styles.avatar} aria-hidden="true">
-      {url ? (
-        <Image
-          src={url}
-          alt=""
-          fill
-          sizes="64px"
-          unoptimized
-          onError={() => setUrl(null)}
-        />
-      ) : (
-        pro.displayName.trim().charAt(0).toUpperCase()
-      )}
-    </span>
-  );
-}
 
 /** One professional: their latest Look, who they are, where, and what next. */
 export function ProfessionalCard({
@@ -87,12 +43,7 @@ export function ProfessionalCard({
             className={styles.coverLink}
             aria-label={`Look: ${look.title}`}
           >
-            <LookPhoto
-              image={look.cover}
-              alt=""
-              sizes={COVER_SIZES}
-              eager={eager}
-            />
+            <LookPhoto image={look.cover} alt="" eager={eager} />
           </Link>
         ) : (
           <span className={styles.coverEmpty} aria-hidden="true">
@@ -103,7 +54,10 @@ export function ProfessionalCard({
       </div>
 
       <div className={styles.cardBody}>
-        <Avatar pro={pro} />
+        <span className={styles.avatar} aria-hidden="true">
+          {pro.displayName.trim().charAt(0).toUpperCase()}
+          <KeptPhoto accessUrl={pro.profileImage?.accessUrl} />
+        </span>
         <h3 className={styles.name}>
           <Link href={`/glowid/${pro.glowId}`}>{pro.displayName}</Link>
         </h3>

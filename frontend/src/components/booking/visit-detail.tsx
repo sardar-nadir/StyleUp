@@ -95,16 +95,7 @@ export function VisitPhotos({
           return (
             <li key={reference.mediaId}>
               <span className={styles.photo}>
-                <LookPhoto
-                  image={{
-                    id: reference.mediaId,
-                    position: reference.position,
-                    accessUrl: reference.accessUrl,
-                  }}
-                  alt={alt}
-                  sizes="(min-width: 960px) 400px, 90vw"
-                  eager
-                />
+                <LookPhoto image={reference} alt={alt} eager />
               </span>
               <span>{caption}</span>
             </li>

@@ -239,14 +239,12 @@ function Owner({
           <LookPhoto
             image={cover}
             alt={`Your latest Look, ${latest.title}`}
-            sizes="(min-width: 960px) 480px, 120px"
             eager
           />
         ) : (
           <StudioPhoto
             accessUrl={profile.avatar?.accessUrl}
             name={profile.displayName}
-            sizes="(min-width: 960px) 480px, 120px"
             className={page.profileInitials!}
           />
         )}
@@ -437,13 +435,7 @@ function Owner({
                         onClick={() => setOpen({ kind: "look", id: look.id })}
                       >
                         <span className={page.portfolioMedia}>
-                          {image && (
-                            <LookPhoto
-                              image={image}
-                              alt=""
-                              sizes="(min-width: 960px) 20vw, 45vw"
-                            />
-                          )}
+                          {image && <LookPhoto image={image} alt="" />}
                           <span className={styles.lookEdit}>
                             <Pencil />
                           </span>

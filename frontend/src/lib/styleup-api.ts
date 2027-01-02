@@ -1,3 +1,4 @@
+import { forgetPhotos } from "./kept-photos";
 import { forgetOwnPhoto, noteOwnPhoto } from "./own-photo";
 import { forgetPages } from "./page-cache";
 
@@ -146,7 +147,10 @@ export function getAccount() {
           ? account
           : undefined;
       // Someone else, or nobody, is signed in now.
-      if (known && known.email !== account?.email) forgetPages();
+      if (known && known.email !== account?.email) {
+        forgetPages();
+        forgetPhotos();
+      }
       // The same account keeps its identity, so screens don't render again.
       if (JSON.stringify(next) !== JSON.stringify(known)) known = next;
       return known ?? account;
@@ -166,6 +170,7 @@ export const currentAccount = () => checking ?? getAccount();
 export async function signOut() {
   await write("/api/auth/sign-out", {});
   forgetPages();
+  forgetPhotos();
   forgetOwnPhoto();
   known = undefined;
   checking = undefined;

@@ -57,10 +57,6 @@
   font-weight: 700;
 }
 
-.avatar img {
-  object-fit: cover;
-}
-
 .name {
   overflow: hidden;
   max-width: 150px;
