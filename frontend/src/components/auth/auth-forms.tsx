@@ -38,6 +38,12 @@ import { GlowIdField } from "./glow-id-field";
 import { useGlowId } from "./use-glow-id";
 import styles from "./auth.module.css";
 
+/**
+ * The email typed at sign-in when "Forgot password?" is pressed, so it needn't
+ * be typed again. Kept in memory only, never in the address or on the device.
+ */
+let signInEmail = "";
+
 const accountTypes = [
   {
     role: "CLIENT",
@@ -426,7 +432,16 @@ export function Credentials({
           onEdit={() => setPasswordError("")}
         />
         {!signup && (
-          <Link className={styles.forgot} href="/forgot-password">
+          <Link
+            className={styles.forgot}
+            href="/forgot-password"
+            onClick={(event) => {
+              const form = event.currentTarget.closest("form");
+              signInEmail = form
+                ? String(new FormData(form).get("email") ?? "").trim()
+                : "";
+            }}
+          >
             Forgot password?
           </Link>
         )}
@@ -473,6 +488,7 @@ export function Credentials({
 }
 
 export function ForgotPassword() {
+  const [email, setEmail] = useState(() => signInEmail);
   const [sent, setSent] = useState(false);
   const [deliveryUnavailable, setDeliveryUnavailable] = useState(false);
   const task = useSubmit();
@@ -494,7 +510,13 @@ export function ForgotPassword() {
       {error ? (
         <Feedback error={error} />
       ) : unavailable ? null : sent ? (
-        <button className={styles.textButton} onClick={() => setSent(false)}>
+        <button
+          className={styles.textButton}
+          onClick={() => {
+            setEmail("");
+            setSent(false);
+          }}
+        >
           Use a different email
         </button>
       ) : (
@@ -525,7 +547,7 @@ export function ForgotPassword() {
             )
           }
         >
-          <EmailField />
+          <EmailField email={email} />
           <Feedback error={task.error} />
           <PrimaryButton pending={task.pending}>Send reset link</PrimaryButton>
         </form>
