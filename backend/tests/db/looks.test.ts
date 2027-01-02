@@ -230,60 +230,6 @@ describe.skipIf(!dbEnabled)("Phase 04B Looks, portfolios and GlowFeed", () => {
     expect((await getLook(draft.publicId)).status).toBe(404);
   });
 
-  it("keeps the cover framing with its photo and shows the professional's photo", async () => {
-    const owner = await pro();
-    await join(owner.cookie);
-    const { upload } = mediaHarness();
-    const [first, second, avatar] = [
-      await upload(owner),
-      await upload(owner),
-      await upload(owner),
-    ];
-    const coverCrop = { x: 0.5, y: 0.25, zoom: 1.4 };
-    const look = await publish(owner.cookie, { mediaIds: [first], coverCrop });
-    expect(look.coverCrop).toEqual(coverCrop);
-    const card = async () => (await json(await feed())).data[0];
-    expect(await card()).toMatchObject({
-      coverCrop,
-      professional: { profileImage: null },
-    });
-
-    // Other edits keep it; new photos without a framing start afresh.
-    await patchLook(owner.cookie, look.id, { title: "Softer crop" });
-    expect((await card()).coverCrop).toEqual(coverCrop);
-    await patchLook(owner.cookie, look.id, { mediaIds: [second] });
-    expect((await card()).coverCrop).toBeNull();
-
-    for (const bad of [
-      { ...coverCrop, x: 1.1 },
-      { ...coverCrop, y: -0.1 },
-      { ...coverCrop, zoom: 9 },
-      { ...coverCrop, extra: 1 },
-      { x: 0.5, y: 0.5 },
-    ])
-      expect(
-        (await patchLook(owner.cookie, look.id, { coverCrop: bad })).status,
-      ).toBe(422);
-
-    expect(
-      (
-        await api(ownProfileRoute.PATCH, "PATCH", professionals + "me", {
-          cookie: owner.cookie,
-          body: { avatarMediaId: avatar },
-        })
-      ).status,
-    ).toBe(200);
-    expect((await card()).professional.profileImage).toEqual({
-      accessUrl: "/api/v1/media/" + avatar,
-    });
-    // A photo that is no longer public is not offered.
-    await getPool().query(
-      "UPDATE media_assets SET visibility='private' WHERE id=$1",
-      [avatar],
-    );
-    expect((await card()).professional.profileImage).toBeNull();
-  });
-
   it("enforces verified professional roles, ownership, membership, and live content capability", async () => {
     const owner = await pro();
     const stranger = await pro();

@@ -1,1 +1,0 @@
-ALTER TABLE "looks" ADD COLUMN "cover_crop" jsonb;

@@ -155,7 +155,6 @@ erDiagram
     uuid world_id FK
     text title
     text description
-    jsonb cover_crop
     look_status status
     look_visibility visibility
     timestamptz published_at

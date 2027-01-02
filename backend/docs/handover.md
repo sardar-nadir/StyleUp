@@ -71,9 +71,6 @@ runtime limits and rollout checks.
 6. For admin communications, apply `0008_admin_communications.sql` and the
    communications grants in `scripts/sql/runtime-role.sql` before deploying the
    apps. The inbox receives submissions made after this rollout.
-7. For Look thumbnails, apply `0009_look_cover_crop.sql` before deploying the
-   backend, then deploy the frontend. It adds one nullable column and needs no
-   new grant.
 
 ## Verified locally and pending in production
 
