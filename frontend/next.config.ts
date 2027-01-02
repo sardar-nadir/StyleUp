@@ -19,6 +19,8 @@ const nextConfig: NextConfig = {
   async redirects() {
     return [
       { source: "/account/:path*", destination: "/glowid", permanent: false },
+      // Notifications open from the header's bell, not on a page of their own.
+      { source: "/notifications", destination: "/glowfeed", permanent: false },
     ];
   },
   async headers() {

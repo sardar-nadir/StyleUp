@@ -1,0 +1,42 @@
+.bell {
+  display: grid;
+  width: 44px;
+  height: 44px;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: inherit;
+}
+
+.bell:hover,
+.bell:has(+ :popover-open) {
+  background: color-mix(in srgb, currentColor 10%, transparent);
+}
+
+.bell:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: -2px;
+}
+
+.list h2 {
+  position: sticky;
+  z-index: 1;
+  top: 0;
+  padding: 18px 18px 12px;
+  border-bottom: 1px solid var(--color-line);
+  background: var(--color-white);
+  font: var(--display-weight) 22px / 1.15 var(--display);
+  font-variation-settings: var(--display-axes);
+}
+
+/* The panel is the frame, so the list inside it needs none. */
+.list h2 + div {
+  border: 0;
+  outline: 0;
+}
+
+.list h2 + div > p {
+  padding: 18px;
+}

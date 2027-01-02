@@ -24,7 +24,7 @@ export function useSignOut(role?: Account["role"]) {
   return { leave, pending, error };
 }
 
-/** The Sign out button at the right end of every signed-in header. */
+/** The Sign out button: the public header's, and the app's on phones. */
 export function SignOutButton({
   role,
   className = "",

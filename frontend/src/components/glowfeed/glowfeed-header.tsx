@@ -12,9 +12,11 @@ import {
 
 import { useAccount } from "@/components/auth/auth-controls";
 import { SignOutButton } from "@/components/auth/sign-out";
+import { NotificationBell } from "@/components/notifications/notification-bell";
 import { currentPath, rememberReturn, returned } from "@/lib/return-path";
 import { ownGlowIdPath, type Account } from "@/lib/styleup-api";
 
+import { AccountMenu } from "./account-menu";
 import styles from "./glowfeed.module.css";
 
 const destinations = {
@@ -145,7 +147,8 @@ const scrolled = () => scrollY > 4;
 const atTop = () => false;
 
 /**
- * The one navbar after signing in: places to go, then sign out. `blend` is for
+ * The one navbar after signing in: places to go, then the member's own menu. On
+ * phones GlowID is a bottom tab, so Sign out stands here alone. `blend` is for
  * pages on the World blend, where it turns white.
  */
 function MemberHeader({
@@ -182,35 +185,26 @@ function MemberHeader({
         {account ? (
           <>
             <nav className={styles.headerNav} aria-label="Main">
-              {links.map(({ id, href, label, current }) => (
-                <Link key={id} href={href} aria-current={current}>
-                  {label}
-                </Link>
-              ))}
+              {links
+                .filter(({ id }) => id !== "glowid")
+                .map(({ id, href, label, current }) => (
+                  <Link key={id} href={href} aria-current={current}>
+                    {label}
+                  </Link>
+                ))}
             </nav>
             <div className={styles.headerActions}>
               {account.role !== "ADMIN" && account.emailVerified && (
-                <Link
-                  href="/notifications"
-                  className={styles.notificationLink}
-                  aria-label="Notifications"
-                >
-                  <svg
-                    width="22"
-                    height="22"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="1.6"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    aria-hidden="true"
-                  >
-                    <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9m-8 12a2 2 0 0 0 4 0" />
-                  </svg>
-                </Link>
+                <NotificationBell />
               )}
-              <SignOutButton role={account.role} />
+              <SignOutButton
+                role={account.role}
+                className={styles.phoneSignOut}
+              />
+              <AccountMenu
+                account={account}
+                glowId={links.find(({ id }) => id === "glowid")}
+              />
             </div>
           </>
         ) : (
@@ -262,7 +256,8 @@ export function MemberPage({
     ((event: MouseEvent) => {
       if (
         !(event.target instanceof Element) ||
-        !event.target.closest("a, button")
+        !event.target.closest("a, button") ||
+        event.target.closest("[data-stays]")
       )
         return;
       onLeave(event);

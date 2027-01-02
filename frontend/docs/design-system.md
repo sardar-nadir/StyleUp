@@ -212,13 +212,17 @@ steps now share the Look page's design. Code is in
   references and Cancel visit.
 - `MemberPage` supplies the shared navbar for signed-in app screens, including
   GlowFeed, Explore, GlowID, studio editors and booking. Desktop
-  places the wordmark on the left, destinations in the middle and Sign out on
-  the right. Below 960px the header keeps only the wordmark and Sign out, and
+  places the wordmark on the left, destinations in the middle, and the bell and
+  the member's name on the right. The name (`account-menu.tsx`) drops down GlowID
+  and Sign out. Below 960px the header keeps only the wordmark and Sign out, and
   the full set of tabs, GlowID included, sits at the bottom. Clients get Bookings. Professionals get Appointments and Add
   a Look, shown as Booking and Create in the mobile bar. Studio and booking
   actions sit above the mobile tabs. Both bars respect unsaved editor changes.
   The Back arrow on a new Look returns to the screen it was opened from, or to
   Your Looks when there is none.
+  For verified members the bell drops notifications down from
+  the header (`notifications/notification-bell.tsx`). They have no page of
+  their own; `/notifications` opens GlowFeed.
   Landing, About and Contact use the public site menu.
 
 Not built, because the backend has no support yet: feedback after a visit,
@@ -242,7 +246,8 @@ so `/glowid` shows them their plain account page.
 - Professionals (`studio/owner-profile.tsx`) see that layout with an edit
   button on the photo, intro, Looks, services, hours, website and locations.
   "Only you see this" holds the page status, requests, email and account type;
-  there is no Settings, and Sign out is only in the header, for clients too.
+  there is no Settings, and Sign out is only in the header (in the name menu on desktop), for clients
+  too.
   `Panel` takes `narrow` for one-column content such as Share. Editors open in a `Panel` over the page and are the same screens used
   in setup under `/studio/*`; `StudioScreen` and `useExit` adapt them.
 - Clients (`glowid/glowid-home.tsx`) see the dark GlowID card with a six-World

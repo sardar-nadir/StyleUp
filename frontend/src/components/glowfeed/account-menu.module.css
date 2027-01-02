@@ -1,0 +1,97 @@
+/* Desktop only: on phones GlowID is a tab and Sign out is in the header. */
+.account {
+  display: none;
+}
+
+@media (min-width: 960px) {
+  .account {
+    display: block;
+    min-width: 0;
+  }
+}
+
+/* Takes the header's own text colour, so it works on white and on the blend. */
+.trigger {
+  display: flex;
+  max-width: 100%;
+  min-height: 44px;
+  align-items: center;
+  gap: 8px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: inherit;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.trigger:hover,
+.trigger[data-current],
+.trigger:has(+ :popover-open) {
+  background: color-mix(in srgb, currentColor 10%, transparent);
+}
+
+.trigger:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: -2px;
+}
+
+.trigger svg {
+  flex: none;
+}
+
+.name {
+  overflow: hidden;
+  max-width: 160px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.trigger:has(+ :popover-open) .chevron {
+  rotate: 180deg;
+}
+
+.menu {
+  --panel-width: 220px;
+}
+
+.menu :is(a, button) {
+  display: flex;
+  width: 100%;
+  min-height: 52px;
+  align-items: center;
+  padding: 0 18px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  text-align: start;
+  text-decoration: none;
+}
+
+.menu a {
+  border-bottom: 1px solid var(--color-line);
+}
+
+.menu :is(a, button):hover,
+.menu a[aria-current] {
+  background: #1111150f;
+}
+
+.menu :is(a, button):focus-visible {
+  outline: 2px solid var(--color-ink);
+  outline-offset: -4px;
+  border-radius: 16px;
+}
+
+.menu button:disabled {
+  opacity: 0.6;
+}
+
+.menu p {
+  padding: 4px 18px 16px;
+  font-size: 14px;
+  line-height: 1.4;
+}
