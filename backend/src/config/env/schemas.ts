@@ -154,7 +154,7 @@ const mediaLimit = (maximum: number) =>
 export const mediaEnvSchema = z.object({
   MEDIA_MAX_UPLOAD_BYTES: mediaLimit(5_000_000),
   MEDIA_MAX_DIMENSION: mediaLimit(1920),
-  MEDIA_PRO_DAILY_UPLOADS: mediaLimit(20),
+  MEDIA_PRO_DAILY_UPLOADS: mediaLimit(60),
   MEDIA_CLIENT_DAILY_UPLOADS: mediaLimit(10),
   MEDIA_PRO_STORAGE_BYTES: mediaLimit(100_000_000),
   MEDIA_CLIENT_STORAGE_BYTES: mediaLimit(25_000_000),
